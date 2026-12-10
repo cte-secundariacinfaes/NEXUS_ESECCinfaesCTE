@@ -1,14 +1,26 @@
 <!DOCTYPE html>
-<html lang="pt">
+<html lang="pt-PT">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>Esquemas de Ligação — Diagrama de Cablagem</title>
-<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='6' fill='%233b82f6'/><text x='16' y='22' text-anchor='middle' font-size='16' fill='%23fff'>🔌</text></svg>">
-<style>*{box-sizing:border-box;margin:0;padding:0}html,body,#root{height:100%;width:100%;overflow:hidden}body{background:#0c0c14}</style>
+<meta name="nexus-version" content="Esquemas v1.2 · Nexus ESECCinfãesCTE">
+<meta name="author" content="Avelino A. Colaço">
+<title>Esquemas de Ligação · Nexus ESECCinfãesCTE</title>
+<!-- Identidade institucional (CODEX 2026/2027 · v3.9.0): favicon embebido; ícones do ecrã principal e manifesto em assets/identidade/icones -->
+<link rel="icon" type="image/png" sizes="32x32" href="data:image/png;base64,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">
+<link rel="apple-touch-icon" href="assets/identidade/icones/apple-touch-icon.png">
+<link rel="manifest" href="assets/identidade/icones/site.webmanifest">
+<meta name="theme-color" content="#1E5631">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,600;9..40,800&display=swap" rel="stylesheet">
+<style>*{box-sizing:border-box;margin:0;padding:0}html,body,#root{height:100%;width:100%;overflow:hidden;font-family:'DM Sans',system-ui,-apple-system,sans-serif}body{background:#0c0c14}
+#nexus-brand{position:fixed;bottom:6px;right:10px;font-family:'DM Sans',sans-serif;font-size:.62rem;color:rgba(255,255,255,.35);font-weight:600;pointer-events:none;z-index:9999;user-select:none;letter-spacing:.02em}
+@media print{#nexus-brand{display:none}}</style>
 <script crossorigin src="https://cdnjs.cloudflare.com/ajax/libs/react/18.2.0/umd/react.production.min.js"></script>
 <script crossorigin src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.2.0/umd/react-dom.production.min.js"></script>
-</head><body><div id="root"></div><script>
+</head><body><div id="root"></div>
+<div id="nexus-brand">Nexus ESECCinfãesCTE · Esquemas v1.2</div>
+<script>
 const {
   useState,
   useRef,
@@ -867,18 +879,18 @@ function generatePrintHTML(name, nodes, wires, customComps) {
     if (!bom[t]) bom[t] = [];
     bom[t].push(n.name);
   });
-  return `<!DOCTYPE html><html lang="pt"><head><meta charset="UTF-8"><title>Esquema — ${name}</title>
-<style>@page{size:A4 landscape;margin:10mm}*{box-sizing:border-box;margin:0;padding:0}body{font-family:'Segoe UI',Arial,sans-serif;color:#1a1a1a;font-size:10px;line-height:1.4;padding:10px}
-.hdr{display:flex;justify-content:space-between;align-items:flex-end;border-bottom:3px solid #1B3A6B;padding-bottom:8px;margin-bottom:12px}
-.hdr h1{font-size:18px;color:#1B3A6B;font-weight:800}.hdr .meta{text-align:right;font-size:9px;color:#666}
+  return `<!DOCTYPE html><html lang="pt-PT"><head><meta charset="UTF-8"><title>Esquema — ${name}</title>
+<style>@page{size:A4 landscape;margin:10mm}*{box-sizing:border-box;margin:0;padding:0}body{font-family:'DM Sans','Segoe UI',Arial,sans-serif;color:#1a1a1a;font-size:10px;line-height:1.4;padding:10px}
+.hdr{display:flex;justify-content:space-between;align-items:flex-end;border-bottom:3px solid #1E5631;padding-bottom:8px;margin-bottom:12px}
+.hdr h1{font-size:18px;color:#1E5631;font-weight:800}.hdr .meta{text-align:right;font-size:9px;color:#666}
 .bw{text-align:center;margin:12px 0;page-break-inside:avoid}.bw svg{border:1px solid #ccc;border-radius:6px;background:#f8f8fc;max-width:100%;height:auto}
-.sec{margin-top:14px;page-break-inside:avoid}.sec h2{font-size:12px;color:#1B3A6B;border-bottom:1.5px solid #ccc;padding-bottom:3px;margin-bottom:6px;text-transform:uppercase;letter-spacing:1px}
-table{width:100%;border-collapse:collapse;font-size:9px}th{background:#1B3A6B;color:#fff;padding:3px 6px;text-align:left;font-weight:600}
-td{padding:3px 6px;border-bottom:1px solid #ddd}tr:nth-child(even) td{background:#f0f4f8}
+.sec{margin-top:14px;page-break-inside:avoid}.sec h2{font-size:12px;color:#1E5631;border-bottom:1.5px solid #ccc;padding-bottom:3px;margin-bottom:6px;text-transform:uppercase;letter-spacing:1px}
+table{width:100%;border-collapse:collapse;font-size:9px}th{background:#1E5631;color:#fff;padding:3px 6px;text-align:left;font-weight:600}
+td{padding:3px 6px;border-bottom:1px solid #ddd}tr:nth-child(even) td{background:#EAF2EC}
 .bg{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:6px}
-.bc{border:1px solid #ddd;border-radius:4px;padding:5px 8px}.bc .t{font-weight:700;font-size:10px;color:#1B3A6B;margin-bottom:2px}.bc .items{font-size:8px;color:#666}
+.bc{border:1px solid #ddd;border-radius:4px;padding:5px 8px}.bc .t{font-weight:700;font-size:10px;color:#1E5631;margin-bottom:2px}.bc .items{font-size:8px;color:#666}
 .np{display:block}@media print{body{-webkit-print-color-adjust:exact;print-color-adjust:exact}.np{display:none!important}}</style></head>
-<body><div class="np" style="text-align:center;margin-bottom:10px"><button onclick="window.print()" style="padding:8px 24px;font-size:13px;font-weight:700;background:#1B3A6B;color:#fff;border:none;border-radius:6px;cursor:pointer;margin-right:8px">🖨️ Imprimir</button><button onclick="window.close()" style="padding:8px 16px;font-size:13px;background:#eee;color:#333;border:1px solid #ccc;border-radius:6px;cursor:pointer">Fechar</button></div>
+<body><div class="np" style="text-align:center;margin-bottom:10px"><button onclick="window.print()" style="padding:8px 24px;font-size:13px;font-weight:700;background:#1E5631;color:#fff;border:none;border-radius:6px;cursor:pointer;margin-right:8px">🖨️ Imprimir</button><button onclick="window.close()" style="padding:8px 16px;font-size:13px;background:#eee;color:#333;border:1px solid #ccc;border-radius:6px;cursor:pointer">Fechar</button></div>
 <div class="hdr"><div><h1>ESQUEMA DE LIGAÇÕES</h1><div style="font-size:10px;color:#444;margin-top:2px">Diagrama de cablagem — Pinagem e conexões</div></div>
 <div class="meta"><div style="font-size:13px;font-weight:700;color:#333">${name}</div><div>Componentes: ${nodes.length} · Ligações: ${wires.length}</div><div>${now}</div></div></div>
 <div class="bw"><svg width="${Math.min(svgW, 900)}" height="${Math.round(Math.min(svgW, 900) / svgW * svgH)}" viewBox="0 0 ${svgW} ${svgH}">
@@ -901,7 +913,7 @@ ${wires.length ? `<div class="sec"><h2>Tabela de Ligações</h2><table><thead><t
     });
     const recs = getRecommendations(nodes, wires);
     if (!allW.length && !recs.length) return "<em style=\"color:#999\">Nenhum aviso.</em>";
-    return [...allW.map(w => "<div style=\"margin:3px 0;padding:4px 8px;border-left:3px solid " + (w.severity === "red" ? "#dc2626" : "#d97706") + ";background:" + (w.severity === "red" ? "#fef2f2" : "#fffbeb") + "\"><b>" + w.ctx + ":</b> " + w.msg + "</div>"), ...recs.map(r => "<div style=\"margin:3px 0;padding:4px 8px;border-left:3px solid " + (r.severity === "red" ? "#dc2626" : r.severity === "yellow" ? "#d97706" : "#3b82f6") + ";background:" + (r.severity === "red" ? "#fef2f2" : r.severity === "yellow" ? "#fffbeb" : "#eff6ff") + "\"><b>" + r.node + ":</b> " + r.msg + "</div>")].join("");
+    return [...allW.map(w => "<div style=\"margin:3px 0;padding:4px 8px;border-left:3px solid " + (w.severity === "red" ? "#dc2626" : "#B8860B") + ";background:" + (w.severity === "red" ? "#fef2f2" : "#fffbeb") + "\"><b>" + w.ctx + ":</b> " + w.msg + "</div>"), ...recs.map(r => "<div style=\"margin:3px 0;padding:4px 8px;border-left:3px solid " + (r.severity === "red" ? "#dc2626" : r.severity === "yellow" ? "#B8860B" : "#3b82f6") + ";background:" + (r.severity === "red" ? "#fef2f2" : r.severity === "yellow" ? "#fffbeb" : "#eff6ff") + "\"><b>" + r.node + ":</b> " + r.msg + "</div>")].join("");
   })()}</div></div>
 <div class="sec"><h2>Notas</h2><div style="border:1px dashed #ccc;border-radius:4px;padding:16px;min-height:50px;color:#bbb;font-style:italic">Espaço para anotações...</div></div>
 <div style="margin-top:16px;border-top:1px solid #ccc;padding-top:6px;font-size:8px;color:#999;display:flex;justify-content:space-between"><span>Esquemas de Ligação — ES/3 Prof. Dr. Flávio F. Pinto Resende</span><span>${now}</span></div></body></html>`;
@@ -969,6 +981,9 @@ const SchematicDesigner = function SchematicDesigner() {
   const [dragging, setDragging] = useState(null);
   const dragStartPos = useRef(null);
   const [editingNode, setEditingNode] = useState(null);
+  const [editingLabel, setEditingLabel] = useState(null); // null or nodeId
+  const [editLabelText, setEditLabelText] = useState("");
+  const editLabelRef = useRef(null);
   const [zoom, setZoom] = useState(1);
   const [pan, setPan] = useState({
     x: 0,
@@ -1768,7 +1783,7 @@ const SchematicDesigner = function SchematicDesigner() {
   const inputS = {
     width: "100%",
     background: "#1e293b",
-    color: "#e2e8f0",
+    color: "#BFD8C4",
     border: "1px solid #334155",
     borderRadius: 3,
     padding: "4px 6px",
@@ -1777,7 +1792,7 @@ const SchematicDesigner = function SchematicDesigner() {
   };
   const secTitle = {
     fontSize: 8,
-    color: "#64748b",
+    color: "#595959",
     letterSpacing: 2,
     marginBottom: 2
   };
@@ -1830,13 +1845,13 @@ const SchematicDesigner = function SchematicDesigner() {
     style: {
       fontSize: 11,
       fontWeight: 700,
-      color: "#e2e8f0",
+      color: "#BFD8C4",
       letterSpacing: 1
     }
   }, "ESQUEMAS DE LIGA\xC7\xC3O"), /*#__PURE__*/React.createElement("div", {
     style: {
       fontSize: 7,
-      color: "#64748b",
+      color: "#595959",
       letterSpacing: 2
     }
   }, "v1 \xB7 Diagrama de Cablagem"))), /*#__PURE__*/React.createElement("div", {
@@ -2047,7 +2062,7 @@ const SchematicDesigner = function SchematicDesigner() {
   }, "CABO / FIO"), /*#__PURE__*/React.createElement("div", {
     style: {
       fontSize: 8,
-      color: "#64748b",
+      color: "#595959",
       marginBottom: 3
     }
   }, "Nome do cabo:"), /*#__PURE__*/React.createElement("input", {
@@ -2061,7 +2076,7 @@ const SchematicDesigner = function SchematicDesigner() {
   }), /*#__PURE__*/React.createElement("div", {
     style: {
       fontSize: 8,
-      color: "#64748b",
+      color: "#595959",
       marginBottom: 3
     }
   }, "Cor:"), /*#__PURE__*/React.createElement("div", {
@@ -2113,7 +2128,7 @@ const SchematicDesigner = function SchematicDesigner() {
   }, /*#__PURE__*/React.createElement("span", {
     style: {
       fontSize: 7,
-      color: "#64748b",
+      color: "#595959",
       width: 35
     }
   }, "AWG:"), /*#__PURE__*/React.createElement("select", {
@@ -2137,7 +2152,7 @@ const SchematicDesigner = function SchematicDesigner() {
   }, /*#__PURE__*/React.createElement("span", {
     style: {
       fontSize: 7,
-      color: "#64748b",
+      color: "#595959",
       width: 35
     }
   }, "Cor real:"), /*#__PURE__*/React.createElement("select", {
@@ -2161,7 +2176,7 @@ const SchematicDesigner = function SchematicDesigner() {
   }, /*#__PURE__*/React.createElement("span", {
     style: {
       fontSize: 7,
-      color: "#64748b",
+      color: "#595959",
       width: 35
     }
   }, "Comp.:"), /*#__PURE__*/React.createElement("input", {
@@ -2190,7 +2205,7 @@ const SchematicDesigner = function SchematicDesigner() {
   }, /*#__PURE__*/React.createElement("span", {
     style: {
       fontSize: 7,
-      color: "#64748b",
+      color: "#595959",
       width: 35
     }
   }, "Tens\xE3o:"), /*#__PURE__*/React.createElement("input", {
@@ -2220,7 +2235,7 @@ const SchematicDesigner = function SchematicDesigner() {
   }, /*#__PURE__*/React.createElement("span", {
     style: {
       fontSize: 7,
-      color: "#64748b",
+      color: "#595959",
       width: 35
     }
   }, "Corrente:"), /*#__PURE__*/React.createElement("input", {
@@ -2390,19 +2405,19 @@ const SchematicDesigner = function SchematicDesigner() {
   }, "SELECIONADO"), /*#__PURE__*/React.createElement("div", {
     style: {
       fontSize: 10,
-      color: "#e2e8f0",
+      color: "#BFD8C4",
       fontWeight: 700,
       marginBottom: 2
     }
   }, selNode.name), /*#__PURE__*/React.createElement("div", {
     style: {
       fontSize: 8,
-      color: "#64748b"
+      color: "#595959"
     }
   }, selNode.cat, " \xB7 ", (selNode.pinsL || []).length, "L + ", (selNode.pinsR || []).length, "R pinos"), /*#__PURE__*/React.createElement("div", {
     style: {
       fontSize: 8,
-      color: "#64748b",
+      color: "#595959",
       marginBottom: 3
     }
   }, wires.filter(w => w.srcNode === selNode.id || w.dstNode === selNode.id).length, " liga\xE7\xF5es"), /*#__PURE__*/React.createElement("button", {
@@ -2421,7 +2436,7 @@ const SchematicDesigner = function SchematicDesigner() {
   }, /*#__PURE__*/React.createElement("div", {
     style: {
       fontSize: 7,
-      color: "#64748b",
+      color: "#595959",
       marginBottom: 2
     }
   }, "FIOS:"), /*#__PURE__*/React.createElement("div", {
@@ -2495,7 +2510,7 @@ const SchematicDesigner = function SchematicDesigner() {
         padding: "3px 5px",
         borderRadius: 3,
         background: w.severity === "red" ? "#7f1d1d22" : "#78350f22",
-        border: `1px solid ${w.severity === "red" ? "#dc2626" : "#d97706"}44`,
+        border: `1px solid ${w.severity === "red" ? "#dc2626" : "#B8860B"}44`,
         color: w.severity === "red" ? "#fca5a5" : "#fcd34d"
       }
     }, /*#__PURE__*/React.createElement("strong", null, w.context, ":"), " ", w.msg)), recs.map((r, i) => /*#__PURE__*/React.createElement("div", {
@@ -2505,7 +2520,7 @@ const SchematicDesigner = function SchematicDesigner() {
         padding: "3px 5px",
         borderRadius: 3,
         background: r.severity === "red" ? "#7f1d1d22" : r.severity === "yellow" ? "#78350f22" : "#0c4a6e22",
-        border: `1px solid ${r.severity === "red" ? "#dc2626" : r.severity === "yellow" ? "#d97706" : "#3b82f6"}44`,
+        border: `1px solid ${r.severity === "red" ? "#dc2626" : r.severity === "yellow" ? "#B8860B" : "#3b82f6"}44`,
         color: r.severity === "red" ? "#fca5a5" : r.severity === "yellow" ? "#fcd34d" : "#93c5fd"
       }
     }, /*#__PURE__*/React.createElement("strong", null, r.node, ":"), " ", r.msg))));
@@ -2562,7 +2577,7 @@ const SchematicDesigner = function SchematicDesigner() {
       height: 24,
       borderRadius: 3,
       background: "#1e293b",
-      color: "#e2e8f0",
+      color: "#BFD8C4",
       border: "1px solid #334155",
       cursor: "pointer",
       fontSize: 12,
@@ -2589,7 +2604,7 @@ const SchematicDesigner = function SchematicDesigner() {
       height: 24,
       borderRadius: 3,
       background: "#1e293b",
-      color: "#e2e8f0",
+      color: "#BFD8C4",
       border: "1px solid #334155",
       cursor: "pointer",
       fontSize: 12,
@@ -2786,7 +2801,7 @@ const SchematicDesigner = function SchematicDesigner() {
       y: pp.y + 3,
       textAnchor: "middle",
       fontSize: 8,
-      fill: "#e2e8f0",
+      fill: "#BFD8C4",
       fontFamily: "monospace"
     }, hoverPin.pin));
   })()), /*#__PURE__*/React.createElement("div", {
@@ -2801,7 +2816,7 @@ const SchematicDesigner = function SchematicDesigner() {
       display: "flex",
       justifyContent: "space-between",
       fontSize: 9,
-      color: "#64748b",
+      color: "#595959",
       zIndex: 5
     }
   }, /*#__PURE__*/React.createElement("span", null, "\uD83D\uDD27 ", /*#__PURE__*/React.createElement("span", {
@@ -2823,7 +2838,7 @@ const SchematicDesigner = function SchematicDesigner() {
     style: {
       fontSize: 13,
       fontWeight: 700,
-      color: "#e2e8f0"
+      color: "#BFD8C4"
     }
   }, "\uD83D\uDCBE Guardar como")), /*#__PURE__*/React.createElement("div", {
     style: {
@@ -2882,7 +2897,7 @@ const SchematicDesigner = function SchematicDesigner() {
     style: {
       fontSize: 13,
       fontWeight: 700,
-      color: "#e2e8f0"
+      color: "#BFD8C4"
     }
   }, "\uD83D\uDCC2 Abrir projeto"), /*#__PURE__*/React.createElement("button", {
     onClick: () => setShowLoadModal(false),
@@ -2903,13 +2918,13 @@ const SchematicDesigner = function SchematicDesigner() {
     style: {
       padding: 16,
       textAlign: "center",
-      color: "#64748b"
+      color: "#595959"
     }
   }, "A carregar...") : savedProjects.length === 0 ? /*#__PURE__*/React.createElement("div", {
     style: {
       padding: 16,
       textAlign: "center",
-      color: "#64748b",
+      color: "#595959",
       fontSize: 10
     }
   }, "Nenhum projeto guardado.") : /*#__PURE__*/React.createElement("div", {
@@ -2941,12 +2956,12 @@ const SchematicDesigner = function SchematicDesigner() {
     style: {
       fontSize: 11,
       fontWeight: 600,
-      color: "#e2e8f0"
+      color: "#BFD8C4"
     }
   }, p.name), /*#__PURE__*/React.createElement("div", {
     style: {
       fontSize: 8,
-      color: "#64748b"
+      color: "#595959"
     }
   }, p.count, " comp. \xB7 ", p.wcount, " fios \xB7 ", p.savedAt ? new Date(p.savedAt).toLocaleString("pt-PT") : "—")), confirmDelete === p.key ? /*#__PURE__*/React.createElement("div", {
     style: {
@@ -2995,7 +3010,7 @@ const SchematicDesigner = function SchematicDesigner() {
     style: {
       fontSize: 13,
       fontWeight: 700,
-      color: "#e2e8f0"
+      color: "#BFD8C4"
     }
   }, "+ Adicionar Componente"), /*#__PURE__*/React.createElement("button", {
     onClick: () => setShowAddComp(false),
@@ -3039,7 +3054,7 @@ const SchematicDesigner = function SchematicDesigner() {
       borderRadius: 4,
       border: "1px solid #1e293b",
       background: "#0c0c14",
-      color: "#e2e8f0",
+      color: "#BFD8C4",
       cursor: "pointer",
       textAlign: "left",
       fontFamily: "inherit",
@@ -3067,7 +3082,7 @@ const SchematicDesigner = function SchematicDesigner() {
   }, l.name)), /*#__PURE__*/React.createElement("div", {
     style: {
       fontSize: 7,
-      color: "#64748b"
+      color: "#595959"
     }
   }, (l.pinsL || []).length, "L + ", (l.pinsR || []).length, "R pinos"), (customComps.find(c => c.id === l.id) || customMCUs.find(c => c.id === l.id)) && /*#__PURE__*/React.createElement("button", {
     onClick: e => {
@@ -3114,7 +3129,7 @@ const SchematicDesigner = function SchematicDesigner() {
   }, /*#__PURE__*/React.createElement("div", {
     style: {
       fontSize: 9,
-      color: "#64748b",
+      color: "#595959",
       marginBottom: 2
     }
   }, "NOME"), /*#__PURE__*/React.createElement("input", {
@@ -3129,7 +3144,7 @@ const SchematicDesigner = function SchematicDesigner() {
   }, /*#__PURE__*/React.createElement("div", {
     style: {
       fontSize: 9,
-      color: "#64748b",
+      color: "#595959",
       marginBottom: 2
     }
   }, "COR"), /*#__PURE__*/React.createElement("input", {
@@ -3146,7 +3161,7 @@ const SchematicDesigner = function SchematicDesigner() {
   }))), /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("div", {
     style: {
       fontSize: 9,
-      color: "#64748b",
+      color: "#595959",
       marginBottom: 2
     }
   }, "CATEGORIA"), /*#__PURE__*/React.createElement("input", {
@@ -3165,7 +3180,7 @@ const SchematicDesigner = function SchematicDesigner() {
   }, /*#__PURE__*/React.createElement("div", {
     style: {
       fontSize: 9,
-      color: "#64748b",
+      color: "#595959",
       fontWeight: 700
     }
   }, "PINOS ", side === "L" ? "ESQUERDOS" : "DIREITOS"), /*#__PURE__*/React.createElement("button", {
@@ -3279,7 +3294,7 @@ const SchematicDesigner = function SchematicDesigner() {
     }, /*#__PURE__*/React.createElement("div", {
       style: {
         fontSize: 9,
-        color: "#64748b",
+        color: "#595959",
         fontWeight: 700
       }
     }, "PINOS ", side === "L" ? "ESQUERDOS" : "DIREITOS"), /*#__PURE__*/React.createElement("button", {
