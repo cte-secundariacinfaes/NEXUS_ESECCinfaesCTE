@@ -1,14 +1,14 @@
 # Nexus ESECCinfãesCTE — Referência Completa do Projeto
 
-**Versão:** 3.10.1  
-**Data:** novembro 2026  
+**Versão:** 3.11.0  
+**Data:** dezembro 2026  
 **Autor:** Avelino A. Colaço  
 **Escola:** ES/3 Prof. Dr. Flávio F. Pinto Resende — Cinfães  
 **Curso:** Profissional de Técnico de Eletrónica, Automação e Computadores (EAC)  
 **Repositório:** `https://cte-secundariacinfaes.github.io/NEXUS_ESECCinfaesCTE/`
 
 **Versões dos componentes:**
-- Plataforma de avaliação: v3.10.1
+- Plataforma de avaliação: v3.11.0
 - Perfboard Designer: v3.0
 - Esquemas de Ligação: v1.2
 - Firmware do terminal ESP32 RFID: v1.1
@@ -119,6 +119,7 @@ O token `nexus_eac_2026_token` está no código público: **não é um segredo**
 - **Sistema de Templates** — `📋 Exportar Template` (só vetores) / `📂 Importar Template` (preserva identificadores). Distinto do `📥 JSON` (UFCD completa)
 - **Import JSON gera novo `id`** — não sobrescreve UFCD original na lista
 - Botão "Guardar Alterações" (renomeado de "Guardar Rascunho") + legenda
+- **🖨️ Documento para assinar (v3.11.0)** — no cartão dos resultados: registo A4 com os banners institucionais (`_instBannerA4`), uma página por UFCD (domínios, nota final, data da submissão) ou resumo da turma numa página (nota final de cada UFCD), rubrica por aluno e assinatura do professor; opção sem classificações. Alunos do Mestre (`fetchAlunosFromMestre`, como o «Quem falta?»), cruzados pelo nº de aluno (ou pelo nome, nos registos antigos sem nº). Campo opcional `designacao` na UFCD
 
 ### 3.6 Horário Semanal
 - Horário flexível: qualquer hora/duração
@@ -316,6 +317,15 @@ Turma | SheetsURL | Ano Letivo | Criado Em
 # PARTE IV — HISTÓRICO
 
 ## 11. Bugs Corrigidos
+
+### v3.11.0 (fase 8 — documento para assinar)
+
+- **`handleGetAutoAv` (Code.gs) lia mal as folhas `AA_` atuais.** Contava os vetores a partir do fim da linha (`total − 1 − índice da Nota Final`), e as colunas «Comentário» e «Nº Aluno», acrescentadas depois dos pesos, davam 5 vetores em vez de 3: o Professor mostrava domínios como «Nº UFCD 6061/20», a turma com o nº da UFCD e o CSV com colunas trocadas (só a nota final saía certa). Os dados no Sheets estavam certos. Agora as posições vêm do cabeçalho (`colunasAutoAv_`: subtotais e contribuições antes da «Nota Final», pesos «… peso%» depois), com os formatos antigos (5 a 7 colunas fixas, «Turma»/«Ano» separados, «Nº Aluno» logo a seguir aos pesos); os registos trazem também `ufcd`, `data` e `comentario`.
+- **Novo: 🖨️ Documento para assinar** (Professor) — ver 3.5; campo «Designação da UFCD» na configuração.
+- **`syncSingleTurma` (📡 na lista de turmas)** lia a chave antiga `nexus_turmas` e respondia sempre «Turma não encontrada»; passa a usar `getTurmas()`.
+- Versão 3.11.0 em `APP_VERSION` e nos dois `SCRIPT_VERSION` (no Mestre só muda a versão, por causa da verificação de versão do Professor).
+
+**Verificação:** 19 testes novos no Sheets simulado (`testes_lote5.js`: formato atual e 4 formatos antigos, segurança e resubmissão; 11 falham na v3.10.1) e os anteriores repetidos (50 + 17 + 37 + 26 + 35); teste no Chromium com dados fictícios (3 formatos, PDF A4 com uma página por UFCD, «não submeteu», registo fora da lista, aluno inativo excluído, designação guardada, 0 erros de JavaScript); sintaxe e auditoria estática.
 
 ### v3.10.1 (correções antes da publicação)
 

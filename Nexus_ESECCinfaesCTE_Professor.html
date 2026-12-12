@@ -1861,6 +1861,7 @@ a:hover { color: var(--inst-verde-acento); }
         <button class="btn btn-primary btn-sm" onclick="listAutoAvSheets()">🔄 Listar Disciplinas</button>
         <button class="btn btn-outline btn-sm" onclick="importAutoAvAll()">📥 Importar Todas</button>
         <button class="btn btn-outline btn-sm" onclick="exportAutoAvCSV()" id="btn-autoav-csv" style="display:none">📊 CSV</button>
+        <button class="btn btn-outline btn-sm" onclick="autoavDocAbrir()" title="Registo em A4 para os alunos rubricarem e o professor assinar">🖨️ Documento para assinar</button>
       </div>
       <div id="autoav-sheets-list" style="display:none;margin-bottom:12px">
         <div style="font-size:.75rem;font-weight:700;color:var(--navy);margin-bottom:6px;text-transform:uppercase;letter-spacing:.04em">Folhas disponíveis</div>
@@ -2767,7 +2768,7 @@ const KEY_URL   = 'pap_sheet_url';
 // HARDCODED_URL is a last-resort fallback only — always configure via ⚙️ Gerir → Google Sheets.
 // Set this to '' or your own URL before distributing the file.
 const HARDCODED_URL = '';
-const APP_VERSION = '3.10.1';   // comparada com a version do ping do Apps Script
+const APP_VERSION = '3.11.0';   // comparada com a version do ping do Apps Script
 const KEY_QUEUE = 'pap_send_queue';
 const KEY_VOTED = 'pap_voted_groups';
 const KEY_AUTOAV      = 'pap_autoav_cfg_v1';
@@ -6013,7 +6014,7 @@ async function mestreRemoveUser(id){
 
 // ── SYNC TURMA TO MESTRE ────────────────────────────────────────────
 async function syncSingleTurma(turmaId){
-  var turmas = lsGlobal('nexus_turmas') || [];
+  var turmas = getTurmas();   // v3.11.0: lia a chave antiga «nexus_turmas» e dava sempre «Turma não encontrada»
   var t = turmas.find(function(x){ return x.id === turmaId; });
   if(!t){ toast('⚠️ Turma não encontrada.','warn'); return; }
   var res = await _mestrePost({
@@ -6858,6 +6859,11 @@ function renderAutoAvCfg(){
         <input type="text" id="avcfg-ufcd" value="${escHtml(cfg.ufcd||'')}"
                placeholder="ex: 6016">
       </div>
+      <div class="session-field" style="grid-column:1/-1">
+        <label>Designação da UFCD <span style="font-weight:400;color:var(--muted)">(opcional — aparece no documento para assinar)</span></label>
+        <input type="text" id="avcfg-designacao" value="${escHtml(cfg.designacao||'')}"
+               placeholder="ex: Amplificadores operacionais">
+      </div>
       <div class="session-field">
         <label>Ano Letivo</label>
         <input type="text" id="avcfg-anoletivo" value="${escHtml(cfg.anoLetivo||'')}"
@@ -7036,6 +7042,7 @@ function readAutoAvForm(){
   var cfg = {
     disciplina: document.getElementById('avcfg-disciplina')?.value.trim()||'',
     ufcd: document.getElementById('avcfg-ufcd')?.value.trim()||'',
+    designacao: document.getElementById('avcfg-designacao')?.value.trim()||'',
     estado: document.getElementById('avcfg-estado')?.value||'inativa',
     links: avcfgReadLinks(),
     ano:        document.getElementById('avcfg-ano')?.value.trim()||'',
@@ -7309,6 +7316,315 @@ function exportAutoAvCSV(){
   const a=document.createElement('a');a.href=URL.createObjectURL(blob);
   a.download='autoavaliacao_'+Date.now()+'.csv';a.click();
   toast('📊 CSV exportado!');
+}
+
+// ═══ Documento para assinar (v3.11.0) ═══════════════════════════════════
+// Registo de autoavaliação em A4, no formato dos documentos da escola (banners do CODEX §4, como os
+// outros relatórios impressos), com a rubrica de cada aluno e a assinatura do professor:
+//   • uma página por UFCD — domínios, nota final e data de submissão de cada aluno;
+//   • resumo da turma numa página — a nota final de cada UFCD em colunas e uma só rubrica por aluno.
+// A lista de alunos vem do Mestre (como no «📋 Quem falta?»): quem não submeteu também aparece.
+// O documento é gerado no navegador; os nomes não passam por mais nenhum serviço.
+const DOC_CURSO = 'Curso Profissional de Técnico de Eletrónica, Automação e Computadores';
+
+// Sigla da disciplina: iniciais das palavras (sem «e», «de», …) — «Sistemas Digitais» → «SD»
+function _docSigla(disc){
+  const ignora = ['e','de','da','do','das','dos','a','o','em'];
+  const s = String(disc||'').split(/\s+/)
+    .map(p=>p.replace(/[^A-Za-zÀ-ÿ]/g,''))
+    .filter(p=>p && ignora.indexOf(p.toLowerCase())<0)
+    .map(p=>p.charAt(0).toUpperCase()).join('');
+  return s.slice(0,4) || '—';
+}
+function _docRotulo(cfg){ return cfg.ufcd ? _docSigla(cfg.disciplina)+' '+cfg.ufcd : (cfg.disciplina||'—'); }
+// 15 → «15,0» (pt-PT, uma casa decimal)
+function _docNum(v){
+  const n = Number(v);
+  return isFinite(n) ? n.toLocaleString('pt-PT',{minimumFractionDigits:1,maximumFractionDigits:1}) : '—';
+}
+// «aaaa-mm-dd» → «dd/mm/aaaa»; carimbos ISO → data local
+function _docData(s){
+  if(!s) return '';
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(s).trim());
+  if(m) return m[3]+'/'+m[2]+'/'+m[1];
+  const d = new Date(s);
+  return isNaN(d.getTime()) ? String(s) : d.toLocaleDateString('pt-PT');
+}
+
+// Cruza os alunos do Mestre com os registos de uma UFCD: pelo nº de aluno (vem da sessão) ou, nos
+// registos antigos sem nº, pelo nome. Se houver mais de um registo do mesmo aluno, fica o mais recente.
+// Devolve {chave → registo} e os registos que não correspondem a nenhum aluno da lista.
+function _docCruza(alunos, records){
+  const usados = {}, porChave = {};
+  alunos.forEach(al=>{
+    const id = String(al.id||'').trim();
+    let idx = [];
+    if(id) records.forEach((r,i)=>{ if(!usados[i] && String(r.nAluno||'').trim()===id) idx.push(i); });
+    if(!idx.length) records.forEach((r,i)=>{ if(!usados[i] && !String(r.nAluno||'').trim() && mesmoAluno(r.nome, al.nome)) idx.push(i); });
+    if(!idx.length) return;
+    idx.forEach(i=>{ usados[i]=true; });
+    idx.sort((a,b)=>String(records[b].ts||'').localeCompare(String(records[a].ts||'')));
+    porChave[_docChave(al.id, al.nome)] = records[idx[0]];
+  });
+  const fora = records.filter((r,i)=>!usados[i]);
+  return {porChave, fora};
+}
+function _docChave(id, nome){ return String(id||'').trim() ? 'id:'+String(id).trim() : 'nome:'+normNomeAluno(nome); }
+
+function autoavDocAbrir(){
+  const list = loadAutoAvList().filter(c=>c && (c.disciplina||c.ufcd));
+  if(!list.length){ toast('⚠️ Sem UFCD configuradas nesta turma — guarda pelo menos uma disciplina primeiro.','warn'); return; }
+  const antigo = document.getElementById('autoavdoc-modal'); if(antigo) antigo.remove();
+  const linhas = list.map(c=>{
+    const ativa = c.estado && c.estado!=='inativa';
+    return '<tr style="border-bottom:1px solid var(--border)">'
+      +'<td style="padding:7px 6px;vertical-align:top;width:28px"><input type="checkbox" class="avdoc-sel" data-id="'+escHtml(c.id)+'"'+(ativa?' checked':'')+' aria-label="Incluir '+escHtml(_docRotulo(c))+'"></td>'
+      +'<td style="padding:7px 6px;vertical-align:top;white-space:nowrap"><div style="font-weight:700;color:var(--primary)">'+escHtml(_docRotulo(c))+'</div>'
+      +'<div style="font-size:.7rem;color:var(--muted)">'+escHtml(c.disciplina||'')+' · '+(ativa?'ativa':'inativa')+'</div></td>'
+      +'<td style="padding:7px 6px;vertical-align:top;width:100%"><input type="text" class="avdoc-des" data-id="'+escHtml(c.id)+'" value="'+escHtml(c.designacao||'')+'"'
+      +' placeholder="Designação da UFCD (opcional)" aria-label="Designação da UFCD '+escHtml(c.ufcd||'')+'"'
+      +' style="width:100%;padding:6px 8px;border:1.5px solid var(--border);border-radius:8px;font-family:inherit;font-size:.8rem"></td>'
+      +'</tr>';
+  }).join('');
+  const modal = document.createElement('div');
+  modal.id = 'autoavdoc-modal';
+  modal.style.cssText = 'position:fixed;inset:0;background:rgba(21,60,34,.6);z-index:600;display:flex;align-items:center;justify-content:center;backdrop-filter:blur(4px);padding:16px';
+  modal.onclick = function(e){ if(e.target===modal) modal.remove(); };
+  modal.innerHTML =
+    '<div role="dialog" aria-modal="true" aria-labelledby="avdoc-titulo" style="background:#fff;border-radius:18px;padding:24px;max-width:680px;width:100%;max-height:86vh;overflow:auto;box-shadow:0 10px 40px rgba(0,0,0,.2)">'
+    +'<div style="font-size:.72rem;font-weight:700;color:var(--accent);text-transform:uppercase;letter-spacing:.06em;margin-bottom:4px">Autoavaliações</div>'
+    +'<div id="avdoc-titulo" style="font-size:1.15rem;font-weight:800;color:var(--primary);margin-bottom:6px">🖨️ Documento para assinar</div>'
+    +'<p style="font-size:.8rem;color:var(--muted);line-height:1.55;margin-bottom:12px">Registo em A4, no formato dos documentos da escola, com a rubrica de cada aluno e a assinatura do professor. '
+    +'A lista de alunos vem do Mestre: quem não submeteu também aparece. A designação fica guardada na UFCD.</p>'
+    +'<div style="font-size:.75rem;font-weight:700;color:var(--navy);text-transform:uppercase;letter-spacing:.04em;margin-bottom:4px">UFCD a incluir</div>'
+    +'<table style="border-collapse:collapse;width:100%;font-size:.82rem;margin-bottom:14px">'+linhas+'</table>'
+    +'<div style="font-size:.75rem;font-weight:700;color:var(--navy);text-transform:uppercase;letter-spacing:.04em;margin-bottom:6px">Formato</div>'
+    +'<label style="display:flex;gap:8px;align-items:flex-start;font-size:.84rem;margin-bottom:6px;cursor:pointer"><input type="radio" name="avdoc-formato" value="ufcd" checked> <span><strong>Uma página por UFCD</strong> — domínios, nota final e data de submissão</span></label>'
+    +'<label style="display:flex;gap:8px;align-items:flex-start;font-size:.84rem;margin-bottom:10px;cursor:pointer"><input type="radio" name="avdoc-formato" value="resumo"> <span><strong>Resumo da turma numa página</strong> — a nota final de cada UFCD e uma rubrica por aluno</span></label>'
+    +'<label style="display:flex;gap:8px;align-items:flex-start;font-size:.84rem;margin-bottom:4px;cursor:pointer"><input type="checkbox" id="avdoc-notas" checked> <span>Mostrar as classificações (sem isto, o documento só confirma quem submeteu)</span></label>'
+    +'<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:16px">'
+    +'<button class="btn btn-primary btn-sm" onclick="autoavDocGerar()">🖨️ Gerar documento</button>'
+    +'<button class="btn btn-outline btn-sm" onclick="document.getElementById(\'autoavdoc-modal\').remove()">Cancelar</button>'
+    +'</div></div>';
+  document.body.appendChild(modal);
+}
+
+async function autoavDocGerar(){
+  const modal = document.getElementById('autoavdoc-modal');
+  if(!modal) return;
+  const list = loadAutoAvList();
+  // Designações escritas na janela: ficam guardadas na UFCD (lista e, se for a que está aberta, no formulário)
+  const ativa = loadAutoAvCfg();
+  modal.querySelectorAll('.avdoc-des').forEach(inp=>{
+    const cfg = list.find(c=>c.id===inp.dataset.id);
+    const v = inp.value.trim();
+    if(cfg && v !== String(cfg.designacao||'')){
+      cfg.designacao = v;
+      updateAutoAvInList(cfg);
+      if(ativa && ativa.id===cfg.id){ ativa.designacao = v; saveAutoAvCfg(ativa); }
+    }
+  });
+  const escolhidas = [];
+  modal.querySelectorAll('.avdoc-sel').forEach(cb=>{
+    if(!cb.checked) return;
+    const cfg = list.find(c=>c.id===cb.dataset.id);
+    if(cfg) escolhidas.push(cfg);
+  });
+  if(!escolhidas.length){ toast('Escolhe pelo menos uma UFCD.','warn'); return; }
+  const formato = (modal.querySelector('input[name="avdoc-formato"]:checked')||{}).value || 'ufcd';
+  const comNotas = !!(document.getElementById('avdoc-notas')||{}).checked;
+
+  // A janela abre já (no clique); o conteúdo chega quando os dados vierem — senão o navegador bloqueia-a
+  const w = window.open('', '_blank');
+  if(!w){ toast('⚠️ O navegador bloqueou a janela do documento: permite as janelas pop-up desta página e tenta de novo.','warn'); return; }
+  w.document.write('<!DOCTYPE html><html lang="pt-PT"><head><meta charset="UTF-8"><title>A preparar o documento…</title></head>'
+    +'<body style="font-family:system-ui,sans-serif;padding:40px;color:#1E5631">⏳ A preparar o documento…</body></html>');
+  w.document.close();
+  modal.remove();
+  try{
+    const alunos = await fetchAlunosFromMestre();
+    if(!alunos) throw new Error('Não foi possível obter a lista de alunos do Mestre.');
+    const dados = [];
+    for(const cfg of escolhidas){
+      const sheetName = cfg.ufcd ? 'AA_UFCD'+cfg.ufcd : disciplinaToSheetName(cfg.disciplina);
+      const res = await postToSheet({action:'getAutoAv', sheetName});
+      if(!res || !res.ok) throw new Error('Não foi possível ler '+_docRotulo(cfg)+(res&&(res.msg||res.error)?': '+(res.msg||res.error):'.'));
+      dados.push({cfg, records: res.records||[]});
+    }
+    w.document.open();
+    w.document.write(_docHtml(formato, comNotas, alunos, dados));
+    w.document.close();
+    toast('🖨️ Documento pronto — imprime-o ou guarda-o como PDF.');
+  }catch(e){
+    try{ w.document.body.innerHTML = '<p style="color:#7E1811;font-family:system-ui,sans-serif;padding:40px">❌ '+escHtml(e.message)+'</p>'; }catch(_){}
+    toast('❌ '+e.message,'warn');
+  }
+}
+
+// Constrói o documento completo (HTML autónomo para a janela de impressão)
+function _docHtml(formato, comNotas, alunos, dados){
+  const sess = getNexusSession()||{};
+  const t = getActiveTurma()||{};
+  const prof = sess.tipo==='prof' ? String(sess.nome||'').trim() : '';
+  const c0 = dados[0].cfg;
+  const turma = c0.ano || t.nome || '';
+  const anoLetivo = c0.anoLetivo || t.ano || anoLetivoAtual();
+  const ordem = alunos.slice().sort((a,b)=>String(a.nome||'').localeCompare(String(b.nome||''),'pt',{sensitivity:'base'}));
+  const avisos = [];
+  const geradoEm = new Date().toLocaleString('pt-PT',{day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'});
+
+  const idTabela = (linhas)=>'<table class="id">'+linhas.map(l=>'<tr>'+l.map((c,i)=>i%2===0
+      ? '<th>'+escHtml(c)+'</th>' : '<td'+(l.length===2?' colspan="3"':'')+'>'+escHtml(c)+'</td>').join('')+'</tr>').join('')+'</table>';
+  const assinaturas = '<div class="assin">'
+    +'<div class="campo"><div class="rot">O Professor</div><div class="linha"></div><div class="nome">'+escHtml(prof)+'</div></div>'
+    +'<div class="campo data"><div class="rot">Data</div><div class="linha"></div><div class="nome">&nbsp;</div></div></div>';
+  const rodape = '<footer>'+_instBannerA4('rodape')+'<p>Nexus ESECCinfãesCTE · ES/3 Prof. Dr. Flávio F. Pinto Resende · gerado em '+escHtml(geradoEm)+'</p></footer>';
+  const cabecalho = '<header class="cab">'+_instBannerA4('cabecalho')+'</header>';
+
+  let folhas = '';
+  if(formato==='resumo'){
+    // ── Resumo da turma: uma coluna por UFCD, uma rubrica por aluno ──
+    const cruzes = dados.map(d=>_docCruza(alunos, d.records));
+    const linhas = ordem.map(al=>({nome: al.nome||al.id, id: al.id, chave: _docChave(al.id, al.nome), fora:false}));
+    // registos sem aluno correspondente (de qualquer UFCD), um por pessoa
+    const vistosFora = {};
+    cruzes.forEach(cz=>cz.fora.forEach(r=>{
+      const ch = _docChave(r.nAluno, r.nome);
+      if(vistosFora[ch]) return;
+      vistosFora[ch] = true;
+      linhas.push({nome: r.nome||'—', id: r.nAluno||'', chave: ch, fora:true});
+    }));
+    const recDe = (i, ln)=>{
+      if(!ln.fora) return cruzes[i].porChave[ln.chave] || null;
+      const rs = cruzes[i].fora.filter(r=>_docChave(r.nAluno, r.nome)===ln.chave);
+      rs.sort((a,b)=>String(b.ts||'').localeCompare(String(a.ts||'')));
+      return rs[0] || null;
+    };
+    const cab = '<tr><th class="proc">N.º proc.</th><th class="nm">Nome</th>'
+      +dados.map(d=>'<th class="uf">'+escHtml(_docSigla(d.cfg.disciplina))+'<br>'+escHtml(d.cfg.ufcd||'')+'</th>').join('')
+      +'<th class="rub">Rubrica do aluno</th></tr>';
+    const corpo = linhas.map(ln=>'<tr><td class="proc">'+escHtml(String(ln.id||''))+'</td>'
+      +'<td class="nm">'+escHtml(ln.nome)+(ln.fora?'<div class="nota-fora">não está na lista da turma no Mestre</div>':'')+'</td>'
+      +dados.map((d,i)=>{ const r = recDe(i, ln);
+        return r ? '<td class="uf">'+(comNotas?escHtml(_docNum(r.notaFinal)):'✓')+'</td>' : '<td class="uf falta">—</td>'; }).join('')
+      +'<td class="rub"></td></tr>').join('');
+    const legenda = dados.map((d,i)=>{
+      const n = linhas.filter(ln=>!ln.fora && recDe(i, ln)).length;
+      return '<li><strong>'+escHtml(_docRotulo(d.cfg))+'</strong> — '+escHtml(d.cfg.disciplina||'')
+        +(d.cfg.designacao?' · '+escHtml(d.cfg.designacao):'')
+        +(d.cfg.data?' · fim: '+escHtml(_docData(d.cfg.data)):'')
+        +' · submeteram '+n+' de '+ordem.length+'</li>';
+    }).join('');
+    folhas = '<section class="folha">'+cabecalho
+      +'<h1>Registo de Autoavaliação</h1><p class="sub">Resumo da turma</p>'
+      +idTabela([['Curso', DOC_CURSO], ['Turma', turma, 'Ano letivo', anoLetivo], ['Professor', prof||'—']])
+      +'<p class="decl">Com a sua rubrica, cada aluno declara que realizou na plataforma Nexus as autoavaliações indicadas'
+      +(comNotas?' e que tomou conhecimento da nota final registada em cada UFCD (escala de 0 a 20; «—» = não submeteu).':' («✓» = submeteu; «—» = não submeteu).')+'</p>'
+      +'<table class="lista"><thead>'+cab+'</thead><tbody>'+corpo+'</tbody></table>'
+      +'<ul class="leg">'+legenda+'</ul>'
+      +assinaturas+rodape+'</section>';
+  } else {
+    // ── Uma página por UFCD ──
+    dados.forEach(d=>{
+      const cfg = d.cfg;
+      const vets = (cfg.vetores||[]);
+      const cz = _docCruza(alunos, d.records);
+      let desfasado = false;
+      const linhas = ordem.map(al=>({nome: al.nome||al.id, id: al.id, rec: cz.porChave[_docChave(al.id, al.nome)]||null, fora:false}))
+        .concat(cz.fora.map(r=>({nome: r.nome||'—', id: r.nAluno||'', rec: r, fora:true})));
+      const nCols = comNotas ? vets.length+2 : 1;
+      const cab = '<tr><th class="proc">N.º proc.</th><th class="nm">Nome</th>'
+        +(comNotas ? vets.map(v=>'<th class="dom">'+escHtml(v.abrev||_docSigla(v.nome))+'<br><span class="peso">'+escHtml(v.peso)+'%</span></th>').join('')+'<th class="nf">Nota final</th>' : '')
+        +'<th class="sub-em">Submetida em</th><th class="rub">Rubrica do aluno</th></tr>';
+      const corpo = linhas.map(ln=>{
+        let cel;
+        if(!ln.rec){
+          cel = '<td class="falta" colspan="'+nCols+'">não submeteu</td>';
+        } else {
+          const rv = ln.rec.vetores||[];
+          const igual = rv.length===vets.length;
+          if(!igual) desfasado = true;
+          cel = (comNotas ? vets.map((v,i)=>'<td class="dom">'+(igual?escHtml(_docNum(rv[i].subtotal)):'—')+'</td>').join('')
+                  +'<td class="nf">'+escHtml(_docNum(ln.rec.notaFinal))+'</td>' : '')
+            +'<td class="sub-em">'+escHtml(_docData(ln.rec.ts))+'</td>';
+        }
+        return '<tr><td class="proc">'+escHtml(String(ln.id||''))+'</td>'
+          +'<td class="nm">'+escHtml(ln.nome)+(ln.fora?'<div class="nota-fora">não está na lista da turma no Mestre</div>':'')+'</td>'
+          +cel+'<td class="rub"></td></tr>';
+      }).join('');
+      if(desfasado) avisos.push(_docRotulo(cfg)+': os domínios lidos do Sheets não correspondem aos da UFCD — atualize o Apps Script da turma para a v'+APP_VERSION+' (os domínios aparecem «—»).');
+      const n = linhas.filter(ln=>!ln.fora && ln.rec).length;
+      const legenda = comNotas && vets.length
+        ? '<p class="leg">'+vets.map(v=>'<strong>'+escHtml(v.abrev||_docSigla(v.nome))+'</strong> — '+escHtml(v.nome)+' ('+escHtml(v.peso)+'%)').join(' · ')
+          +'. Classificações de 0 a 20, calculadas na plataforma a partir das respostas do aluno.</p>'
+        : '';
+      folhas += '<section class="folha">'+cabecalho
+        +'<h1>Registo de Autoavaliação</h1>'
+        +'<p class="sub">UFCD '+escHtml(cfg.ufcd||'—')+(cfg.designacao?' — '+escHtml(cfg.designacao):'')+'</p>'
+        +idTabela([['Curso', DOC_CURSO], ['Turma', cfg.ano||turma, 'Ano letivo', cfg.anoLetivo||anoLetivo],
+                   ['Disciplina', cfg.disciplina||'—', 'UFCD', cfg.ufcd||'—'], ['Professor', prof||'—', 'Fim da UFCD', _docData(cfg.data)||'—']])
+        +'<p class="decl">Com a sua rubrica, cada aluno declara que realizou a autoavaliação desta UFCD na plataforma Nexus'
+        +(comNotas?' e que tomou conhecimento do resultado registado.':'.')+'</p>'
+        +'<table class="lista"><thead>'+cab+'</thead><tbody>'+corpo+'</tbody></table>'
+        +legenda
+        +'<p class="resumo">Submeteram '+n+' de '+ordem.length+' alunos da turma.</p>'
+        +assinaturas+rodape+'</section>';
+    });
+  }
+
+  const titulo = 'Registo de Autoavaliação — '+turma+' — '+anoLetivo;
+  return '<!DOCTYPE html><html lang="pt-PT"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">'
+    +'<title>'+escHtml(titulo)+'</title>'
+    +'<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">'
+    +'<style>'
+    +'@page{size:A4;margin:12mm}'
+    +'*{box-sizing:border-box;-webkit-print-color-adjust:exact;print-color-adjust:exact}'
+    +'body{margin:0;font-family:"DM Sans","Segoe UI",system-ui,sans-serif;color:#1F2A22;font-size:10pt;background:#E9EDF2}'
+    +'.barra{position:sticky;top:0;z-index:5;background:#153C22;color:#fff;padding:10px 16px;display:flex;gap:12px;align-items:center;flex-wrap:wrap;font-size:13px}'
+    +'.barra button{font-family:inherit;font-weight:700;font-size:13px;border:0;border-radius:8px;padding:8px 14px;background:#fff;color:#153C22;cursor:pointer}'
+    +'.barra .aviso{background:#F8F3E7;color:#6B4E06;border-radius:8px;padding:6px 10px;font-weight:600}'
+    +'.folha{background:#fff;width:210mm;min-height:297mm;margin:10mm auto;padding:12mm;display:flex;flex-direction:column;box-shadow:0 4px 18px rgba(0,0,0,.12)}'
+    +'.cab img{margin:0 auto 3mm !important}'
+    +'h1{font-size:15pt;font-weight:800;color:#153C22;margin:0 0 1mm;text-align:center}'
+    +'.sub{font-size:11pt;font-weight:700;color:#1E5631;margin:0 0 3mm;text-align:center}'
+    +'table{border-collapse:collapse;width:100%}'
+    +'table.id{font-size:9pt;margin-bottom:3mm}'
+    +'table.id th{background:#EAF2EC;color:#1E5631;text-align:left;font-weight:700;padding:1.5mm 2mm;border:.3mm solid #B9CDBF;width:27mm;white-space:nowrap}'
+    +'table.id td{padding:1.5mm 2mm;border:.3mm solid #B9CDBF}'
+    +'.decl{font-size:9pt;line-height:1.45;margin:0 0 3mm}'
+    +'table.lista{font-size:9.5pt}'
+    +'table.lista thead{display:table-header-group}'
+    +'table.lista th{background:#1E5631;color:#fff;font-weight:700;padding:1.6mm 1.2mm;border:.3mm solid #1E5631;text-align:center;line-height:1.2;font-size:8.5pt}'
+    +'table.lista td{border:.3mm solid #9DB5A3;padding:.8mm 1.5mm;height:8.5mm;text-align:center;vertical-align:middle}'
+    +'table.lista tr{break-inside:avoid}'
+    +'table.lista td.nm,table.lista th.nm{text-align:left}'
+    +'th.proc,td.proc{width:15mm;font-variant-numeric:tabular-nums}'
+    +'th.dom,td.dom{width:13mm}th.nf,td.nf{width:15mm;font-weight:700}'
+    +'th.sub-em,td.sub-em{width:20mm;font-size:8.5pt}th.uf,td.uf{width:13mm}'
+    +'th.rub,td.rub{width:42mm}'
+    +'.peso{font-weight:400;font-size:7.5pt}'
+    +'td.falta{color:#7E1811;font-style:italic;white-space:nowrap;font-size:8.5pt}'
+    +'.nota-fora{font-size:7.5pt;color:#6B4E06;font-style:italic}'
+    +'.leg{font-size:8pt;color:#454F48;line-height:1.45;margin:2.5mm 0 0;padding-left:0;list-style:none}'
+    +'ul.leg li{margin-bottom:.8mm}'
+    +'.resumo{font-size:9pt;font-weight:600;margin:2mm 0 0}'
+    +'.assin{display:flex;gap:14mm;margin-top:6mm;font-size:9.5pt;break-inside:avoid}'
+    +'.assin .campo{flex:2}.assin .campo.data{flex:1}'
+    +'.assin .rot{font-weight:700;color:#1E5631}'
+    +'.assin .linha{border-bottom:.3mm solid #1F2A22;height:9mm}'
+    +'.assin .nome{font-size:8.5pt;color:#454F48;margin-top:1mm}'
+    +'footer{margin-top:auto;padding-top:4mm;text-align:center;font-size:7.5pt;color:#595959}'
+    +'footer p{margin:1mm 0 0}'
+    +'@media print{body{background:#fff}.barra{display:none}'
+    +'.folha{width:auto;min-height:268mm;margin:0;padding:0;box-shadow:none;break-after:page}'
+    +'.folha:last-of-type{break-after:auto}}'
+    +'</style></head><body>'
+    +'<div class="barra"><button onclick="window.print()">🖨️ Imprimir / Guardar PDF</button>'
+    +'<span>Na janela de impressão escolha papel A4; para arquivar, «Guardar como PDF».</span>'
+    +avisos.map(a=>'<span class="aviso">⚠️ '+escHtml(a)+'</span>').join('')
+    +'</div>'
+    +folhas
+    +'</body></html>';
 }
 
 

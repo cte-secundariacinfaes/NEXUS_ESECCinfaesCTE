@@ -39,7 +39,7 @@ var SH_TURMAS = "Turmas";
 // Nota: o token está no código público das páginas; só afasta pedidos casuais.
 // Desde a v3.8.0 o controlo de acessos faz-se com sessões assinadas (ver SEGURANÇA).
 var API_TOKEN = "nexus_eac_2026_token";
-var SCRIPT_VERSION = "3.10.1";   // devolvida no ping — verificação frontend↔backend
+var SCRIPT_VERSION = "3.11.0";   // devolvida no ping — verificação frontend↔backend
 var SH_LOG   = "Log Acessos";
 
 var HDR_USERS = [

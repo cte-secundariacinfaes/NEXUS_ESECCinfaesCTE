@@ -72,6 +72,7 @@ Ferramentas (100% offline):
 - Flag de submissão por UFCD (independente)
 - Export/import de critérios em JSON (só vetores, sem ID)
 - Timeout 25s com feedback claro
+- **🖨️ Documento para assinar** (v3.11.0): registo A4 no formato dos documentos da escola, uma página por UFCD ou resumo da turma, com a rubrica de cada aluno e a assinatura do professor
 
 ### 📍 Presenças de Estágio (GPS)
 - O aluno é identificado pela conta (nº de aluno ou «Código Estágio» do Mestre) — sem códigos para distribuir
@@ -372,6 +373,14 @@ A v3.10.0 também não foi publicada: publica-se a v3.10.1 pelo `DEPLOY.md`. Só
 - **Index:** «Esqueci a senha» com contraste AA.
 - **Manuais e guias:** sem deslocamento horizontal a 390 px.
 
+### Atualização v3.10.1 → v3.11.0 (documento para assinar)
+
+Publicada sobre a v3.10.1 (ver a secção «Atualização v3.10.1 → v3.11.0» do `DEPLOY.md`):
+
+- **Professor:** botão **🖨️ Documento para assinar** nos resultados da autoavaliação; campo «Designação da UFCD»; o 📡 da lista de turmas volta a funcionar.
+- **`Code.gs`:** a leitura das autoavaliações passa a usar o cabeçalho (o Professor mostrava domínios trocados nas folhas com «Comentário» e «Nº Aluno»).
+- **Mestre:** só a versão.
+
 ---
 
 ## Guia do Aluno
@@ -432,8 +441,8 @@ Projeto desenvolvido para uso interno da ES/3 Prof. Dr. Flávio F. Pinto Resende
 ---
 
 <p align="center">
-  <strong>Nexus ESECCinfãesCTE v3.10.1</strong><br>
-  Plataforma v3.10.1 · Perfboard v3.0 · Esquemas v1.2 · Firmware RFID v1.1<br>
+  <strong>Nexus ESECCinfãesCTE v3.11.0</strong><br>
+  Plataforma v3.11.0 · Perfboard v3.0 · Esquemas v1.2 · Firmware RFID v1.1<br>
   ES/3 Prof. Dr. Flávio F. Pinto Resende · Curso EAC<br>
   Desenvolvido por Avelino A. Colaço
 </p>
