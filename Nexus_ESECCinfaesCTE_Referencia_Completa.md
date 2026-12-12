@@ -1,6 +1,6 @@
 # Nexus ESECCinfãesCTE — Referência Completa do Projeto
 
-**Versão:** 3.11.0  
+**Versão:** 3.11.1  
 **Data:** dezembro 2026  
 **Autor:** Avelino A. Colaço  
 **Escola:** ES/3 Prof. Dr. Flávio F. Pinto Resende — Cinfães  
@@ -8,7 +8,7 @@
 **Repositório:** `https://cte-secundariacinfaes.github.io/NEXUS_ESECCinfaesCTE/`
 
 **Versões dos componentes:**
-- Plataforma de avaliação: v3.11.0
+- Plataforma de avaliação: v3.11.1
 - Perfboard Designer: v3.0
 - Esquemas de Ligação: v1.2
 - Firmware do terminal ESP32 RFID: v1.1
@@ -317,6 +317,14 @@ Turma | SheetsURL | Ano Letivo | Criado Em
 # PARTE IV — HISTÓRICO
 
 ## 11. Bugs Corrigidos
+
+### v3.11.1 (impressão sem cabeçalhos do navegador; cópias semanais sem duplicar o Apps Script)
+
+- **Documento para assinar:** `@page{margin:0}` — sem área de margem, o Chrome não imprime os seus cabeçalhos e rodapés (data, título, «about:blank», n.º da página) e esconde a opção; as margens de 12 mm passam para o `padding` da folha, com `box-decoration-break: clone` para se repetirem em cada página quando a tabela continua (medido: 12 mm em todas as páginas, também numa turma de 26 alunos).
+- **`weeklyBackup` (Code.gs e Mestre):** `File.makeCopy` duplicava também o projeto Apps Script ligado ao Sheets (já havia um segundo «Nexus_ESECCinfãesCTE_Code_Mestre», da cópia de 11.12). A cópia passa a ser um Sheets novo com as folhas copiadas (`copiaSemScript_`: `Sheet.copyTo`, nomes originais, folhas ocultas, fuso e região do original), na mesma pasta, com o mesmo nome e a mesma rotação de 8. O gatilho semanal usa o código guardado (não a implementação).
+- Versão 3.11.1 em `APP_VERSION` e nos dois `SCRIPT_VERSION`.
+
+**Verificação:** 22 testes novos no Sheets simulado (`testes_lote6.js`, Mestre e turma: sem `makeCopy`, folhas e dados iguais, folha oculta, folha «Folha1»/«Sheet1» no original, rotação; falham na v3.11.0) e os anteriores repetidos (17 + 50 + 37 + 26 + 35 + 19); Chromium: os 3 formatos do documento com as mesmas páginas e margens de 12 mm medidas em cada página (turma de 10 e de 26 alunos), 0 erros de JavaScript.
 
 ### v3.11.0 (fase 8 — documento para assinar)
 

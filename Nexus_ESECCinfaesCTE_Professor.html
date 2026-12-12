@@ -2768,7 +2768,7 @@ const KEY_URL   = 'pap_sheet_url';
 // HARDCODED_URL is a last-resort fallback only — always configure via ⚙️ Gerir → Google Sheets.
 // Set this to '' or your own URL before distributing the file.
 const HARDCODED_URL = '';
-const APP_VERSION = '3.11.0';   // comparada com a version do ping do Apps Script
+const APP_VERSION = '3.11.1';   // comparada com a version do ping do Apps Script
 const KEY_QUEUE = 'pap_send_queue';
 const KEY_VOTED = 'pap_voted_groups';
 const KEY_AUTOAV      = 'pap_autoav_cfg_v1';
@@ -7577,7 +7577,10 @@ function _docHtml(formato, comNotas, alunos, dados){
     +'<title>'+escHtml(titulo)+'</title>'
     +'<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">'
     +'<style>'
-    +'@page{size:A4;margin:12mm}'
+    // v3.11.1: margens da página a 0 — o Chrome deixa de ter onde pôr os seus cabeçalhos e rodapés (data, título,
+    // «about:blank» e n.º da página) e esconde a opção; as margens de 12 mm passam para dentro da folha,
+    // repetidas em cada página quando a tabela continua na seguinte (box-decoration-break: clone)
+    +'@page{size:A4;margin:0}'
     +'*{box-sizing:border-box;-webkit-print-color-adjust:exact;print-color-adjust:exact}'
     +'body{margin:0;font-family:"DM Sans","Segoe UI",system-ui,sans-serif;color:#1F2A22;font-size:10pt;background:#E9EDF2}'
     +'.barra{position:sticky;top:0;z-index:5;background:#153C22;color:#fff;padding:10px 16px;display:flex;gap:12px;align-items:center;flex-wrap:wrap;font-size:13px}'
@@ -7616,11 +7619,11 @@ function _docHtml(formato, comNotas, alunos, dados){
     +'footer{margin-top:auto;padding-top:4mm;text-align:center;font-size:7.5pt;color:#595959}'
     +'footer p{margin:1mm 0 0}'
     +'@media print{body{background:#fff}.barra{display:none}'
-    +'.folha{width:auto;min-height:268mm;margin:0;padding:0;box-shadow:none;break-after:page}'
+    +'.folha{width:auto;min-height:292mm;margin:0;padding:12mm;box-shadow:none;break-after:page;-webkit-box-decoration-break:clone;box-decoration-break:clone}'
     +'.folha:last-of-type{break-after:auto}}'
     +'</style></head><body>'
     +'<div class="barra"><button onclick="window.print()">🖨️ Imprimir / Guardar PDF</button>'
-    +'<span>Na janela de impressão escolha papel A4; para arquivar, «Guardar como PDF».</span>'
+    +'<span>Na janela de impressão escolha papel A4 e deixe as margens em «Predefinição»; para arquivar, «Guardar como PDF».</span>'
     +avisos.map(a=>'<span class="aviso">⚠️ '+escHtml(a)+'</span>').join('')
     +'</div>'
     +folhas
