@@ -381,6 +381,11 @@ Publicada sobre a v3.10.1 (ver a secção «Atualização v3.10.1 → v3.11.0» 
 - **`Code.gs`:** a leitura das autoavaliações passa a usar o cabeçalho (o Professor mostrava domínios trocados nas folhas com «Comentário» e «Nº Aluno»).
 - **Mestre:** só a versão.
 
+### Atualização v3.11.0 → v3.11.1 (pequenas correções)
+
+- **Professor:** o documento para assinar imprime sem a data, o título e o «about:blank» que o navegador acrescentava nas margens.
+- **`Code.gs` e Mestre:** a cópia semanal deixa de duplicar o projeto Apps Script (passa a ser um Sheets novo com as folhas copiadas).
+
 ---
 
 ## Guia do Aluno
@@ -441,8 +446,8 @@ Projeto desenvolvido para uso interno da ES/3 Prof. Dr. Flávio F. Pinto Resende
 ---
 
 <p align="center">
-  <strong>Nexus ESECCinfãesCTE v3.11.0</strong><br>
-  Plataforma v3.11.0 · Perfboard v3.0 · Esquemas v1.2 · Firmware RFID v1.1<br>
+  <strong>Nexus ESECCinfãesCTE v3.11.1</strong><br>
+  Plataforma v3.11.1 · Perfboard v3.0 · Esquemas v1.2 · Firmware RFID v1.1<br>
   ES/3 Prof. Dr. Flávio F. Pinto Resende · Curso EAC<br>
   Desenvolvido por Avelino A. Colaço
 </p>

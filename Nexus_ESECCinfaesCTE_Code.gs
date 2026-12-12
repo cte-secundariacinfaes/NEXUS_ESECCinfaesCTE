@@ -80,7 +80,7 @@ const AA_HDR_BG = "#153C22";  // verde escuro para as folhas de autoavaliação
 // Nota: o token está no código público das páginas; só afasta pedidos casuais.
 // Desde a v3.8.0 o controlo de acessos faz-se com a sessão assinada (ver SEGURANÇA).
 const API_TOKEN = "nexus_eac_2026_token";
-const SCRIPT_VERSION = "3.11.0";   // devolvida no ping — verificação frontend↔backend
+const SCRIPT_VERSION = "3.11.1";   // devolvida no ping — verificação frontend↔backend
 
 const HDR_DRAW    = ["Posição","Grupo ID","Nome do Grupo","Título","Timestamp"];
 const HDR_LOG     = ["Timestamp","Tipo","Mensagem","Detalhe"];
@@ -1795,8 +1795,6 @@ var BACKUP_KEEP   = 8;   // ~2 meses de cópias semanais
 
 function weeklyBackup() {
   var ss = SpreadsheetApp.getActiveSpreadsheet();
-  var srcFile = DriveApp.getFileById(ss.getId());
-
   // Pasta de backups (criada se não existir)
   var it = DriveApp.getFoldersByName(BACKUP_FOLDER);
   var folder = it.hasNext() ? it.next() : DriveApp.createFolder(BACKUP_FOLDER);
@@ -1804,7 +1802,7 @@ function weeklyBackup() {
   // Cópia datada
   var stamp = Utilities.formatDate(new Date(), FUSO, "yyyy-MM-dd");
   var name = ss.getName() + " — Backup " + stamp;
-  srcFile.makeCopy(name, folder);
+  copiaSemScript_(ss, name, folder);   // v3.11.1: antes makeCopy (duplicava o projeto Apps Script)
 
   // Rotação: manter apenas as BACKUP_KEEP cópias mais recentes DESTE sheet
   var prefix = ss.getName() + " — Backup ";
@@ -1830,6 +1828,26 @@ function weeklyBackup() {
   } catch (e) {
     try { ss.getSheetByName(SH_LOG).appendRow([new Date(), "ERRO", "Arquivo do registo: " + e.message, ""]); } catch (_) {}
   }
+}
+
+// v3.11.1: a cópia semanal é um Sheets novo com as folhas copiadas (Sheet.copyTo), sem o projeto Apps Script
+// ligado. Com File.makeCopy, o Drive duplicava também o projeto Apps Script do Sheets em cada
+// cópia, e a lista do Apps Script enchia-se de projetos repetidos. Devolve o Sheets da cópia.
+function copiaSemScript_(ss, nome, pasta) {
+  var dest = SpreadsheetApp.create(nome);
+  var inicial = dest.getSheets()[0];
+  inicial.setName("__nexus_copia_" + Date.now());   // evita choque com uma folha «Folha1»/«Sheet1» do original
+  var folhas = ss.getSheets();
+  for (var i = 0; i < folhas.length; i++) {
+    var c = folhas[i].copyTo(dest);                  // valores, fórmulas e formatação
+    c.setName(folhas[i].getName());                  // copyTo dá «Cópia de …»
+    if (folhas[i].isSheetHidden()) c.hideSheet();
+  }
+  dest.deleteSheet(inicial);
+  try { dest.setSpreadsheetTimeZone(ss.getSpreadsheetTimeZone()); } catch (e) {}
+  try { dest.setSpreadsheetLocale(ss.getSpreadsheetLocale()); } catch (e) {}
+  DriveApp.getFileById(dest.getId()).moveTo(pasta);
+  return dest;
 }
 
 /* ═══════════════════════════════════════════════════════════════════
