@@ -80,7 +80,7 @@ const AA_HDR_BG = "#153C22";  // verde escuro para as folhas de autoavaliação
 // Nota: o token está no código público das páginas; só afasta pedidos casuais.
 // Desde a v3.8.0 o controlo de acessos faz-se com a sessão assinada (ver SEGURANÇA).
 const API_TOKEN = "nexus_eac_2026_token";
-const SCRIPT_VERSION = "3.10.1";   // devolvida no ping — verificação frontend↔backend
+const SCRIPT_VERSION = "3.11.0";   // devolvida no ping — verificação frontend↔backend
 
 const HDR_DRAW    = ["Posição","Grupo ID","Nome do Grupo","Título","Timestamp"];
 const HDR_LOG     = ["Timestamp","Tipo","Mensagem","Detalhe"];
@@ -984,64 +984,38 @@ function handleGetAutoAv(ss, d) {
     if(sh.getLastRow() < 2) return;
     const data = sh.getDataRange().getValues();
     const hdrs = data[0].map(h => String(h).trim());
-
-    // ── nVetores: conta as colunas de peso no fim do cabeçalho (sempre correto) ──
-    // Cabeçalho: [fixas...] [sub×n /20] [contrib×n] [Nota Final /20] [peso×n %]
-    // os pesos são as últimas n colunas → nVetores = totalColunas - 1 - índiceNotaFinal
-    const notaFinalHdrIdx = hdrs.findIndex(h => h.startsWith("Nota Final"));
-    const nVetores = (notaFinalHdrIdx > 0) ? (hdrs.length - 1 - notaFinalHdrIdx) : 3;
-    // Nomes dos vetores a partir das colunas de subtotal (imediatamente antes das contribuições)
-    // hdrFixedCols = onde começam os subtotais no cabeçalho = total - 1 - 3*nVetores
-    const hdrFixedCols = hdrs.length - 1 - 3 * nVetores;
-    const vetorNames = [];
-    for (var vi = 0; vi < nVetores; vi++) {
-      vetorNames.push(String(hdrs[hdrFixedCols + vi] || "Vetor "+(vi+1)).replace(" /20",""));
-    }
+    // v3.11.0: posições lidas pelo cabeçalho (antes contavam-se a partir do fim da linha, e as colunas
+    // «Comentário» e «Nº Aluno», acrescentadas depois dos pesos, baralhavam os vetores e a turma)
+    const col = colunasAutoAv_(hdrs);
+    if (!col) return;   // folha sem «Nota Final»: não é uma folha de autoavaliação reconhecível
 
     for(let r = 1; r < data.length; r++) {
       const row = data[r];
       if(!row[1]) continue;
 
-      // ── Colunas de cada linha ────────────────────────────────────
-      // Dados: [fixas...] [sub×n] [contrib×n] [NF] [peso×n]
-      // Total de colunas = fixas + 3*n + 1
-      // Logo: fixas = row.length - 3*nVetores - 1  ← funciona com qualquer formato
-      const dataFixed    = row.length - 3 * nVetores - 1;
-      const subStart     = dataFixed;
-      const contribStart = dataFixed + nVetores;
-      const nfCol        = dataFixed + 2 * nVetores;
-      const pesoStart    = nfCol + 1;
-
       const vetores = [];
-      for(let i = 0; i < nVetores; i++) {
+      for(let i = 0; i < col.n; i++) {
         vetores.push({
-          nome:     vetorNames[i] || ("Vetor "+(i+1)),
-          subtotal: Number(row[subStart     + i]) || 0,
-          contrib:  Number(row[contribStart + i]) || 0,
-          peso:     Number(row[pesoStart    + i]) || 0
+          nome:     col.nomes[i],
+          subtotal: Number(row[col.sub     + i]) || 0,
+          contrib:  Number(row[col.contrib + i]) || 0,
+          peso:     Number(row[col.peso    + i]) || 0
         });
       }
 
-      // Metadados fixos: ts(0), nome(1), disc(2), depois ano/turma e ano letivo
-      // Robusto: posição relativa ao início dos subtotais
-      // Atual (6 fixas): [ts,nome,disc,ano,anoletivo,data, ...]  → ano=3, al=4
-      // Antigo 7: [ts,nome,disc,turma,ano,anoletivo,data,...] → ano=4, al=5
-      // Antigo 5: [ts,nome,disc,ano,anoletivo,...]             → ano=3, al=4
-      const anoCol = dataFixed >= 6 ? dataFixed - 3 : 3;
-      const alCol  = dataFixed >= 6 ? dataFixed - 2 : 4;
-
-      // v3.6.7: nAluno por header (posição-independente — ensureDynamicSheet appenda colunas no fim)
-      const nAlunoIdx = hdrs.findIndex(hh => hh === "Nº Aluno");
       records.push({
         sheetName:  sh.getName(),
         ts:         isoDe_(row[0]),
         nome:       String(row[1] || "").trim(),
-        nAluno:     nAlunoIdx >= 0 ? String(row[nAlunoIdx] || "").trim() : "",
+        nAluno:     col.nAluno >= 0 ? String(row[col.nAluno] || "").trim() : "",
         disciplina: String(row[2] || "").trim(),
-        ano:        String(row[anoCol] || "").trim(),
-        anoLetivo:  String(row[alCol]  || "").trim(),
+        ufcd:       col.ufcd >= 0 ? String(row[col.ufcd] === undefined || row[col.ufcd] === null ? "" : row[col.ufcd]).trim() : "",
+        ano:        col.ano >= 0 ? String(row[col.ano] || "").trim() : "",
+        anoLetivo:  col.anoLetivo >= 0 ? String(row[col.anoLetivo] || "").trim() : "",
+        data:       col.data >= 0 ? textoCelula_(row[col.data], "yyyy-MM-dd") : "",
         vetores,
-        notaFinal:  Number(row[nfCol]) || 0
+        notaFinal:  Number(row[col.nf]) || 0,
+        comentario: col.comentario >= 0 ? String(row[col.comentario] || "").trim() : ""
       });
     }
   });
@@ -1050,6 +1024,43 @@ function handleGetAutoAv(ss, d) {
     ok: true,
     records,
     msg: `${records.length} autoavaliações · ${targetSheets.length} folha(s)`
+  };
+}
+
+// v3.11.0: posições das colunas de uma folha AA_, a partir do cabeçalho.
+// Formato atual: [Timestamp, Nome, Disciplina, Nº UFCD, Ano/Turma, Ano Letivo, Data Avaliação]
+//   [vetor /20 ×n] [vetor contrib. ×n] [Nota Final /20] [vetor peso% ×n] [Comentário] [Nº Aluno]
+// Formatos antigos: 5 a 7 colunas fixas (com «Turma» e «Ano» separados) e sem «Comentário»/«Nº Aluno».
+// Devolve null se a folha não tiver a coluna «Nota Final».
+function colunasAutoAv_(hdrs) {
+  const nf = hdrs.findIndex(h => h.indexOf("Nota Final") === 0);
+  if (nf < 1) return null;
+  // n = colunas de peso logo a seguir à Nota Final («… peso%»)
+  let n = 0;
+  while (nf + 1 + n < hdrs.length && /peso|%$/i.test(hdrs[nf + 1 + n])) n++;
+  if (!n) {
+    // sem cabeçalho de pesos reconhecível: as colunas depois da Nota Final, sem as acrescentadas no fim
+    const extra = ["Comentário", "Nº Aluno", ""];
+    n = hdrs.slice(nf + 1).filter(h => extra.indexOf(h) < 0).length || 3;
+  }
+  // subtotais e contribuições ficam imediatamente antes da Nota Final
+  while (n > 1 && nf - 2 * n < 3) n--;
+  const sub = nf - 2 * n, contrib = nf - n, peso = nf + 1;
+  const nomes = [];
+  for (let i = 0; i < n; i++) nomes.push(String(hdrs[sub + i] || ("Vetor " + (i + 1))).replace(/\s*\/\s*20$/, "").trim());
+  const pos = nome => hdrs.indexOf(nome);
+  // Ano/Turma: atual «Ano/Turma»; antigo de 7 fixas «Ano» (com «Turma» antes); senão, como antes
+  let ano = pos("Ano/Turma");
+  if (ano < 0) ano = pos("Ano");
+  if (ano < 0 || ano >= sub) ano = sub >= 6 ? sub - 3 : 3;
+  let anoLetivo = pos("Ano Letivo");
+  if (anoLetivo < 0 || anoLetivo >= sub) anoLetivo = sub >= 6 ? sub - 2 : 4;
+  const comentario = hdrs.indexOf("Comentário", nf + 1);
+  return {
+    n: n, nf: nf, sub: sub, contrib: contrib, peso: peso, nomes: nomes,
+    ano: ano, anoLetivo: anoLetivo,
+    ufcd: pos("Nº UFCD"), data: pos("Data Avaliação"),
+    comentario: comentario, nAluno: pos("Nº Aluno")
   };
 }
 

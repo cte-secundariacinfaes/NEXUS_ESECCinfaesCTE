@@ -1,13 +1,28 @@
-# 🚀 Deploy Nexus ESECCinfãesCTE v3.10.1
+# 🚀 Deploy Nexus ESECCinfãesCTE v3.11.0
 
 **Conteúdo do pacote:** 20 ficheiros, a pasta `assets/identidade` e este guia
 
 | Componente | Versão |
 |---|---|
-| Plataforma de avaliação | **v3.10.1** |
+| Plataforma de avaliação | **v3.11.0** |
 | Perfboard Designer | v3.0 |
 | Esquemas de Ligação | v1.2 |
 | Firmware do terminal ESP32 RFID | **v1.1** (é preciso reprogramar) |
+
+## Atualização v3.10.1 → v3.11.0 (a v3.10.1 já está publicada)
+
+**O que muda:** o Professor ganha o **🖨️ Documento para assinar** (autoavaliação) e o campo «Designação da UFCD»; o `Code.gs` lê as folhas de autoavaliação pelo cabeçalho; no Mestre só muda a versão. Sem segredos, autorizações ou colunas novas. Cerca de 15 minutos, tudo no mesmo dia:
+
+1. **GitHub Pages:** substituir `Nexus_ESECCinfaesCTE_Professor.html`, `Nexus_ESECCinfaesCTE_Manual.html`, `README.md`, `DEPLOY.md`, `Nexus_ESECCinfaesCTE_Referencia_Completa.md`, `Nexus_ESECCinfaesCTE_Code.gs` e `Nexus_ESECCinfaesCTE_Code_Mestre.gs` → commit. O Aluno e o index não mudam.
+2. **Cada turma** (Sheets da turma → Extensões → Apps Script): colar o `Nexus_ESECCinfaesCTE_Code.gs` → Guardar → **Implementar → Gerir implementações → ✏️ → Nova versão → Implementar**. Nunca «Nova implementação» (muda o URL).
+3. **Mestre:** colar o `Nexus_ESECCinfaesCTE_Code_Mestre.gs` → Guardar → **Gerir implementações → ✏️ → Nova versão → Implementar**.
+4. **Confirmar:** o URL de cada Apps Script no navegador mostra `v3.11.0` e `"seguranca":"ativa"`; no Professor (Ctrl+F5), sem aviso de versão; ✍️ Autoavaliação → **📥 Importar Todas** mostra 3 domínios por UFCD; **🖨️ Documento para assinar** abre o documento.
+
+Se o Professor mostrar «Backend v3.10.1 ≠ app v3.11.0», falta a nova versão nesse Apps Script.
+
+---
+
+## Publicação completa (a partir de uma versão anterior à v3.10.1)
 
 > A v3.8.0, a v3.8.1, a v3.9.0 e a v3.10.0 nunca foram publicadas: esta publicação leva de uma vez os lotes 2, 3 e 4 da auditoria de 21.11.2026, a identidade visual da v3.9.0 e as correções da v3.10.1.
 >
@@ -131,7 +146,7 @@ assets/identidade/                      (pasta nova: icones/ com o manifesto e o
 
 > ⛔ **NUNCA** criar «Nova implementação» — muda o URL e parte o sistema todo.
 
-**Confirmar:** abrir o URL do Mestre no navegador → `Nexus ESECCinfãesCTE — Mestre v3.10.1. Use POST.` e `"seguranca":"ativa"`.
+**Confirmar:** abrir o URL do Mestre no navegador → `Nexus ESECCinfãesCTE — Mestre v3.11.0. Use POST.` e `"seguranca":"ativa"`.
 
 ---
 
@@ -144,7 +159,7 @@ Para **cada** turma:
 3. Colar `Nexus_ESECCinfaesCTE_Code.gs` → Guardar
 4. No menu das funções, escolher **`configurarAssinaturas`** → **▶ Executar** → autorizar o Drive, se pedir. O registo de execução mostra a ligação da pasta das assinaturas desta turma (`Nexus Assinaturas / <nome do Sheets>`). **Não partilhar a pasta.**
 5. **Gerir implementações → ✏️ → Nova versão**
-6. **Confirmar:** o URL da turma no navegador mostra `… turma v3.10.1 ativa. Use POST.` e `"seguranca":"ativa"`
+6. **Confirmar:** o URL da turma no navegador mostra `… turma v3.11.0 ativa. Use POST.` e `"seguranca":"ativa"`
 7. Correr **`arquivarRegistosAgora`** uma vez (autoriza o arquivo e arquiva a folha «Registo» com mais de 60 dias); se o backup semanal desta turma não estiver agendado, correr **`setupBackupTrigger`**
 
 > A ordem 2 → 3 importa: o código novo sem `NEXUS_SEGREDO` recusa todos os pedidos (só responde ao *ping*).
@@ -159,7 +174,7 @@ Para **cada** turma:
 ## 6️⃣ Professor — entrar de novo e atualizar as listas
 
 1. `index.html` → entrar como professor (opcional: ☑️ «Manter sessão iniciada neste dispositivo», 7 dias)
-2. Professor → o topo deve mostrar «Ligado ao Google Sheets · v3.10.1», **sem** avisos de segurança; o ⚙️ Gerir abre sem pedir senha
+2. Professor → o topo deve mostrar «Ligado ao Google Sheets · v3.11.0», **sem** avisos de segurança; o ⚙️ Gerir abre sem pedir senha
 3. Em **cada turma**:
    - **Aulas → 👥 Alunos → 📥 Importar do Mestre** — troca os códigos antigos (4 dígitos aleatórios) pelo **nº de aluno**, na mesma linha (o histórico mantém-se); confirmar a lista
    - **Presenças → 👥 Alunos → 📥 Importar do Mestre** — o mesmo para o estágio
@@ -181,7 +196,7 @@ Para **cada** turma:
 
 ## 8️⃣ Verificação (smoke test)
 
-- [ ] Mestre e turmas: o URL no navegador mostra v3.10.1 e `"seguranca":"ativa"`
+- [ ] Mestre e turmas: o URL no navegador mostra v3.11.0 e `"seguranca":"ativa"`
 - [ ] Login de professor e de aluno; na folha «Utilizadores», a palavra-passe dessas contas passou a `s1$…`
 - [ ] Professor: topo sem avisos («Turma sem segredo de sessão» ou «Sessão não aceite» indicam um problema no passo 5)
 - [ ] Aluno: aulas e estágio abrem **sem pedir código**; marcar presença → a linha no Sheets tem o nº e o nome completo do aluno
