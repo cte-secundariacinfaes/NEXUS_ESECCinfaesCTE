@@ -386,6 +386,15 @@ Publicada sobre a v3.10.1 (ver a secção «Atualização v3.10.1 → v3.11.0» 
 - **Professor:** o documento para assinar imprime sem a data, o título e o «about:blank» que o navegador acrescentava nas margens.
 - **`Code.gs` e Mestre:** a cópia semanal deixa de duplicar o projeto Apps Script (passa a ser um Sheets novo com as folhas copiadas).
 
+### Ícone da aplicação instalada (13.12.2026, sem mudança de versão)
+
+Só mudam ficheiros da pasta `assets/identidade/icones/` e a documentação; nenhuma página HTML, nenhum Apps Script e nenhum firmware é alterado.
+
+- **Ícones novos:** `nexus-icon-192.png`, `nexus-icon-512.png` e `nexus-icon-maskable-512.png` (o «N» do NEXUS sobre a placa verde, com a versão de máscara do Android a toda a área) e `apple-touch-icon.png` (180 px, para o iPhone).
+- **`site.webmanifest`:** aponta para os ficheiros novos (nomes novos de propósito: se os endereços dos ícones ficarem iguais, o Chrome não vê a mudança nas aplicações já instaladas) e o fundo do ecrã de arranque passa a `#F4F9F5`, igual ao fundo das páginas.
+- **Ícones antigos eliminados** (já ninguém os usava): `icon-192.png`, `icon-512.png` e `icon-maskable-512.png`.
+- **Aplicações já instaladas com o barco:** no Android, aceitar a atualização que o Chrome propuser ou desinstalar e instalar de novo; no PC, desinstalar e instalar de novo; no iPhone, remover o atalho e adicioná-lo outra vez. As instalações novas já ficam com o ícone do NEXUS.
+
 ---
 
 ## Guia do Aluno
@@ -434,6 +443,8 @@ Desde a v3.9.0, as páginas usam a identidade visual da escola: paleta instituci
 
 - **Embebido em cada página** (as páginas continuam autónomas): o tema (`<style id="inst-identidade">`, tokens `--inst-*`), o favicon, os logótipos e os banners.
 - **Na pasta `assets/identidade/`** (opcional — sem ela, tudo funciona): `icones/` (manifesto e ícones do ecrã principal) e `img/escola_1600.jpg` (fotografia do destaque do index).
+- **Ícone da aplicação instalada:** quem instala o NEXUS como aplicação (Chrome ou Edge no PC, Chrome no Android) ou o adiciona ao ecrã principal do iPhone fica logo com o ícone do NEXUS, sem o mudar à mão. Vem do manifesto (`site.webmanifest`: `nexus-icon-192.png`, `nexus-icon-512.png`, `nexus-icon-maskable-512.png`) e, no iPhone, do `apple-touch-icon.png`. O favicon dos separadores continua a ser o barco da escola, embebido em cada página.
+- **Mudar o ícone no futuro:** gravar os ícones com nomes novos (por exemplo `nexus-icon-v2-512.png`) e atualizar o manifesto. O Chrome não compara imagens: se a lista `icons` do manifesto ficar igual, as aplicações já instaladas nunca veem o ícone novo.
 - O Perfboard Designer e o Esquemas de Ligação mantêm a paleta funcional da placa e dos fios; só o favicon é institucional.
 - Não ligar diretamente a imagens do site da escola nem acrescentar fotografias de alunos sem a autorização prevista pela escola (RGPD).
 
