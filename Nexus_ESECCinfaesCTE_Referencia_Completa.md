@@ -291,7 +291,7 @@ Turma | SheetsURL | Ano Letivo | Criado Em
 | Fonte | DM Sans (Google Fonts) |
 | Código | JetBrains Mono |
 | Cores | :root com --navy, --accent, --card, --muted, --border, --bg; desde a v3.9.0, tokens `--inst-*` do CODEX 2026/2027 (tema embebido, com compatibilidade das variáveis do NEXUS) |
-| Ícones | Favicon do barco da escola embebido (32 px); `apple-touch-icon`, manifesto e `theme-color` `#1E5631` |
+| Ícones | Favicon do barco da escola embebido (32 px); ícone da aplicação instalada (o «N» do NEXUS) no manifesto (`nexus-icon-192/512/maskable-512.png`) e no `apple-touch-icon.png`; `theme-color` `#1E5631`; fundo do arranque `#F4F9F5` |
 | Banners | Cabeçalho (com filete) e rodapé institucionais nos documentos; banners A4 nos relatórios impressos |
 | Contraste | WCAG AA: âmbar, verde de acento e cobre só em ícones, contornos e texto grande; em texto normal sobre fundos tingidos, verde institucional ou âmbar escuro; texto secundário em `#595959` |
 | Footer | Escola + autor em todos (exceto index) |
