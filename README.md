@@ -393,6 +393,7 @@ Só mudam ficheiros da pasta `assets/identidade/icones/` e a documentação; nen
 - **Ícones novos:** `nexus-icon-192.png`, `nexus-icon-512.png` e `nexus-icon-maskable-512.png` (o «N» do NEXUS sobre a placa verde, com a versão de máscara do Android a toda a área) e `apple-touch-icon.png` (180 px, para o iPhone).
 - **`site.webmanifest`:** aponta para os ficheiros novos (nomes novos de propósito: se os endereços dos ícones ficarem iguais, o Chrome não vê a mudança nas aplicações já instaladas) e o fundo do ecrã de arranque passa a `#F4F9F5`, igual ao fundo das páginas.
 - **Ícones antigos eliminados** (já ninguém os usava): `icon-192.png`, `icon-512.png` e `icon-maskable-512.png`.
+- **Correção do arranque da aplicação instalada:** `start_url` e `scope` passam de `../../` para `../../../`. Como o manifesto está em `assets/identidade/icones/`, `../../index.html` apontava para `assets/index.html`, que não existe: a aplicação instalada pelo Chrome abria uma página 404 (erro que vinha da v3.10.1).
 - **Aplicações já instaladas com o barco:** no Android, aceitar a atualização que o Chrome propuser ou desinstalar e instalar de novo; no PC, desinstalar e instalar de novo; no iPhone, remover o atalho e adicioná-lo outra vez. As instalações novas já ficam com o ícone do NEXUS.
 
 ---
