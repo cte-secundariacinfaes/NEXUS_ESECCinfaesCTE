@@ -3,7 +3,7 @@
   "short_name": "Nexus",
   "description": "Plataforma de avaliação, presenças e ferramentas do Curso Profissional EAC — ES/3 Prof. Dr. Flávio F. Pinto Resende",
   "lang": "pt-PT",
-  "start_url": "../../index.html",
+  "start_url": "../../../index.html",
   "display": "standalone",
   "background_color": "#F4F9F5",
   "theme_color": "#1E5631",
@@ -27,5 +27,5 @@
       "purpose": "maskable"
     }
   ],
-  "scope": "../../"
+  "scope": "../../../"
 }
