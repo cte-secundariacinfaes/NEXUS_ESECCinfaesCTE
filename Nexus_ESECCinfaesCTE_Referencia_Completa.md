@@ -291,7 +291,7 @@ Turma | SheetsURL | Ano Letivo | Criado Em
 | Fonte | DM Sans (Google Fonts) |
 | Código | JetBrains Mono |
 | Cores | :root com --navy, --accent, --card, --muted, --border, --bg; desde a v3.9.0, tokens `--inst-*` do CODEX 2026/2027 (tema embebido, com compatibilidade das variáveis do NEXUS) |
-| Ícones | Favicon do barco da escola embebido (32 px); ícone da aplicação instalada (o «N» do NEXUS) no manifesto (`nexus-icon-192/512/maskable-512.png`) e no `apple-touch-icon.png`; `theme-color` `#1E5631`; fundo do arranque `#F4F9F5` |
+| Ícones | Favicon «N» do NEXUS embebido (32 px) em todas as páginas, e `favicon-16/32/48.png` e `favicon.ico` na pasta `icones/` (desde 14.12.2026; antes, o barco da escola); ícone da aplicação instalada (o «N») no manifesto (`nexus-icon-192/512/maskable-512.png`) e no `apple-touch-icon.png`; `theme-color` `#1E5631`; fundo do arranque `#F4F9F5` |
 | Banners | Cabeçalho (com filete) e rodapé institucionais nos documentos; banners A4 nos relatórios impressos |
 | Contraste | WCAG AA: âmbar, verde de acento e cobre só em ícones, contornos e texto grande; em texto normal sobre fundos tingidos, verde institucional ou âmbar escuro; texto secundário em `#595959` |
 | Footer | Escola + autor em todos (exceto index) |
@@ -385,7 +385,7 @@ Aplicação do kit de identidade visual de 21.11.2026 (`KIT_NEXUS_Identidade_Vis
 
 **Elementos:**
 - Tema `nexus-tema.css` do kit embebido em cada página; sem a compatibilidade de variáveis no Manual do Perfboard (os cartões de informação ficam azuis, como o mapa do kit pede) e no Guia do Aluno (variáveis próprias).
-- Favicon: o barco da escola, embebido, em todas as páginas. **N9:** o favicon da v3.7.0, documentado como «do barco», era o logótipo da República Portuguesa a 64 px, ilegível no separador.
+- Favicon: o barco da escola, embebido, em todas as páginas (a partir de 14.12.2026, o «N» do NEXUS). **N9:** o favicon da v3.7.0, documentado como «do barco», era o logótipo da República Portuguesa a 64 px, ilegível no separador.
 - Banners: os da v3.7.0, iguais aos do kit (diferença média abaixo de 3 níveis, só da compressão JPEG), com a estrutura do kit (cabeçalho com filete, rodapé).
 - Index: fotografia da escola no destaque (opcional), logótipo numa pastilha branca, logótipo do CTE no rodapé; cabeçalho oculto abaixo de 600 px.
 - Professor e Aluno: logótipo na barra superior e no ecrã inicial; `--navy` e `--text` definidas; banners A4 embebidos em `printOrder`, `aulasImprimirRelatorio` e `presImprimirRelatorio`.

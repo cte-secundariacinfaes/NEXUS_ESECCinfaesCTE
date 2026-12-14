@@ -219,7 +219,7 @@ Para **cada** turma:
 - [ ] Terminal em modo `aula`: um segundo toque mostra «Já registado»; sem sessão aberta hoje, «Sem aula aberta hoje.»
 - [ ] Folha «Configuração» da turma: o JSON começa em A4 e B4 tem o número de blocos
 - [ ] Pasta «Nexus Backups» do Drive: depois de `arquivarRegistosAgora`, o ficheiro «… — Arquivo de registos <ano>» (se havia linhas com mais de 60 dias)
-- [ ] Separador do navegador com o barco da escola; index com o logótipo na pastilha branca e a fotografia no destaque; Professor e Aluno com o logótipo no topo e no ecrã inicial
+- [ ] Separador do navegador com o «N» do NEXUS; index com o logótipo na pastilha branca e a fotografia no destaque; Professor e Aluno com o logótipo no topo e no ecrã inicial
 - [ ] Professor → Aulas ou Estágio → 🖨️ Imprimir: cabeçalho e rodapé institucionais na pré-visualização
 - [ ] Telemóvel → «Adicionar ao ecrã principal»: aparece o ícone da escola
 - [ ] Professor: ⚙️ Gerir, 📊 Estatísticas e as áreas do professor abrem sem senha; em modo aluno (QR), mostram «Área reservada ao professor»

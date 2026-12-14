@@ -396,6 +396,13 @@ Só mudam ficheiros da pasta `assets/identidade/icones/` e a documentação; nen
 - **Correção do arranque da aplicação instalada:** `start_url` e `scope` passam de `../../` para `../../../`. Como o manifesto está em `assets/identidade/icones/`, `../../index.html` apontava para `assets/index.html`, que não existe: a aplicação instalada pelo Chrome abria uma página 404 (erro que vinha da v3.10.1).
 - **Aplicações já instaladas com o barco:** no Android, aceitar a atualização que o Chrome propuser ou desinstalar e instalar de novo; no PC, desinstalar e instalar de novo; no iPhone, remover o atalho e adicioná-lo outra vez. As instalações novas já ficam com o ícone do NEXUS.
 
+### Favicon do «N» (14.12.2026, sem mudança de versão)
+
+O favicon dos separadores passa do barco da escola para o «N» do NEXUS, para que o separador, a aplicação instalada e os atalhos tenham o mesmo ícone. O logótipo da ES/3 e os banners institucionais (cabeçalho do index, Professor, Aluno e relatórios) não mudam.
+
+- **As 11 páginas HTML:** só o `href` da linha `<link rel="icon">` (PNG de 32 px embebido; as páginas continuam autónomas). Mais nada nas páginas foi alterado; a versão da aplicação mantém-se.
+- **`assets/identidade/icones/`:** `favicon-16.png`, `favicon-32.png`, `favicon-48.png` e `favicon.ico` (16, 32 e 48 px) passam a ser os do «N», desenhados ao píxel. Nenhuma página os referencia; ficam para quem os queira usar noutro sítio.
+
 ---
 
 ## Guia do Aluno
@@ -444,7 +451,7 @@ Desde a v3.9.0, as páginas usam a identidade visual da escola: paleta instituci
 
 - **Embebido em cada página** (as páginas continuam autónomas): o tema (`<style id="inst-identidade">`, tokens `--inst-*`), o favicon, os logótipos e os banners.
 - **Na pasta `assets/identidade/`** (opcional — sem ela, tudo funciona): `icones/` (manifesto e ícones do ecrã principal) e `img/escola_1600.jpg` (fotografia do destaque do index).
-- **Ícone da aplicação instalada:** quem instala o NEXUS como aplicação (Chrome ou Edge no PC, Chrome no Android) ou o adiciona ao ecrã principal do iPhone fica logo com o ícone do NEXUS, sem o mudar à mão. Vem do manifesto (`site.webmanifest`: `nexus-icon-192.png`, `nexus-icon-512.png`, `nexus-icon-maskable-512.png`) e, no iPhone, do `apple-touch-icon.png`. O favicon dos separadores continua a ser o barco da escola, embebido em cada página.
+- **Ícone da aplicação instalada:** quem instala o NEXUS como aplicação (Chrome ou Edge no PC, Chrome no Android) ou o adiciona ao ecrã principal do iPhone fica logo com o ícone do NEXUS, sem o mudar à mão. Vem do manifesto (`site.webmanifest`: `nexus-icon-192.png`, `nexus-icon-512.png`, `nexus-icon-maskable-512.png`) e, no iPhone, do `apple-touch-icon.png`. O favicon dos separadores também é o «N» (PNG de 32 px embebido em cada página, a partir de 14.12.2026); a pasta `icones/` tem ainda `favicon-16.png`, `favicon-32.png`, `favicon-48.png` e `favicon.ico`.
 - **Mudar o ícone no futuro:** gravar os ícones com nomes novos (por exemplo `nexus-icon-v2-512.png`) e atualizar o manifesto. O Chrome não compara imagens: se a lista `icons` do manifesto ficar igual, as aplicações já instaladas nunca veem o ícone novo.
 - O Perfboard Designer e o Esquemas de Ligação mantêm a paleta funcional da placa e dos fios; só o favicon é institucional.
 - Não ligar diretamente a imagens do site da escola nem acrescentar fotografias de alunos sem a autorização prevista pela escola (RGPD).
