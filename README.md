@@ -403,6 +403,10 @@ O favicon dos separadores passa do barco da escola para o «N» do NEXUS, para q
 - **As 11 páginas HTML:** só o `href` da linha `<link rel="icon">` (PNG de 32 px embebido; as páginas continuam autónomas). Mais nada nas páginas foi alterado; a versão da aplicação mantém-se.
 - **`assets/identidade/icones/`:** `favicon-16.png`, `favicon-32.png`, `favicon-48.png` e `favicon.ico` (16, 32 e 48 px) passam a ser os do «N», desenhados ao píxel. Nenhuma página os referencia; ficam para quem os queira usar noutro sítio.
 
+### Logótipo do NEXUS no rodapé (29.12.2026, sem mudança de versão)
+
+No rodapé do `index.html`, o logótipo do CTE (a preto) dá lugar ao «N» do NEXUS, o mesmo do separador e da aplicação instalada (PNG de 88 px embebido, apresentado a 44 px). O resto da página não muda.
+
 ---
 
 ## Guia do Aluno

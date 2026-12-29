@@ -387,7 +387,7 @@ Aplicação do kit de identidade visual de 21.11.2026 (`KIT_NEXUS_Identidade_Vis
 - Tema `nexus-tema.css` do kit embebido em cada página; sem a compatibilidade de variáveis no Manual do Perfboard (os cartões de informação ficam azuis, como o mapa do kit pede) e no Guia do Aluno (variáveis próprias).
 - Favicon: o barco da escola, embebido, em todas as páginas (a partir de 14.12.2026, o «N» do NEXUS). **N9:** o favicon da v3.7.0, documentado como «do barco», era o logótipo da República Portuguesa a 64 px, ilegível no separador.
 - Banners: os da v3.7.0, iguais aos do kit (diferença média abaixo de 3 níveis, só da compressão JPEG), com a estrutura do kit (cabeçalho com filete, rodapé).
-- Index: fotografia da escola no destaque (opcional), logótipo numa pastilha branca, logótipo do CTE no rodapé; cabeçalho oculto abaixo de 600 px.
+- Index: fotografia da escola no destaque (opcional), logótipo numa pastilha branca, logótipo do CTE no rodapé (a partir de 29.12.2026, o «N» do NEXUS); cabeçalho oculto abaixo de 600 px.
 - Professor e Aluno: logótipo na barra superior e no ecrã inicial; `--navy` e `--text` definidas; banners A4 embebidos em `printOrder`, `aulasImprimirRelatorio` e `presImprimirRelatorio`.
 - Contraste: âmbar escuro (`#6B4E06`) sob texto branco (regras do kit, `.toast.warn` e os botões com fundo âmbar em linha — 4 no Professor, 1 no Aluno); verde institucional no texto em verde de acento sobre fundos tingidos; âmbar escuro no texto em cobre.
 - Versão 3.9.0 em `APP_VERSION` e nos dois `SCRIPT_VERSION`.
