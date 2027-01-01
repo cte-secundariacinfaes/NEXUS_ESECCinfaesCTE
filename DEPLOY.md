@@ -1,13 +1,25 @@
 # 🚀 Deploy Nexus ESECCinfãesCTE v3.11.1
 
-**Conteúdo do pacote:** 20 ficheiros, a pasta `assets/identidade` e este guia
+**Conteúdo do pacote:** 22 ficheiros, as pastas `assets/identidade`, `identidade-ferramentas` e `react-18.2.0`, e este guia
 
 | Componente | Versão |
 |---|---|
 | Plataforma de avaliação | **v3.11.1** |
-| Perfboard Designer | v3.0 |
+| Perfboard Designer | **v4.0** |
 | Esquemas de Ligação | **v2.0.1** |
 | Firmware do terminal ESP32 RFID | **v1.1** (é preciso reprogramar) |
+
+## Perfboard Designer v3.0 → v4.0 (a plataforma continua na v3.11.1)
+
+**O que muda:** só ficheiros do GitHub Pages. A plataforma continua na v3.11.1 e os Apps Script ficam como estão. Cerca de 10 minutos:
+
+1. **GitHub Pages:** substituir `Nexus_ESECCinfaesCTE_Perfboard.html`, `Nexus_ESECCinfaesCTE_Manual_Perfboard.html`, `Nexus_ESECCinfaesCTE_Guia_Perfboard.html`, `perfboard-designer.jsx`, `index.html`, `Nexus_ESECCinfaesCTE_Manual.html`, `README.md`, `DEPLOY.md` e `Nexus_ESECCinfaesCTE_Referencia_Completa.md`; acrescentar `embute_react.py`, `embute_identidade.py` e as pastas `react-18.2.0` e `identidade-ferramentas` → commit.
+2. **Confirmar**, com Ctrl+F5: a barra de estado diz «Perfboard v4.0»; «Manual» abre o manual novo; um projeto guardado na v3.0 abre em «Abrir»; «Imprimir esquema» mostra os banners da escola.
+3. **Recarregar** a página nos computadores que a tenham aberta: um projeto gravado na v4.0 abre na v3.0 sem os barramentos.
+
+**Voltar atrás:** repor os quatro ficheiros do Perfboard da v3.0 (programa, manual, guia e fonte). Os projetos não se perdem, mas os que forem gravados na v4.0 veem-se sem os barramentos. A v3.0 volta a ter a falha de segurança na impressão.
+
+**Recompilar**, só depois de alterar a fonte: `python3 compila_ferramenta.py perfboard-designer.jsx Nexus_ESECCinfaesCTE_Perfboard.html PerfboardDesigner`. O React e a identidade já estão no HTML; `embute_react.py` e `embute_identidade.py` só são precisos para os trocar.
 
 ## Esquemas de Ligação v2.0 → v2.0.1 (a plataforma continua na v3.11.1)
 
@@ -292,7 +304,7 @@ Desde a v3.10.0 não há senhas locais: o ⚙️ Gerir, as estatísticas, o sort
 
 ## ⏭️ Próximos passos
 
-Fase 5 (resto) — ferramentas: React embebido no Perfboard e no Esquemas (sem CDN), logótipo e banners A4, e as melhorias PB-M1 a PB-M3 do Perfboard; aguarda os ficheiros do React 18.2.0 (`react.production.min.js` e `react-dom.production.min.js`). A publicação conjunta é a fase 6; depois dela, a vista de pinagem, o «Esquema → Perfboard» e a seleção múltipla.
+O React embebido, a identidade e as melhorias das ferramentas ficaram feitos no Perfboard v4.0 e no Esquemas v2.0. Seguem-se a vista de pinagem, o «Esquema → Perfboard» e a seleção múltipla.
 
 ---
 
