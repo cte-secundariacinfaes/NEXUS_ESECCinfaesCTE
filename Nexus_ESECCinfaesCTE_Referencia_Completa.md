@@ -10,7 +10,7 @@
 **Versões dos componentes:**
 - Plataforma de avaliação: v3.11.1
 - Perfboard Designer: v3.0
-- Esquemas de Ligação: v2.0
+- Esquemas de Ligação: v2.0.1
 - Firmware do terminal ESP32 RFID: v1.1
 
 ---
@@ -52,7 +52,7 @@ Ferramentas (100% offline):
 | `Nexus_ESECCinfaesCTE_Migracao_v36.gs` | 8K | Script migração one-shot (correr 1x após v3.6) | Apps Script turma |
 | `Nexus_ESECCinfaesCTE_ESP32_RFID.html` | 129K | Guia terminal RFID + firmware v1.1 (≈ 70K de imagens) | GitHub Pages |
 | `Nexus_ESECCinfaesCTE_Perfboard.html` | 127K | Perfboard Designer v3.0 | GitHub Pages |
-| `Nexus_ESECCinfaesCTE_Esquemas.html` | 559K | Esquemas de Ligação v2.0 (≈ 139K de React e ≈ 172K de letras, logótipo e banners embebidos) | GitHub Pages |
+| `Nexus_ESECCinfaesCTE_Esquemas.html` | 561K | Esquemas de Ligação v2.0.1 (≈ 139K de React e ≈ 172K de letras, logótipo e banners embebidos) | GitHub Pages |
 | `Nexus_ESECCinfaesCTE_Manual.html` | 144K | Manual principal (30 secções) | GitHub Pages |
 | `Nexus_ESECCinfaesCTE_Manual_Perfboard.html` | 110K | Manual Perfboard (13 secções) | GitHub Pages |
 | `Nexus_ESECCinfaesCTE_Manual_Esquemas.html` | 922K | Manual Esquemas v2.0 (16 secções; ≈ 633K de figuras) | GitHub Pages |
@@ -61,7 +61,7 @@ Ferramentas (100% offline):
 | `assets/identidade/` | 0,64 MB | Manifesto, ícones do ecrã principal e fotografia do destaque do index (opcionais, v3.9.0) | GitHub Pages |
 | `README.md` | 28K | Documentação repositório | GitHub |
 | `perfboard-designer.jsx` | 147K | Fonte JSX do Perfboard (4 980 linhas; reconstruída na v3.10.0, M8) | Repositório |
-| `schematic-designer.jsx` | 240K | Fonte JSX dos Esquemas v2.0 (6 574 linhas) | Repositório |
+| `schematic-designer.jsx` | 242K | Fonte JSX dos Esquemas v2.0.1 (6 614 linhas) | Repositório |
 | `compila_ferramenta.py` | 6K | Gera o HTML de uma ferramenta a partir da fonte `.jsx` (TypeScript por omissão; `--babel`) | Repositório |
 
 ---
@@ -272,7 +272,7 @@ Turma | SheetsURL | Ano Letivo | Criado Em
 
 **Funcionalidades chave:** Dual frente+verso (espelhado), nets automáticas (Union-Find O(1)), alertas conflito, barramentos VCC/GND/SIG, drag-and-drop com bounds check, undo/redo (40 passos), impressão A4 (SVG + tabela + BOM), export SVG/PNG/JSON
 
-## 9. Esquemas de Ligação v2.0
+## 9. Esquemas de Ligação v2.0.1
 
 **10 placas:** Arduino Nano, UNO e Mega, ESP32 DevKit, ESP8266 NodeMCU, STM32 Blue Pill, ATtiny85, Raspberry Pi Pico, PLC genérico, FPGA genérica
 
@@ -286,7 +286,7 @@ Turma | SheetsURL | Ano Letivo | Criado Em
 
 **Ficheiros:** `nome.schema.json` (`_format: schema-designer`, `_version: 1`, igual ao da v1.2), `nome_esquema.html`, `nome_esquema.svg` e `nome_esquema.png`
 
-**Alterar o programa:** editar o `schematic-designer.jsx` e correr `python3 compila_ferramenta.py schematic-designer.jsx Nexus_ESECCinfaesCTE_Esquemas.html SchematicDesigner --babel`. O React 18.2.0, as letras, o logótipo e os banners já estão no HTML, em blocos próprios. Sem `--babel`, com o TypeScript, a árvore sintática é a mesma (32 950 nós)
+**Alterar o programa:** editar o `schematic-designer.jsx` e correr `python3 compila_ferramenta.py schematic-designer.jsx Nexus_ESECCinfaesCTE_Esquemas.html SchematicDesigner --babel`. O React 18.2.0, as letras, o logótipo e os banners já estão no HTML, em blocos próprios. Sem `--babel`, com o TypeScript, a árvore sintática é a mesma (33 315 nós)
 
 ---
 
@@ -695,6 +695,10 @@ Mitiga o risco de dessincronização entre turmas quando se publica nova versão
 
 ### Ferramentas — Perfboard (30+ bugs corrigidos)
 Keyboard handler, drag holes cleanup, coord() >26 linhas, breadboard min 6, BOM custom, header bounds, IC pinos impressão, touchEnd changedTouches, URL.revokeObjectURL, modal top-level, save/export v3 format, dual view scale, rail vertical, confirmação limpar/mudar placa, nets O(1)
+
+### Ferramentas — Esquemas v2.0.1 (01.01.2027)
+
+Os nomes dos cabos podiam tapar pinos. `dispoeFios` procura agora um sítio livre em mais pontos de cada cabo, com o nome ao centro ou encostado a um lado, e pesa mais a sobreposição com os pinos. A procura nos pontos habituais não mudou: só quando nenhum está livre é que se experimentam outros. Verificação: 673 esquemas gerados (5550 nomes), de 125 nomes sobre pinos para 3, e repetição dos ensaios da v2.0.
 
 ### Ferramentas — Esquemas v2.0 (01.01.2027)
 

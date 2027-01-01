@@ -6,8 +6,17 @@
 |---|---|
 | Plataforma de avaliação | **v3.11.1** |
 | Perfboard Designer | v3.0 |
-| Esquemas de Ligação | **v2.0** |
+| Esquemas de Ligação | **v2.0.1** |
 | Firmware do terminal ESP32 RFID | **v1.1** (é preciso reprogramar) |
+
+## Esquemas de Ligação v2.0 → v2.0.1 (a plataforma continua na v3.11.1)
+
+**O que muda:** só a colocação dos nomes dos cabos na ferramenta Esquemas de Ligação, e a documentação. Não há nada a fazer nos Apps Script, nos Sheets nem no terminal RFID. Cerca de 5 minutos:
+
+1. **GitHub Pages:** substituir `Nexus_ESECCinfaesCTE_Esquemas.html`, `schematic-designer.jsx`, `README.md`, `DEPLOY.md` e `Nexus_ESECCinfaesCTE_Referencia_Completa.md` → commit.
+2. **Confirmar** (passados 1 a 2 minutos, com Ctrl+F5): a barra de estado, em baixo, mostra «Esquemas v2.0.1»; «Abrir» lista os projetos que já estavam guardados nesse navegador.
+
+**Voltar atrás:** repor no GitHub o `Nexus_ESECCinfaesCTE_Esquemas.html` e o `schematic-designer.jsx` da v2.0.
 
 ## Esquemas de Ligação v1.2 → v2.0 (a plataforma continua na v3.11.1)
 

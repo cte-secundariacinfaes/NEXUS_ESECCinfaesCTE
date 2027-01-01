@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="nexus-version" content="Esquemas v2.0 · Nexus ESECCinfãesCTE">
+<meta name="nexus-version" content="Esquemas v2.0.1 · Nexus ESECCinfãesCTE">
 <meta name="author" content="Avelino A. Colaço">
 <title>Esquemas de Ligação · Nexus ESECCinfãesCTE</title>
 <!-- Identidade institucional (CODEX 2026/2027 · v3.9.0): favicon embebido; ícones do ecrã principal e manifesto em assets/identidade/icones -->
@@ -496,7 +496,7 @@ const {
   useMemo
 } = React;
 
-// Esquemas de Ligação v2.0 · Nexus ESECCinfãesCTE
+// Esquemas de Ligação v2.0.1 · Nexus ESECCinfãesCTE
 // ES/3 Prof. Dr. Flávio F. Pinto Resende, Cinfães · Autor: Avelino A. Colaço
 //
 // Por esta ordem: constantes e bibliotecas (cabos, AWG, placas, componentes); nomes, cores e avisos automáticos;
@@ -1592,7 +1592,7 @@ const assinatura = (nodes, wires) => JSON.stringify({
 // ═══════════════════════════════════════════════════════════════════
 let _uid = 0;
 const uid = () => `n${Date.now()}_${++_uid}`;
-const VERSAO = "2.0"; // versão da ferramenta (a mesma que está no HTML)
+const VERSAO = "2.0.1"; // versão da ferramenta (a mesma que está no HTML)
 const HISTORY_MAX = 40; // estados que o «Anular» guarda
 const ZOOM_MIN = 0.15;
 const ZOOM_MAX = 3;
@@ -2043,6 +2043,11 @@ const MARGENS = [14, 9, 5],
   FAIXAS = 10;
 const NOME_H = 16;
 const NOME_TENTATIVAS = [0.5, 0.42, 0.58, 0.34, 0.66, 0.26, 0.74, 0.18, 0.82];
+// do meio para as pontas, de 4 em 4 % do cabo: para quando nenhum dos pontos habituais serve
+const NOME_PONTOS = Array.from({
+  length: 23
+}, (_, k) => 0.5 + (k % 2 ? -1 : 1) * Math.ceil(k / 2) * 0.04);
+const NOME_PESO_PINO = 6;
 const sobreposicao = (a, b) => Math.max(0, Math.min(a[2], b[2]) - Math.max(a[0], b[0])) * Math.max(0, Math.min(a[3], b[3]) - Math.max(a[1], b[1]));
 // Traçado de cada cabo na última vez, com os componentes de que depende. Ao arrastar um componente, só se recalculam os
 // cabos que ele afeta
@@ -2174,8 +2179,15 @@ function dispoeFios(nodes, wires) {
     });
     f.g = linhaArredondada(f.pts, 14);
   });
-  // Nomes
+  // Nomes. Cada um fica sobre o seu cabo sem tapar componentes nem outros nomes. Primeiro procura-se, nos pontos habituais,
+  // um sítio onde caiba ao centro; se não houver, experimentam-se mais pontos, com o nome encostado para um lado, para cima
+  // ou para baixo, sem deixar de ter o cabo por dentro. Se algo tiver mesmo de ficar tapado, que não sejam os pinos
   const ocupado = blocos.map(r => [r[0] - 6, r[1] - 2, r[2] + 6, r[3] + 2]);
+  const colunas = [];
+  nodes.forEach((n, i) => {
+    const topo = n.y + HEADER_H + PIN_PAD;
+    [[blocos[i][0], (n.pinsL || []).length], [blocos[i][2], (n.pinsR || []).length]].forEach(([x, quantos]) => quantos && colunas.push([x - 5, topo, x + 5, topo + quantos * PIN_H]));
+  });
   return lista.map(({
     w,
     g
@@ -2183,16 +2195,48 @@ function dispoeFios(nodes, wires) {
     let nome = null;
     if (w.label) {
       const larg = [...w.label].length * 6.3 + 12;
-      for (const t of g.meios ? [...g.meios, ...NOME_TENTATIVAS] : NOME_TENTATIVAS) {
-        const p = g.ponto(t);
-        const caixa = [p.x - larg / 2, p.y - NOME_H / 2, p.x + larg / 2, p.y + NOME_H / 2];
+      // só interessa o que está à volta deste cabo e, em cada ponto dele, o que o nome ali possa tapar (assim, a procura
+      // custa pouco mesmo num esquema com centenas de cabos)
+      const regiao = alarga(g.caixa, larg);
+      const perto = ocupado.filter(o => sobreposicao(o, regiao) > 0),
+        pinosPerto = colunas.filter(o => sobreposicao(o, regiao) > 0);
+      const noPonto = t => {
+        const p = g.ponto(t),
+          zona = [p.x - larg, p.y - NOME_H, p.x + larg, p.y + NOME_H];
+        return {
+          p,
+          zona,
+          tapa: perto.filter(o => sobreposicao(o, zona) > 0),
+          pinos: null
+        };
+      };
+      // guarda o melhor sítio visto até agora e diz se este está livre
+      const experimenta = (v, dx, dy) => {
+        const x = v.p.x + dx,
+          y = v.p.y + dy;
+        const caixa = [x - larg / 2, y - NOME_H / 2, x + larg / 2, y + NOME_H / 2];
         let tapado = 0;
-        for (const o of ocupado) tapado += sobreposicao(caixa, o);
+        for (const o of v.tapa) tapado += sobreposicao(caixa, o);
+        if (tapado) {
+          v.pinos = v.pinos || pinosPerto.filter(o => sobreposicao(o, v.zona) > 0);
+          for (const o of v.pinos) tapado += NOME_PESO_PINO * sobreposicao(caixa, o);
+        }
         if (!nome || tapado < nome.tapado - 1) nome = {
           caixa,
           tapado
         };
-        if (!tapado) break;
+        return !tapado;
+      };
+      const habituais = [];
+      const livre = (g.meios ? [...g.meios, ...NOME_TENTATIVAS] : NOME_TENTATIVAS).some(t => {
+        habituais.push(noPonto(t));
+        return experimenta(habituais[habituais.length - 1], 0, 0);
+      });
+      if (!livre && nome.tapado > 1) {
+        const ax = larg / 2 - 8,
+          ay = NOME_H / 2 - 3;
+        const todos = [...habituais, ...NOME_PONTOS.map(noPonto)];
+        [0, -ax, ax].some(dx => [0, -ay, ay].some(dy => todos.some(v => experimenta(v, dx, dy))));
       }
       ocupado.push(nome.caixa);
     }
