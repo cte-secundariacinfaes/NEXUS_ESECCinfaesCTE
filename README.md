@@ -134,7 +134,7 @@ Ferramentas (100% offline):
 | `Nexus_ESECCinfaesCTE_Code.gs` | Apps Script turma (25 ações) | 93K |
 | `Nexus_ESECCinfaesCTE_Code_Mestre.gs` | Apps Script mestre (12 ações) | 57K |
 | `Nexus_ESECCinfaesCTE_Perfboard.html` | Perfboard Designer v3.0 | 127K |
-| `Nexus_ESECCinfaesCTE_Esquemas.html` | Esquemas de Ligação v2.0 (React, letras e banners embebidos) | 559K |
+| `Nexus_ESECCinfaesCTE_Esquemas.html` | Esquemas de Ligação v2.0.1 (React, letras e banners embebidos) | 561K |
 | `Nexus_ESECCinfaesCTE_ESP32_RFID.html` | Guia terminal RFID + firmware v1.1 | 129K |
 | `Nexus_ESECCinfaesCTE_Manual.html` | Manual principal (30 secções) | 144K |
 | `Nexus_ESECCinfaesCTE_Manual_Perfboard.html` | Manual Perfboard (13 secções) | 110K |
@@ -143,7 +143,7 @@ Ferramentas (100% offline):
 | `Nexus_ESECCinfaesCTE_Guia_Aluno.html` / `.pdf` | Guia do Aluno (ecrã e A4) | 100K / 202K |
 | `assets/identidade/` | Manifesto, ícones do ecrã principal e fotografia do destaque do index (opcionais) | 0,64 MB |
 | `perfboard-designer.jsx` | Fonte do Perfboard Designer (JSX; reconstruída na v3.10.0) | 147K |
-| `schematic-designer.jsx` | Fonte dos Esquemas de Ligação v2.0 (JSX) | 240K |
+| `schematic-designer.jsx` | Fonte dos Esquemas de Ligação v2.0.1 (JSX) | 242K |
 | `compila_ferramenta.py` | Gera o HTML de uma ferramenta a partir da fonte `.jsx` (TypeScript ou Babel) | 6K |
 | `README.md` | Este ficheiro | — |
 
@@ -419,6 +419,10 @@ Versão nova da ferramenta, no mesmo endereço. Os projetos guardados no navegad
 - **Autónoma:** o React 18.2.0, as letras e os banners vão dentro do ficheiro, que não pede nada à rede.
 - **Manual** refeito, com figuras e um exemplo passo a passo.
 
+### Esquemas de Ligação v2.0.1 (01.01.2027, sem mudança da versão da plataforma)
+
+Correção na colocação dos nomes dos cabos: um nome podia tapar um pino (por exemplo, «PWM_D11» sobre o pino D2 do Arduino UNO). A ferramenta passa a procurar um sítio livre em mais pontos do cabo e, se algo tiver de ficar tapado, poupa os pinos. Em 673 esquemas gerados para ensaio (5550 nomes), os nomes que tapavam um pino descem de 125 para 3, em cabos muito curtos onde o programa não encontra sítio livre. Os projetos guardados e os ficheiros `.schema.json` não mudam, e o manual continua o da v2.0.
+
 ---
 
 ## Guia do Aluno
@@ -482,7 +486,7 @@ Projeto desenvolvido para uso interno da ES/3 Prof. Dr. Flávio F. Pinto Resende
 
 <p align="center">
   <strong>Nexus ESECCinfãesCTE v3.11.1</strong><br>
-  Plataforma v3.11.1 · Perfboard v3.0 · Esquemas v2.0 · Firmware RFID v1.1<br>
+  Plataforma v3.11.1 · Perfboard v3.0 · Esquemas v2.0.1 · Firmware RFID v1.1<br>
   ES/3 Prof. Dr. Flávio F. Pinto Resende · Curso EAC<br>
   Desenvolvido por Avelino A. Colaço
 </p>
