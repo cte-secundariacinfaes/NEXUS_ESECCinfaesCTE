@@ -5,9 +5,19 @@
 | Componente | Versão |
 |---|---|
 | Plataforma de avaliação | **v3.11.1** |
-| Perfboard Designer | **v4.0** |
+| Perfboard Designer | **v4.1** |
 | Esquemas de Ligação | **v2.0.1** |
 | Firmware do terminal ESP32 RFID | **v1.1** (é preciso reprogramar) |
+
+## Perfboard Designer v4.0 → v4.1 (a plataforma continua na v3.11.1)
+
+**O que muda:** o Perfboard ganha a ferramenta «Terminais», para os blocos de terminais de parafuso, e a folha impressa deixa de ter páginas só com o rodapé. Só mudam ficheiros do GitHub Pages; os Apps Script ficam como estão. Cerca de 5 minutos:
+
+1. **GitHub Pages:** substituir `Nexus_ESECCinfaesCTE_Perfboard.html`, `Nexus_ESECCinfaesCTE_Manual_Perfboard.html`, `Nexus_ESECCinfaesCTE_Guia_Perfboard.html`, `perfboard-designer.jsx`, `README.md`, `DEPLOY.md` e `Nexus_ESECCinfaesCTE_Referencia_Completa.md` → commit.
+2. **Confirmar**, com Ctrl+F5: a barra de estado diz «Perfboard v4.1» e o painel tem «Terminais», a seguir a «Pinos»; um projeto guardado na v4.0 abre em «Abrir».
+3. **Recarregar** a página nos computadores que a tenham aberta: a v4.0 abre um projeto com blocos de terminais, mas avisa que não os mostra.
+
+**Voltar atrás:** repor os quatro ficheiros do Perfboard da v4.0 (programa, manual, guia e fonte). Os projetos não se perdem; os blocos de terminais só se veem na v4.1. Um projeto com blocos, guardado por cima na v4.0, fica sem eles.
 
 ## Perfboard Designer v3.0 → v4.0 (a plataforma continua na v3.11.1)
 

@@ -108,7 +108,7 @@ Ferramentas (100% offline):
 
 ### ⊞ Perfboard Designer
 - Planear montagens, furo a furo, em placas perfuradas e em breadboards de 400 e 830 pontos
-- 14 ferramentas e 23 componentes com as medidas reais e os pinos identificados (integrados, Arduino, ESP32…), além de placas e componentes à medida
+- 15 ferramentas e 23 componentes com as medidas reais e os pinos identificados (integrados, Arduino, ESP32…), blocos de terminais de 5 mm e de 2,54 mm, além de placas e componentes à medida
 - Referências automáticas (R1, U1…), vista do verso espelhada, redes e alertas
 - Folha A4 institucional com o desenho, a tabela de ligações e a lista de material; verso e tamanho real opcionais
 - Computador, tablet e telemóvel; funciona sem Internet
@@ -133,16 +133,16 @@ Ferramentas (100% offline):
 | `Nexus_ESECCinfaesCTE_Aluno.html` | Área dos alunos completa | 461K |
 | `Nexus_ESECCinfaesCTE_Code.gs` | Apps Script turma (25 ações) | 93K |
 | `Nexus_ESECCinfaesCTE_Code_Mestre.gs` | Apps Script mestre (12 ações) | 57K |
-| `Nexus_ESECCinfaesCTE_Perfboard.html` | Perfboard Designer v4.0 (React, letras e identidade embebidos) | 596K |
+| `Nexus_ESECCinfaesCTE_Perfboard.html` | Perfboard Designer v4.1 (React, letras e identidade embebidos) | 607K |
 | `Nexus_ESECCinfaesCTE_Esquemas.html` | Esquemas de Ligação v2.0.1 (React, letras e banners embebidos) | 561K |
 | `Nexus_ESECCinfaesCTE_ESP32_RFID.html` | Guia terminal RFID + firmware v1.1 | 129K |
 | `Nexus_ESECCinfaesCTE_Manual.html` | Manual principal (30 secções) | 144K |
-| `Nexus_ESECCinfaesCTE_Manual_Perfboard.html` | Manual Perfboard (14 secções, com figuras) | 903K |
+| `Nexus_ESECCinfaesCTE_Manual_Perfboard.html` | Manual Perfboard (14 secções, com figuras) | 939K |
 | `Nexus_ESECCinfaesCTE_Manual_Esquemas.html` | Manual Esquemas v2.0 (16 secções, com figuras) | 922K |
 | `Nexus_ESECCinfaesCTE_Guia_Perfboard.html` | Guia de montagem em placas perfuradas (12 secções) | 220K |
 | `Nexus_ESECCinfaesCTE_Guia_Aluno.html` / `.pdf` | Guia do Aluno (ecrã e A4) | 100K / 202K |
 | `assets/identidade/` | Manifesto, ícones do ecrã principal e fotografia do destaque do index (opcionais) | 0,64 MB |
-| `perfboard-designer.jsx` | Fonte do Perfboard Designer v4.0 (JSX) | 262K |
+| `perfboard-designer.jsx` | Fonte do Perfboard Designer v4.1 (JSX) | 274K |
 | `schematic-designer.jsx` | Fonte dos Esquemas de Ligação v2.0.1 (JSX) | 242K |
 | `compila_ferramenta.py` | Gera o HTML de uma ferramenta a partir da fonte `.jsx` (TypeScript ou Babel) | 6K |
 | `embute_react.py` + `react-18.2.0/` | Embute o React 18.2.0 no HTML de uma ferramenta | 5K + 140K |
@@ -437,6 +437,15 @@ Só mudam ficheiros do GitHub Pages; os Apps Script ficam como estão. Passos no
 - **Os projetos da v3.0** continuam a abrir, tal como foram desenhados, na placa antiga.
 - **Manual** refeito e **guia de montagem** revisto.
 
+### Perfboard Designer v4.1 (01.01.2027, sem mudança da versão da plataforma)
+
+Só mudam ficheiros do GitHub Pages; os Apps Script ficam como estão. Passos no `DEPLOY.md`.
+
+- **Ferramenta «Terminais»** (tecla X): blocos de terminais de parafuso de 5 mm, em furos alternados, e de 2,54 mm, em furos seguidos, com 2 a 12 pinos e a entrada dos fios para qualquer lado. Entram na vista do verso, na folha impressa e na lista de material, com as referências X1, X2…
+- **Folha impressa:** o rodapé deixa de passar sozinho para uma página nova.
+- **Manual** e **guia de montagem** com os blocos de terminais.
+- **Os projetos já guardados** abrem e desenham-se como na v4.0.
+
 ---
 
 ## Guia do Aluno
@@ -500,7 +509,7 @@ Projeto desenvolvido para uso interno da ES/3 Prof. Dr. Flávio F. Pinto Resende
 
 <p align="center">
   <strong>Nexus ESECCinfãesCTE v3.11.1</strong><br>
-  Plataforma v3.11.1 · Perfboard v4.0 · Esquemas v2.0.1 · Firmware RFID v1.1<br>
+  Plataforma v3.11.1 · Perfboard v4.1 · Esquemas v2.0.1 · Firmware RFID v1.1<br>
   ES/3 Prof. Dr. Flávio F. Pinto Resende · Curso EAC<br>
   Desenvolvido por Avelino A. Colaço
 </p>

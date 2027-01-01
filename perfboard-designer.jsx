@@ -1,7 +1,7 @@
 import { useState, useRef, useCallback, useEffect, useMemo } from "react";
 
 // ═══════════════════════════════════════════════════════════════════
-// PERFBOARD DESIGNER v4.0 — Nexus ESECCinfãesCTE
+// PERFBOARD DESIGNER v4.1 — Nexus ESECCinfãesCTE
 // ES/3 Prof. Dr. Flávio F. Pinto Resende — Cinfães · Autor: Avelino A. Colaço
 //
 // Fonte do Nexus_ESECCinfaesCTE_Perfboard.html. Compila-se com
@@ -19,7 +19,7 @@ const HS = 22,
   BP = 22;
 
 // Versão do programa e do formato dos ficheiros de projeto (o formato 4 lê o 3)
-const VERSAO = "4.0";
+const VERSAO = "4.1";
 const VERSAO_FORMATO = 4;
 // Limites do zoom, iguais nos botões, na roda do rato e na pinça
 const ZOOM_MIN = 0.2,
@@ -244,6 +244,12 @@ const TOOLS = [
   { id: "diode", label: "Díodo", tecla: "7", dica: DICA_POLOS },
   { id: "ic", label: "Integrado", tecla: "8", dica: DICA_CANTO },
   { id: "header", label: "Pinos", tecla: "9", dica: "clique no furo do primeiro pino, R roda" },
+  {
+    id: "terminal",
+    label: "Terminais",
+    tecla: "x",
+    dica: "clique no furo do pino da esquerda ou de cima, R roda",
+  },
   { id: "label", label: "Etiqueta", tecla: "t", dica: "clique no furo por baixo do texto" },
   { id: "library", label: "Biblioteca", tecla: "0", dica: DICA_CANTO },
 ];
@@ -256,6 +262,7 @@ const ORDEM_MATERIAL = [
   "led",
   "diode",
   "header",
+  "terminal",
   "wire",
   "jumper",
   "rail",
@@ -280,6 +287,7 @@ const NOMES = {
   diode: "Díodo",
   ic: "Integrado",
   header: "Barra de pinos",
+  terminal: "Bloco de terminais",
   library: "Componente",
   label: "Etiqueta",
 };
@@ -1055,7 +1063,28 @@ const TIPOS_2T = ["wire", "jumper", "resistor", "capacitor", "led", "diode"];
 // Os que ligam um furo a outro; os componentes não contam para as redes
 const CONDUTORES = ["wire", "jumper", "rail"];
 const COM_VALOR = ["resistor", "capacitor", "led", "diode", "ic", "library"];
-const PREFIXOS = { resistor: "R", capacitor: "C", led: "LED", diode: "D", ic: "U", header: "J" };
+const PREFIXOS = {
+  resistor: "R",
+  capacitor: "C",
+  led: "LED",
+  diode: "D",
+  ic: "U",
+  header: "J",
+  terminal: "X",
+};
+// Blocos de terminais de parafuso, conforme o intervalo entre pinos, em furos. Os pinos do de 5 mm entram em furos
+// alternados (5,08 mm). «fundo» é a profundidade do corpo, em milímetros, com os pinos ao centro; «parafuso» é o raio
+// com que o parafuso se desenha.
+const BLOCOS = {
+  2: { passo: "5 mm", fundo: 8, parafuso: 10 },
+  1: { passo: "2,54 mm", fundo: 6.2, parafuso: 7.5 },
+};
+const TERMINAIS_MIN = 2,
+  TERMINAIS_MAX = 12;
+// O lado por onde entram os fios, conforme a rotação
+const ENTRADAS = { 0: "em baixo", 90: "à esquerda", 180: "em cima", 270: "à direita" };
+const nomeDoBloco = (comp) =>
+  `${NOMES.terminal}, ${comp.len} ${comp.len === 1 ? "pino" : "pinos"}, ${BLOCOS[comp.passo].passo}`;
 // Primeira referência livre: R1, R2, R3…
 function proximaRef(comps, prefixo) {
   const usadas = new Set(comps.map((c) => String(c.label || "").toUpperCase()));
@@ -1098,6 +1127,12 @@ function pinosDe(comp) {
       c: c + (comp.dir === "v" ? 0 : i),
       n: String(i + 1),
     }));
+  if (comp.type === "terminal")
+    // a origem é o pino da esquerda (ou o de cima); o pino 1 fica à esquerda de quem olha para a entrada dos fios
+    return Array.from({ length: comp.len }, (_, i) => {
+      const k = (comp.rot >= 180 ? comp.len - 1 - i : i) * comp.passo;
+      return comp.rot % 180 === 0 ? { r, c: c + k, n: String(i + 1) } : { r: r + k, c, n: String(i + 1) };
+    });
   const pins = comp.type === "ic" ? pinosDoIntegrado(comp) : comp.pins || [];
   return pins.map((p) => ({ ...p, r: r + p.r, c: c + p.c }));
 }
@@ -1110,7 +1145,7 @@ const textoDoCorpo = (comp) => [comp.label, comp.valor || comp.nome].filter(Bool
 const temPolos = (comp) => (comp.type === "led" || comp.type === "diode") && comp.valor !== undefined;
 const textoDe2T = (comp) => [comp.label, comp.valor].filter(Boolean).join(" ");
 // Componentes com corpo retangular
-const TIPOS_AREA = ["ic", "library", "header"];
+const TIPOS_AREA = ["ic", "library", "header", "terminal"];
 
 // Furos de um barramento: todos os da linha ou da coluna, de uma ponta à outra
 function furosDaBarra({ from, to }) {
@@ -1147,6 +1182,11 @@ function caixaDe(comp) {
     if (comp.type === "header") {
       if (comp.dir === "v") h = comp.len || 1;
       else w = comp.len || 1;
+    } else if (comp.type === "terminal") {
+      // só os pinos: o corpo passa por cima dos furos à volta e, num bordo, pode sair da placa
+      const n = (comp.len - 1) * comp.passo + 1;
+      if (comp.rot % 180 === 0) w = n;
+      else h = n;
     } else {
       w = comp.w || 1;
       h = comp.h || 1;
@@ -1154,6 +1194,17 @@ function caixaDe(comp) {
     return { r0: r, c0: c, r1: r + h - 1, c1: c + w - 1 };
   }
   return null;
+}
+// Retângulo do corpo de um bloco de terminais, nas unidades do desenho. Nas pontas vai até meio caminho do pino que se
+// segue, para dois blocos encostados ficarem lado a lado, como os verdadeiros.
+function corpoDoBloco(comp) {
+  const cx = caixaDe(comp);
+  const a = hp(cx.r0, cx.c0),
+    b = hp(cx.r1, cx.c1);
+  const ponta = (comp.passo * HS) / 2,
+    meio = (BLOCOS[comp.passo].fundo / 2) * (HS / 2.54);
+  const [mx, my] = comp.rot % 180 === 0 ? [ponta, meio] : [meio, ponta];
+  return { x: a.x - mx, y: a.y - my, w: b.x - a.x + 2 * mx, h: b.y - a.y + 2 * my };
 }
 // Cabe se o corpo ficar dentro da placa e cada pino tiver um furo
 const cabeNaPlaca = (comp, placa) => {
@@ -1196,6 +1247,11 @@ function rodaFuro(comp, f) {
     c = f.c - o.c;
   if (comp.from) return { r: o.r + c, c: o.c - r };
   if (comp.type === "header") return { r: o.r + c, c: o.c + r };
+  if (comp.type === "terminal") {
+    // cada pino leva a sua cor: o pino 1 continua a ser o pino 1
+    const i = pinosDe(comp).findIndex((p) => p.r === f.r && p.c === f.c);
+    return i < 0 ? f : pinosDe(rodaComp(comp))[i];
+  }
   return { r: o.r + c, c: o.c + (comp.h || 1) - 1 - r };
 }
 // O componente rodado um quarto de volta (null se não roda). Os de corpo rodam no sítio; os de dois terminais rodam
@@ -1207,6 +1263,7 @@ function rodaComp(comp) {
     return { ...comp, to: { r: comp.from.r + dc, c: comp.from.c - dr } };
   }
   if (comp.type === "header") return { ...comp, dir: comp.dir === "v" ? "h" : "v" };
+  if (comp.type === "terminal") return { ...comp, rot: (comp.rot + 90) % 360 };
   if (comp.type === "ic") return { ...comp, w: comp.h, h: comp.w, rot: ((comp.rot || 0) + 90) % 360 };
   if (comp.type === "library")
     return {
@@ -1262,6 +1319,10 @@ function distCorpo(comp, x, y) {
       Math.hypot(x - a.x, y - a.y),
       distRetangulo(x, y, a.x - meia, a.y - 18, a.x + meia, a.y - 6),
     );
+  }
+  if (comp.type === "terminal") {
+    const k = corpoDoBloco(comp);
+    return distRetangulo(x, y, k.x, k.y, k.x + k.w, k.y + k.h);
   }
   const m = comp.type === "library" ? 6 : comp.type === "header" ? 4 : 5;
   return distRetangulo(x, y, a.x - m, a.y - m, b.x + m, b.y + m);
@@ -1503,6 +1564,17 @@ function normalizaComponente(c, placa, biblioteca) {
       color: corSegura(c.color, "#f39c12"),
     };
     if (typeof c.label === "string" && c.label) n.label = textoSeguro(c.label, MAX_ETIQUETA);
+  } else if (c.type === "terminal") {
+    if (!ehInteiro(c.len) || c.len < 1 || c.len > COLS_MAX) return "incompleto";
+    if (c.passo !== 1 && c.passo !== 2) return "incompleto";
+    n = {
+      type: "terminal",
+      origin,
+      len: c.len,
+      passo: c.passo,
+      rot: [0, 90, 180, 270].includes(c.rot) ? c.rot : 0,
+      label: textoSeguro(c.label, MAX_ETIQUETA),
+    };
   } else {
     const def = biblioteca.find((l) => l.id === c.libraryId);
     let w = ehInteiro(c.w) && c.w >= 1 ? c.w : def ? def.w : 0;
@@ -1923,6 +1995,8 @@ const ESTILOS = `
 .pb-campo input { display: block; width: 100%; height: 36px; margin-top: 4px; padding: 0 10px; border: 1px solid var(--contorno); border-radius: 8px; background: #fff; font-size: 14px; font-weight: 500; }
 .pb-campo input[type=color] { padding: 3px; cursor: pointer; }
 .pb-campo small { font-size: 12px; font-weight: 400; color: var(--cinzento); }
+.pb-campo .pb-seg { margin-top: 4px; }
+.pb-campo .pb-seg button { min-height: 33px; }
 .pb-opcoes > * + * { margin-top: 8px; }
 .pb-opcoes h2 { margin-bottom: 0; }
 .pb-detalhe { border-top: 1px solid var(--linha); padding-top: 10px; }
@@ -2076,7 +2150,7 @@ const ESTILOS = `
 }
 /* Com o dedo, alvos de 44 px; 16 px nos campos para o telemóvel não ampliar a página ao escrever */
 @media (pointer: coarse) {
-  .pb-bt, .pb-select, .pb-int, .pb-b, .pb-nome, .pb-seg button, .pb-rodape .pb-bt { min-height: 44px; }
+  .pb-bt, .pb-select, .pb-int, .pb-b, .pb-nome, .pb-seg button, .pb-campo .pb-seg button, .pb-rodape .pb-bt { min-height: 44px; }
   .pb-bt.icone, .pb-topo .pb-b { min-width: 44px; }
   .pb-ligacoes a, .pb-itens > *:not(hr) { min-height: 44px; }
   .pb-ferr { height: 62px; padding-top: 0; }
@@ -2137,7 +2211,7 @@ figure{margin:2.5mm 0 0;text-align:center;break-inside:avoid}figure svg{max-widt
 .real figure{margin-top:3mm}.real figure svg{display:block;max-width:none;max-height:none;margin:0 auto}.real figcaption{font-size:9pt;font-weight:600;color:#1E5631;margin-bottom:1mm}
 .regua{margin-top:4mm;text-align:center;font-size:8.5pt}.regua svg{display:block;margin:0 auto 1mm}
 .notas{break-inside:avoid;flex:1 1 auto;display:flex;flex-direction:column}.pauta{flex:1 1 0;min-height:16mm;max-height:72mm;overflow:hidden;contain:size}.pauta i{display:block;height:8mm;border-bottom:.3mm solid #9DB5A3}
-footer{margin-top:auto;padding-top:5mm;text-align:center;font-size:7.5pt;color:#595959;break-inside:avoid}footer p{margin-top:1mm}
+footer{margin-top:auto;padding-top:5mm;text-align:center;font-size:7.5pt;color:#595959;break-inside:avoid;break-before:avoid}footer p{margin-top:1mm}
 @media print{body{background:#fff}.barra{display:none}.folha{width:auto;min-height:292mm;margin:0;box-shadow:none;-webkit-box-decoration-break:clone;box-decoration-break:clone}.folha+.folha{break-before:page}}
 `;
 function generatePrintHTML(name, board, components, holeColors, { verso = false, real = false } = {}) {
@@ -2183,7 +2257,9 @@ function generatePrintHTML(name, board, components, holeColors, { verso = false,
       ? c.nome
       : c.type === "header"
         ? `${NOMES.header}, ${pinos(c.len)}, ${c.dir === "v" ? "vertical" : "horizontal"}`
-        : `${NOMES[c.type]}, ${pinos(pinosDe(c).length)}`;
+        : c.type === "terminal"
+          ? `${nomeDoBloco(c)}, entrada ${ENTRADAS[c.rot]}`
+          : `${NOMES[c.type]}, ${pinos(pinosDe(c).length)}`;
   const colocados = lista
     .filter((c) => c.origin)
     .map((c, i) => {
@@ -2206,9 +2282,11 @@ function generatePrintHTML(name, board, components, holeColors, { verso = false,
         ? c.nome
         : c.type === "header"
           ? `${NOMES.header}, ${pinos(c.len)}`
-          : c.type === "ic"
-            ? `${NOMES.ic}, ${pinos(pinosDe(c).length)}`
-            : NOMES[c.type];
+          : c.type === "terminal"
+            ? nomeDoBloco(c)
+            : c.type === "ic"
+              ? `${NOMES.ic}, ${pinos(pinosDe(c).length)}`
+              : NOMES[c.type];
     const liga = CONDUTORES.includes(c.type);
     const valor = liga || (c.type === "led" && !c.valor) ? nomeDaCor(c.color) : c.valor || "";
     const chave = `${c.type}|${nome}|${valor}`;
@@ -2373,6 +2451,14 @@ const ICONES = {
       <rect x="3" y="9" width="4.2" height="6" />
       <rect x="9.9" y="9" width="4.2" height="6" />
       <rect x="16.8" y="9" width="4.2" height="6" />
+    </>
+  ),
+  terminal: (
+    <>
+      <rect x="3" y="4" width="18" height="12" rx="1.5" />
+      <circle cx="8" cy="10" r="2.7" />
+      <circle cx="16" cy="10" r="2.7" />
+      <path d="M6.4 11.6l3.2-3.2M14.4 11.6l3.2-3.2M8 16v4.5M16 16v4.5" />
     </>
   ),
   label: <path d="M7 18l5-13 5 13M9 13.5h6" />,
@@ -2884,13 +2970,33 @@ function Orla({ fundoClaro, cor, largura, d }) {
   if (!fundoClaro || luminancia(cor) < 0.55) return null;
   return <path d={d} stroke="#66756B" strokeWidth={largura + 1.6} strokeLinecap="round" fill="none" />;
 }
+// Coordenadas escritas na placa: os números das colunas e as letras das linhas, { chave, x, y, texto }
+function coordenadasDe(placa, verso) {
+  const w = BP * 2 + (placa.cols - 1) * HS;
+  const tiras = placa.modelo === "tiras";
+  const lista = [];
+  for (let c = 0; c < placa.cols; c++) {
+    const { x } = hp(0, c);
+    // numa breadboard, os números estão junto das tiras, entre estas e as calhas
+    (tiras ? [hp(2, 0).y, hp(15, 0).y] : [8.5]).forEach((y, i) =>
+      lista.push({ chave: `c${c}_${i}`, x: verso ? w - x : x, y, texto: c + 1 }),
+    );
+  }
+  for (let r = 0; r < placa.rows; r++) {
+    const letra = tiras ? LINHAS_BB[r] : letraDaLinha(r);
+    if (!letra || letra === "+" || letra === "−") continue;
+    lista.push({ chave: `r${r}`, x: verso ? w - 8 : 8, y: hp(r, 0).y, texto: letra });
+    if (tiras) lista.push({ chave: `d${r}`, x: verso ? 8 : w - 8, y: hp(r, 0).y, texto: letra });
+  }
+  return lista;
+}
 // Placa, imagem de fundo, barras e canal central da breadboard, e coordenadas
 const CamadaDaPlaca = React.memo(function CamadaDaPlaca({ placa, verso, papel, imagem, opacidade }) {
   const w = BP * 2 + (placa.cols - 1) * HS,
     h = BP * 2 + (placa.rows - 1) * HS;
   const bb = placa.type === "breadboard";
   const corCoord = papel ? "#333" : bb && (!verso || placa.modelo === "tiras") ? "#4A3F2A" : "#DCEBDF";
-  const coordenada = (chave, x, y, texto) => (
+  const coords = coordenadasDe(placa, verso).map(({ chave, x, y, texto }) => (
     <text
       key={chave}
       x={x}
@@ -2904,22 +3010,8 @@ const CamadaDaPlaca = React.memo(function CamadaDaPlaca({ placa, verso, papel, i
     >
       {texto}
     </text>
-  );
+  ));
   const tiras = placa.modelo === "tiras";
-  const coords = [];
-  for (let c = 0; c < placa.cols; c++) {
-    const { x } = hp(0, c);
-    // numa breadboard, os números estão junto das tiras, entre estas e as calhas
-    (tiras ? [hp(2, 0).y, hp(15, 0).y] : [8.5]).forEach((y, i) =>
-      coords.push(coordenada(`c${c}_${i}`, verso ? w - x : x, y, c + 1)),
-    );
-  }
-  for (let r = 0; r < placa.rows; r++) {
-    const letra = tiras ? LINHAS_BB[r] : letraDaLinha(r);
-    if (!letra || letra === "+" || letra === "−") continue;
-    coords.push(coordenada(`r${r}`, verso ? w - 8 : 8, hp(r, 0).y, letra));
-    if (tiras) coords.push(coordenada(`d${r}`, verso ? 8 : w - 8, hp(r, 0).y, letra));
-  }
   // as tiras de metal por dentro (no verso) e as riscas das calhas (na frente)
   const interior = [];
   if (tiras) {
@@ -3328,6 +3420,45 @@ function desenhaComponente(comp, claro, papel) {
         })}
       </>
     );
+  if (comp.type === "terminal") {
+    const { fundo, parafuso } = BLOCOS[comp.passo];
+    const p = comp.passo * HS,
+      meio = (fundo / 2) * (HS / 2.54),
+      boca = p * 0.3;
+    const { x, y } = hp(pinosDe(comp)[0].r, pinosDe(comp)[0].c);
+    const traco = papel ? "#555" : "#0E3B22";
+    // desenha-se com os fios a entrar por baixo e roda-se à volta do pino 1. Cada pino fica ao centro do seu parafuso
+    return (
+      <g transform={`translate(${x},${y}) rotate(${comp.rot})`}>
+        <rect
+          x={-p / 2}
+          y={-meio}
+          width={comp.len * p}
+          height={2 * meio}
+          rx={2}
+          fill={papel ? "#EFEFEF" : "#43B277"}
+          stroke={traco}
+          strokeWidth={1.2}
+        />
+        {Array.from({ length: comp.len }, (_, i) => (
+          <g key={i} transform={`translate(${i * p},0)`}>
+            {i > 0 && <path d={`M${-p / 2},${-meio}V${meio}`} stroke={traco} strokeWidth={0.8} />}
+            <path
+              d={`M${-boca},${meio}V${parafuso + 5}a2,2 0 0 1 2,-2H${boca - 2}a2,2 0 0 1 2,2V${meio}z`}
+              fill={papel ? "#C4C9C5" : "#14402A"}
+            />
+            <circle r={parafuso} fill={papel ? "#fff" : "#DDE3DE"} stroke={papel ? "#555" : "#3F4A43"} />
+            <path
+              d={`M${-parafuso * 0.62},${parafuso * 0.62}L${parafuso * 0.62},${-parafuso * 0.62}`}
+              stroke={papel ? "#777" : "#6A756E"}
+              strokeWidth={parafuso * 0.24}
+            />
+          </g>
+        ))}
+        <circle r={parafuso + 1.6} fill="none" stroke={papel ? "#8A5A00" : "#F2B632"} strokeWidth={1.4} />
+      </g>
+    );
+  }
   if (comp.type !== "ic" && comp.type !== "library") return null;
   // integrado ou componente da biblioteca: corpo, marca do pino 1, pinos e etiqueta
   const { modulo, antigo, ox, oy, w, h, m, cx, cy, tinta, corpo } = corpoDe(comp, papel);
@@ -3408,6 +3539,63 @@ function foraDosNumeros(placa, y) {
   if (Math.abs(y - hp(15, 0).y) < 9) return hp(15, 0).y - 11;
   return y;
 }
+// Onde se escreve a referência de um bloco de terminais: dentro do corpo, atrás dos parafusos. Se aí estiverem as
+// coordenadas da placa (um bloco no bordo, com os fios a entrar por dentro), passa para a frente do corpo.
+function lugarDaReferencia(comp, placa) {
+  const k = corpoDoBloco(comp);
+  const deitado = comp.rot % 180 === 0;
+  const para = comp.rot === 90 || comp.rot === 180 ? 1 : -1; // o lado contrário ao da entrada dos fios
+  const a = (d) => ({
+    x: k.x + k.w / 2 + (deitado ? 0 : d),
+    y: k.y + k.h / 2 + (deitado ? d : 0),
+    aoAlto: !deitado && comp.label.length > 3, // ao alto, um texto comprido não cabe atravessado
+  });
+  const atras = a(para * (BLOCOS[comp.passo].parafuso + 7));
+  const tapa = coordenadasDe(placa).some((c) => Math.abs(c.x - atras.x) < 10 && Math.abs(c.y - atras.y) < 8);
+  return tapa ? a(-para * ((deitado ? k.h : k.w) / 2 + 9)) : atras;
+}
+// As coordenadas que os blocos de terminais tapam, escritas outra vez por cima deles: um bloco fica quase sempre no
+// bordo da placa, e o corpo passa por cima dos números. No verso, interrompem o tracejado do contorno.
+function CoordenadasTapadas({ blocos, placa, papel, verso }) {
+  const w = BP * 2 + (placa.cols - 1) * HS;
+  const tiras = placa.modelo === "tiras";
+  const corpos = blocos.map(corpoDoBloco).map((k) => (verso ? { ...k, x: w - k.x - k.w } : k));
+  const [cor, orla] = !verso
+    ? papel
+      ? ["#333333", "#FFFFFF"]
+      : ["#FFFFFF", "#0C2416"]
+    : [
+        papel ? "#333333" : tiras ? "#4A3F2A" : "#DCEBDF",
+        tiras ? "#E4E0D4" : papel ? "#F3EEDD" : "#195628", // a cor da placa vista por trás
+      ];
+  return (
+    <>
+      {coordenadasDe(placa, verso)
+        .filter((c) =>
+          corpos.some((k) => c.x > k.x - 4 && c.x < k.x + k.w + 4 && c.y > k.y - 4 && c.y < k.y + k.h + 4),
+        )
+        .map((c) => (
+          <text
+            key={c.chave}
+            x={c.x}
+            y={c.y}
+            dy="0.36em"
+            textAnchor="middle"
+            {...letraDaPlaca(8.5)}
+            fontFamily={LETRA_MONO}
+            fontWeight={500}
+            fill={cor}
+            paintOrder="stroke"
+            stroke={orla}
+            strokeWidth={2}
+            strokeLinejoin="round"
+          >
+            {c.texto}
+          </text>
+        ))}
+    </>
+  );
+}
 // Os textos de um componente: referência, valor e nomes dos pinos (null se não tiver)
 function escreveComponente(comp, placa, claro, papel) {
   const noClaro = papel || claro;
@@ -3452,6 +3640,17 @@ function escreveComponente(comp, placa, claro, papel) {
       >
         {comp.label}
       </Etiqueta>
+    );
+  }
+  if (comp.type === "terminal") {
+    if (!comp.label) return null;
+    const { x, y, aoAlto } = lugarDaReferencia(comp, placa);
+    return (
+      <g transform={aoAlto ? `rotate(-90,${x},${y})` : undefined}>
+        <Etiqueta x={x} y={y + 3} tamanho={8} cor={papel ? "#222222" : "#FFFFFF"} papel={papel}>
+          {comp.label}
+        </Etiqueta>
+      </g>
     );
   }
   if (comp.type !== "ic" && comp.type !== "library") return null;
@@ -3541,6 +3740,9 @@ const CamadaDosComponentes = React.memo(function CamadaDosComponentes({
       {conteudo}
     </g>
   );
+  const blocos = lista
+    .map((c, idx) => (c.type === "terminal" && vai(idx) ? deslocaComp(c, arrasto.dr, arrasto.dc) : c))
+    .filter((c) => c.type === "terminal");
   // primeiro as formas de todos e só depois os textos: um fio nunca tapa uma referência nem o nome de um pino
   return (
     <>
@@ -3555,6 +3757,7 @@ const CamadaDosComponentes = React.memo(function CamadaDosComponentes({
                 : undefined,
             ),
       )}
+      {blocos.length > 0 && <CoordenadasTapadas blocos={blocos} placa={placa} papel={papel} />}
       {lista.map((comp, idx) => {
         const texto = escreveComponente(comp, placa, claro, papel);
         if (!texto) return null;
@@ -3585,6 +3788,7 @@ const CamadaDoVerso = React.memo(function CamadaDoVerso({ lista, placa, papel })
   };
   const clara = papel || placa.modelo === "tiras";
   const tinta = clara ? "#3A4A40" : "#E9F3EC";
+  const blocos = lista.filter((c) => c.type === "terminal");
   return (
     <>
       {lista.map((comp, idx) => {
@@ -3627,13 +3831,18 @@ const CamadaDoVerso = React.memo(function CamadaDoVerso({ lista, placa, papel })
         const a = e({ r: cx.r0, c: cx.c1 }),
           b = e({ r: cx.r1, c: cx.c0 });
         const um = comp.type === "header" ? undefined : pinoUm(pinosDe(comp));
+        // o contorno é o dos pinos, com folga; num bloco de terminais é o do corpo, que é muito maior
+        const k =
+          comp.type === "terminal"
+            ? corpoDoBloco(comp)
+            : { x: w - b.x - 7, y: a.y - 7, w: b.x - a.x + 14, h: b.y - a.y + 14 };
         return (
           <g key={idx}>
             <rect
-              x={a.x - 7}
-              y={a.y - 7}
-              width={b.x - a.x + 14}
-              height={b.y - a.y + 14}
+              x={w - k.x - k.w}
+              y={k.y}
+              width={k.w}
+              height={k.h}
               rx={3}
               fill="none"
               stroke={tinta}
@@ -3655,6 +3864,7 @@ const CamadaDoVerso = React.memo(function CamadaDoVerso({ lista, placa, papel })
           </g>
         );
       })}
+      {blocos.length > 0 && <CoordenadasTapadas blocos={blocos} placa={placa} papel={papel} verso />}
       {lista.map((comp, idx) => {
         // a referência de cada componente, por cima das ligações
         const texto = comp.type === "label" || CONDUTORES.includes(comp.type) ? "" : comp.label || comp.nome;
@@ -3669,6 +3879,17 @@ const CamadaDoVerso = React.memo(function CamadaDoVerso({ lista, placa, papel })
         const [x, y] = aoAlto
           ? [comp.from ? meioX + 6 : b.x + 11, foraDosNumeros(placa, meioY) + 3]
           : [meioX, comp.from ? meioY - 5 : cx.r1 > cx.r0 ? meioY + 3 : a.y - 10];
+        if (comp.type === "terminal") {
+          // no mesmo sítio que na frente, espelhado
+          const t = lugarDaReferencia(comp, placa);
+          return (
+            <g key={`t${idx}`} transform={t.aoAlto ? `rotate(-90,${w - t.x},${t.y})` : undefined}>
+              <Etiqueta x={w - t.x} y={t.y + 3} tamanho={8} cor={tinta} papel={papel}>
+                {texto}
+              </Etiqueta>
+            </g>
+          );
+        }
         return (
           <Etiqueta
             key={`t${idx}`}
@@ -3758,11 +3979,13 @@ function PerfboardApp({ arranque, memoria }) {
   // Opções das ferramentas
   const [icWidth, setIcWidth] = useState(4);
   const [icHeight, setIcHeight] = useState(4); // 7,62 mm entre filas, o normal
-  const [rotacoes, setRotacoes] = useState({ ic: 0, library: 0 }); // do próximo componente de cada ferramenta
+  const [rotacoes, setRotacoes] = useState({ ic: 0, terminal: 0, library: 0 }); // do próximo componente de cada ferramenta
   const [entreFilas, setEntreFilas] = useState({}); // distância escolhida para cada componente com duas filas
   const [valores, setValores] = useState({}); // valor dos próximos componentes, por ferramenta
   const [headerLen, setHeaderLen] = useState(4);
   const [headerDir, setHeaderDir] = useState("h");
+  const [numTerminais, setNumTerminais] = useState(2);
+  const [passoTerminais, setPassoTerminais] = useState(2); // em furos: 2 é o bloco de 5 mm e 1 o de 2,54 mm
   const [labelText, setLabelText] = useState("GND");
   const [selectedLibComp, setSelectedLibComp] = useState(null);
   const [railMode, setRailMode] = useState("auto"); // "row" (linha), "col" (coluna) ou "auto"
@@ -4756,7 +4979,8 @@ function PerfboardApp({ arranque, memoria }) {
         : "Não cabe aqui: o componente sairia da placa.",
     );
   const semFuro = () => avisa("nota", "Aqui não há furo.");
-  // O integrado, a barra de pinos ou o componente da biblioteca que o próximo clique põe no furo h (null se não há)
+  // O integrado, a barra de pinos, o bloco de terminais ou o componente da biblioteca que o próximo clique põe no
+  // furo h (null se não há)
   const porColocar = (h, comps) => {
     if (tool === "header")
       return {
@@ -4766,6 +4990,15 @@ function PerfboardApp({ arranque, memoria }) {
         dir: headerDir,
         color: "#f39c12",
         label: proximaRef(comps, PREFIXOS.header),
+      };
+    if (tool === "terminal")
+      return {
+        type: "terminal",
+        origin: h,
+        len: numTerminais,
+        passo: passoTerminais,
+        rot: rotacoes.terminal,
+        label: proximaRef(comps, PREFIXOS.terminal),
       };
     const valor = textoSeguro(valores[tool], MAX_ETIQUETA).trim();
     let novo = null;
@@ -4880,7 +5113,11 @@ function PerfboardApp({ arranque, memoria }) {
       else if (!cabeEmFuros(novo, v.board)) naoCabe();
       else {
         const pinos = furosDe(novo);
-        acrescenta([novo], [pinos.find((f) => f.r === h.r && f.c === h.c) || pinos[0]]);
+        // o corpo de um bloco de terminais tapa os furos: não há nenhum para pintar
+        acrescenta(
+          [novo],
+          tool === "terminal" ? [] : [pinos.find((f) => f.r === h.r && f.c === h.c) || pinos[0]],
+        );
       }
     } else if (tool === "label") {
       const text = textoSeguro(labelText, MAX_TEXTO);
@@ -4989,7 +5226,7 @@ function PerfboardApp({ arranque, memoria }) {
   // Tecla R e botão «Rodar»: o que se vai colocar ou, com as outras ferramentas, o componente selecionado
   const rodaAtual = () => {
     if (tool === "header") setHeaderDir((d) => (d === "v" ? "h" : "v"));
-    else if (tool === "ic" || tool === "library")
+    else if (tool === "ic" || tool === "terminal" || tool === "library")
       setRotacoes((a) => ({ ...a, [tool]: (a[tool] + 90) % 360 }));
     else if (selectedComp !== null) rodaSelecionado(selectedComp);
     else avisa("nota", "Selecione primeiro o componente que quer rodar.");
@@ -5032,6 +5269,21 @@ function PerfboardApp({ arranque, memoria }) {
     // numa breadboard, um integrado só cabe nas mesmas linhas: se for preciso, vai para depois dele próprio
     const cx = caixaDe(orig);
     if (orig.origin) lados.push([0, cx.c1 - cx.c0 + 1], [0, cx.c0 - cx.c1 - 1]);
+    // um bloco de terminais duplica-se encostado ao primeiro: no furo ao lado, ficavam um em cima do outro
+    if (orig.type === "terminal") {
+      const n = orig.len * orig.passo;
+      lados.unshift(
+        ...(orig.rot % 180 === 0
+          ? [
+              [0, n],
+              [0, -n],
+            ]
+          : [
+              [n, 0],
+              [-n, 0],
+            ]),
+      );
+    }
     const lado = lados.find(([dr, dc]) => cabeNaPlaca(deslocaComp(orig, dr, dc), v.board));
     if (!lado) {
       avisa("nota", "Não há espaço na placa para duplicar este componente.");
@@ -5475,7 +5727,8 @@ function PerfboardApp({ arranque, memoria }) {
     setWireStart(null);
     if (id === "library") setShowLibrary(true);
     // num ecrã estreito, o painel sai da frente da placa (a não ser que a ferramenta tenha opções para escolher)
-    if (estreito && !["ic", "header", "label", "rail", "library"].includes(id)) setPainelAberto(false);
+    if (estreito && !["ic", "header", "terminal", "label", "rail", "library"].includes(id))
+      setPainelAberto(false);
   };
   acoes.current = { tecla, largaRato, moveRato, roda, mudouABancada, copiaAutomatica, porGuardar };
 
@@ -5860,6 +6113,38 @@ function PerfboardApp({ arranque, memoria }) {
             ["v", "Vertical"],
           ]}
         />
+      </>
+    ),
+    terminal: (
+      <>
+        <h2>Bloco de terminais</h2>
+        <div className="pb-par">
+          <label className="pb-campo">
+            Número de pinos
+            <CampoNumero
+              min={TERMINAIS_MIN}
+              max={TERMINAIS_MAX}
+              minimo={TERMINAIS_MIN}
+              maximo={TERMINAIS_MAX}
+              valor={numTerminais}
+              aoMudar={setNumTerminais}
+            />
+          </label>
+          <div className="pb-campo">
+            Entre pinos
+            <Segmentos
+              rotulo="Distância entre pinos"
+              largo
+              valor={passoTerminais}
+              aoMudar={setPassoTerminais}
+              opcoes={[2, 1].map((p) => [p, BLOCOS[p].passo])}
+            />
+          </div>
+        </div>
+        <p className="pb-nota">
+          {`Pinos em furos ${passoTerminais === 2 ? "alternados" : "seguidos"}. Entrada dos fios: ${ENTRADAS[rotacoes.terminal]}.`}
+        </p>
+        {botaoRodar(rodaAtual)}
       </>
     ),
     label: (
