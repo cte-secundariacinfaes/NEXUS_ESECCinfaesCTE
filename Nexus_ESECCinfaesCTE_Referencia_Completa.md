@@ -9,7 +9,7 @@
 
 **Versões dos componentes:**
 - Plataforma de avaliação: v3.11.1
-- Perfboard Designer: v4.0
+- Perfboard Designer: v4.1
 - Esquemas de Ligação: v2.0.1
 - Firmware do terminal ESP32 RFID: v1.1
 
@@ -51,16 +51,16 @@ Ferramentas (100% offline):
 | `Nexus_ESECCinfaesCTE_Code_Mestre.gs` | 57K | Apps Script mestre (12 actions) | Apps Script mestre |
 | `Nexus_ESECCinfaesCTE_Migracao_v36.gs` | 8K | Script migração one-shot (correr 1x após v3.6) | Apps Script turma |
 | `Nexus_ESECCinfaesCTE_ESP32_RFID.html` | 129K | Guia terminal RFID + firmware v1.1 (≈ 70K de imagens) | GitHub Pages |
-| `Nexus_ESECCinfaesCTE_Perfboard.html` | 596K | Perfboard Designer v4.0 (≈ 320K de React, letras e imagens embebidos) | GitHub Pages |
+| `Nexus_ESECCinfaesCTE_Perfboard.html` | 607K | Perfboard Designer v4.1 (≈ 320K de React, letras e imagens embebidos) | GitHub Pages |
 | `Nexus_ESECCinfaesCTE_Esquemas.html` | 561K | Esquemas de Ligação v2.0.1 (≈ 139K de React e ≈ 172K de letras, logótipo e banners embebidos) | GitHub Pages |
 | `Nexus_ESECCinfaesCTE_Manual.html` | 144K | Manual principal (30 secções) | GitHub Pages |
-| `Nexus_ESECCinfaesCTE_Manual_Perfboard.html` | 903K | Manual Perfboard (14 secções, 15 figuras) | GitHub Pages |
+| `Nexus_ESECCinfaesCTE_Manual_Perfboard.html` | 939K | Manual Perfboard (14 secções, 16 figuras) | GitHub Pages |
 | `Nexus_ESECCinfaesCTE_Manual_Esquemas.html` | 922K | Manual Esquemas v2.0 (16 secções; ≈ 633K de figuras) | GitHub Pages |
 | `Nexus_ESECCinfaesCTE_Guia_Perfboard.html` | 220K | Guia de montagem em placas perfuradas (12 secções) | GitHub Pages |
 | `Nexus_ESECCinfaesCTE_Guia_Aluno.html` / `.pdf` | 100K / 202K | Guia do Aluno (ecrã e A4, 4 páginas) | GitHub Pages |
 | `assets/identidade/` | 0,64 MB | Manifesto, ícones do ecrã principal e fotografia do destaque do index (opcionais, v3.9.0) | GitHub Pages |
 | `README.md` | 28K | Documentação repositório | GitHub |
-| `perfboard-designer.jsx` | 262K | Fonte JSX do Perfboard v4.0 (6 964 linhas) | Repositório |
+| `perfboard-designer.jsx` | 274K | Fonte JSX do Perfboard v4.1 (7 249 linhas) | Repositório |
 | `schematic-designer.jsx` | 242K | Fonte JSX dos Esquemas v2.0.1 (6 614 linhas) | Repositório |
 | `compila_ferramenta.py` | 6K | Gera o HTML de uma ferramenta a partir da fonte `.jsx` (TypeScript por omissão; `--babel`) | Repositório |
 | `embute_react.py` + `react-18.2.0/` | 5K + 140K | Embute o React 18.2.0 (conferido pelo SHA-256) no HTML de uma ferramenta | Repositório |
@@ -264,13 +264,15 @@ Turma | SheetsURL | Ano Letivo | Criado Em
 - **Compilação:** `python3 compila_ferramenta.py <fonte.jsx> <ferramenta.html> <Componente> [--babel]` tira o `import` e o `export default`, compila e troca só o `<script>` da aplicação no HTML. O Perfboard (`PerfboardDesigner`) usa o TypeScript, por omissão; o Esquemas (`SchematicDesigner`), o `--babel`
 - **Padrões:** Modal top-level, keyboard ignora inputs, useCallback/useMemo, History (40 snapshots + redo), changedTouches, URL.revokeObjectURL
 
-## 8. Perfboard Designer v4.0
+## 8. Perfboard Designer v4.1
 
-**14 ferramentas:** Selecionar, Deslocar, Borracha, Fio, Barramento, Ponte, Resistência, Condensador, LED, Díodo, Integrado, Pinos, Etiqueta e Biblioteca. Cada uma tem uma tecla
+**15 ferramentas:** Selecionar, Deslocar, Borracha, Fio, Barramento, Ponte, Resistência, Condensador, LED, Díodo, Integrado, Pinos, Terminais, Etiqueta e Biblioteca. Cada uma tem uma tecla
 
 **7 placas:** perfuradas de 2×8 cm (28 × 6 furos), 3×7 (24 × 10), 4×6 (20 × 14), 5×7 (24 × 18) e 7×9 (31 × 26), e breadboards de 400 e 830 pontos; mais as criadas pelo utilizador
 
 **23 componentes na biblioteca**, com as medidas reais em furos de 2,54 mm e os pinos com número ou nome: DIP de 8 a 40 pinos, Arduino Nano, barras do Arduino UNO, ESP32 DevKit V1 e DevKitC, relé, OLED I2C, 7805, potenciómetro, cristal, botão, SIP-6 e SIP-8; mais os criados pelo utilizador
+
+**Blocos de terminais:** de 2 a 12 pinos, com 5 mm (furos alternados, 8 mm de fundo) ou 2,54 mm (furos seguidos, 6,2 mm de fundo) entre pinos; o corpo desenha-se no tamanho verdadeiro e pode passar do bordo da placa. No ficheiro: `{"type": "terminal", "origin", "len", "passo": 2 ou 1, "rot": 0, 90, 180 ou 270, "label"}`, com `passo` em furos e `origin` no pino da esquerda ou no de cima. Medidas em `BLOCOS`
 
 **Desenho:** referências automáticas e valores, rotação, troca de polos, barramento numa só peça, histórico de 40 passos
 
@@ -702,6 +704,16 @@ Mitiga o risco de dessincronização entre turmas quando se publica nova versão
 8. getURL() não lia session URL → verifica nexus_session_sheets_url
 9. Mestre não enviava token à turma → adicionado token: API_TOKEN
 10. Sessão aula não publicada → auto-publish ao toggle
+
+### Ferramentas — Perfboard v4.1 (01.01.2027)
+
+Ferramenta «Terminais», pedida pelo docente: blocos de terminais de parafuso de 5 mm e de 2,54 mm. Relatório no projeto do Claude: `NEXUS_perfboard_v4.1_terminais_2027-01-01.md`.
+
+- O formato dos ficheiros continua a ser o 4, com um tipo de componente novo (`terminal`). A v4.0 avisa que não o conhece e abre o resto.
+- Os números e as letras da placa que o bloco tapa escrevem-se por cima dele, na frente, no verso e na folha.
+- Corrigido na folha impressa: com as tabelas a encher a página, o rodapé passava sozinho para a seguinte. Agora leva a última tabela com ele.
+
+**Verificação:** 24 testes da v4.1, e as baterias da v4.0 repetidas sobre a v4.1. Sete projetos sem blocos dão o mesmo desenho e o mesmo conteúdo nas folhas das duas versões.
 
 ### Ferramentas — Perfboard v4.0 (01.01.2027)
 
