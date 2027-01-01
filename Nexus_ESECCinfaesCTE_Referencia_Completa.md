@@ -9,7 +9,7 @@
 
 **Versões dos componentes:**
 - Plataforma de avaliação: v3.11.1
-- Perfboard Designer: v3.0
+- Perfboard Designer: v4.0
 - Esquemas de Ligação: v2.0.1
 - Firmware do terminal ESP32 RFID: v1.1
 
@@ -35,7 +35,7 @@ Sessões (v3.8.0): o Mestre assina, no login, uma sessão para si próprio e out
 (o professor recebe uma por turma). Cada Apps Script verifica a assinatura em cada pedido.
 
 Ferramentas (100% offline):
-  ├→ Perfboard Designer (Perfboard.html) — React 18
+  ├→ Perfboard Designer (Perfboard.html) — React 18.2.0 embebido
   ├→ Esquemas de Ligação (Esquemas.html) — React 18.2.0 embebido
   └→ Manuais dedicados (3 manuais + 1 guia)
 ```
@@ -51,18 +51,20 @@ Ferramentas (100% offline):
 | `Nexus_ESECCinfaesCTE_Code_Mestre.gs` | 57K | Apps Script mestre (12 actions) | Apps Script mestre |
 | `Nexus_ESECCinfaesCTE_Migracao_v36.gs` | 8K | Script migração one-shot (correr 1x após v3.6) | Apps Script turma |
 | `Nexus_ESECCinfaesCTE_ESP32_RFID.html` | 129K | Guia terminal RFID + firmware v1.1 (≈ 70K de imagens) | GitHub Pages |
-| `Nexus_ESECCinfaesCTE_Perfboard.html` | 127K | Perfboard Designer v3.0 | GitHub Pages |
+| `Nexus_ESECCinfaesCTE_Perfboard.html` | 596K | Perfboard Designer v4.0 (≈ 320K de React, letras e imagens embebidos) | GitHub Pages |
 | `Nexus_ESECCinfaesCTE_Esquemas.html` | 561K | Esquemas de Ligação v2.0.1 (≈ 139K de React e ≈ 172K de letras, logótipo e banners embebidos) | GitHub Pages |
 | `Nexus_ESECCinfaesCTE_Manual.html` | 144K | Manual principal (30 secções) | GitHub Pages |
-| `Nexus_ESECCinfaesCTE_Manual_Perfboard.html` | 110K | Manual Perfboard (13 secções) | GitHub Pages |
+| `Nexus_ESECCinfaesCTE_Manual_Perfboard.html` | 903K | Manual Perfboard (14 secções, 15 figuras) | GitHub Pages |
 | `Nexus_ESECCinfaesCTE_Manual_Esquemas.html` | 922K | Manual Esquemas v2.0 (16 secções; ≈ 633K de figuras) | GitHub Pages |
-| `Nexus_ESECCinfaesCTE_Guia_Perfboard.html` | 117K | Guia montagem física (12 secções) | GitHub Pages |
+| `Nexus_ESECCinfaesCTE_Guia_Perfboard.html` | 220K | Guia de montagem em placas perfuradas (12 secções) | GitHub Pages |
 | `Nexus_ESECCinfaesCTE_Guia_Aluno.html` / `.pdf` | 100K / 202K | Guia do Aluno (ecrã e A4, 4 páginas) | GitHub Pages |
 | `assets/identidade/` | 0,64 MB | Manifesto, ícones do ecrã principal e fotografia do destaque do index (opcionais, v3.9.0) | GitHub Pages |
 | `README.md` | 28K | Documentação repositório | GitHub |
-| `perfboard-designer.jsx` | 147K | Fonte JSX do Perfboard (4 980 linhas; reconstruída na v3.10.0, M8) | Repositório |
+| `perfboard-designer.jsx` | 262K | Fonte JSX do Perfboard v4.0 (6 964 linhas) | Repositório |
 | `schematic-designer.jsx` | 242K | Fonte JSX dos Esquemas v2.0.1 (6 614 linhas) | Repositório |
 | `compila_ferramenta.py` | 6K | Gera o HTML de uma ferramenta a partir da fonte `.jsx` (TypeScript por omissão; `--babel`) | Repositório |
+| `embute_react.py` + `react-18.2.0/` | 5K + 140K | Embute o React 18.2.0 (conferido pelo SHA-256) no HTML de uma ferramenta | Repositório |
+| `embute_identidade.py` + `identidade-ferramentas/` | 6K + 133K | Embute as letras, o logótipo e os banners no HTML de uma ferramenta | Repositório |
 
 ---
 
@@ -256,21 +258,29 @@ Turma | SheetsURL | Ano Letivo | Criado Em
 
 ## 7. Stack Técnico (Perfboard + Esquemas)
 
-- **React 18** (CDN) + **Babel CLI** (precompilação JSX → JS)
-- **Storage:** localStorage com auto-save 60s
-- **Pipeline:** `JSX → sed (strip imports) → Babel → JS → HTML wrapper`; desde a v3.10.0, `python3 compila_ferramenta.py <fonte.jsx> <ferramenta.html> <Componente> [--babel]` faz o mesmo (tira o `import` e o `export default`, compila com o TypeScript — `jsx: react` — ou com o Babel, e troca só o `<script>` da aplicação no HTML)
-- **Fontes (M8, v3.10.0):** `perfboard-designer.jsx` e `schematic-designer.jsx` reconstruídos a partir do HTML publicado; recompilados dão o mesmo programa (árvores sintáticas idênticas: 19 780 e 17 125 nós) e o mesmo invólucro HTML
+- **React 18.2.0** embebido, sem CDN (`embute_react.py`; licença MIT no ficheiro)
+- **Identidade** embebida (`embute_identidade.py`): DM Sans e JetBrains Mono (licença SIL OFL 1.1), logótipo e banners A4. Nenhuma das ferramentas pede ficheiros à rede
+- **Armazenamento:** `localStorage`, com cópia automática de 30 em 30 s
+- **Compilação:** `python3 compila_ferramenta.py <fonte.jsx> <ferramenta.html> <Componente> [--babel]` tira o `import` e o `export default`, compila e troca só o `<script>` da aplicação no HTML. O Perfboard (`PerfboardDesigner`) usa o TypeScript, por omissão; o Esquemas (`SchematicDesigner`), o `--babel`
 - **Padrões:** Modal top-level, keyboard ignora inputs, useCallback/useMemo, History (40 snapshots + redo), changedTouches, URL.revokeObjectURL
 
-## 8. Perfboard Designer v3.0
+## 8. Perfboard Designer v4.0
 
-**12 ferramentas:** Fio, Resistência, Condensador, LED, Díodo, Jumper, Barramento, CI/IC, Header, Etiqueta, Biblioteca, Borracha
+**14 ferramentas:** Selecionar, Deslocar, Borracha, Fio, Barramento, Ponte, Resistência, Condensador, LED, Díodo, Integrado, Pinos, Etiqueta e Biblioteca. Cada uma tem uma tecla
 
-**7 placas:** Perfboards 2×8/3×7/4×6/5×7/7×9 cm + Breadboards Half/Full + Criador custom
+**7 placas:** perfuradas de 2×8 cm (28 × 6 furos), 3×7 (24 × 10), 4×6 (20 × 14), 5×7 (24 × 18) e 7×9 (31 × 26), e breadboards de 400 e 830 pontos; mais as criadas pelo utilizador
 
-**15 componentes biblioteca:** DIP-8/14/16/28, Arduino Nano/UNO, ESP32 DevKit, Relé, 7805, Potenciómetro, Cristal, Botão 4pin, OLED I2C, SIP-6/8 + Criador custom
+**23 componentes na biblioteca**, com as medidas reais em furos de 2,54 mm e os pinos com número ou nome: DIP de 8 a 40 pinos, Arduino Nano, barras do Arduino UNO, ESP32 DevKit V1 e DevKitC, relé, OLED I2C, 7805, potenciómetro, cristal, botão, SIP-6 e SIP-8; mais os criados pelo utilizador
 
-**Funcionalidades chave:** Dual frente+verso (espelhado), nets automáticas (Union-Find O(1)), alertas conflito, barramentos VCC/GND/SIG, drag-and-drop com bounds check, undo/redo (40 passos), impressão A4 (SVG + tabela + BOM), export SVG/PNG/JSON
+**Desenho:** referências automáticas e valores, rotação, troca de polos, barramento numa só peça, histórico de 40 passos
+
+**Verificação:** vista do verso espelhada, redes (só ligam fios, pontes, barramentos e as tiras da breadboard) e alertas onde se encontram ligações de cores diferentes
+
+**Impressão e exportação:** folha A4 institucional com identificação, desenho, tabela de ligações e lista de material agrupada; verso e tamanho real opcionais; HTML, SVG e PNG
+
+**Projetos:** `localStorage`, cópia automática de 30 em 30 s, recuperação ao abrir; ficheiros `.perfboard.json` no formato 4, que levam a placa e os componentes criados. Lê o formato 3: as placas, as pegadas e as breadboards antigas ficam em `PERFBOARDS_V3`, `BIBLIOTECA_V3` e `BREADBOARDS_V3`, só para abrir esses projetos como foram desenhados
+
+**Segurança:** o que vem de um ficheiro é validado ao abrir (`normalizaProjeto`) e escapado na folha impressa, que tem a sua própria política de segurança (CSP)
 
 ## 9. Esquemas de Ligação v2.0.1
 
@@ -296,11 +306,11 @@ Turma | SheetsURL | Ano Letivo | Criado Em
 
 | Elemento | Padrão |
 |---|---|
-| Fonte | DM Sans (Google Fonts) |
+| Fonte | DM Sans (Google Fonts nas páginas; embebida nas ferramentas) |
 | Código | JetBrains Mono |
 | Cores | :root com --navy, --accent, --card, --muted, --border, --bg; desde a v3.9.0, tokens `--inst-*` do CODEX 2026/2027 (tema embebido, com compatibilidade das variáveis do NEXUS) |
 | Ícones | Favicon «N» do NEXUS embebido (32 px) em todas as páginas, e `favicon-16/32/48.png` e `favicon.ico` na pasta `icones/` (desde 14.12.2026; antes, o barco da escola); ícone da aplicação instalada (o «N») no manifesto (`nexus-icon-192/512/maskable-512.png`) e no `apple-touch-icon.png`; `theme-color` `#1E5631`; fundo do arranque `#F4F9F5` |
-| Banners | Cabeçalho (com filete) e rodapé institucionais nos documentos; banners A4 nos relatórios impressos |
+| Banners | Cabeçalho (com filete) e rodapé institucionais nos documentos; banners A4 nos relatórios impressos e nas folhas das ferramentas |
 | Contraste | WCAG AA: âmbar, verde de acento e cobre só em ícones, contornos e texto grande; em texto normal sobre fundos tingidos, verde institucional ou âmbar escuro; texto secundário em `#595959` |
 | Footer | Escola + autor em todos (exceto index) |
 | Print CSS | @media print em todos |
@@ -314,7 +324,7 @@ Turma | SheetsURL | Ano Letivo | Criado Em
 | `Code_Mestre.gs` | `var` apenas, sem arrow functions | Escrito em ES5 puro |
 | `Code.gs` | `const`/`let` + arrow functions + template literals | **Exige runtime V8** |
 | `Professor.html` / `Aluno.html` | ES6+ livre (browsers modernos) | — |
-| Ferramentas React | JSX precompilado com Babel | — |
+| Ferramentas React | JSX compilado com o `compila_ferramenta.py` | React, letras e identidade embebidos |
 
 > ⚠️ **Correção de convenção (v3.6.3).** A regra histórica *"usar apenas `var` nos ficheiros `.gs` para compatibilidade com runtimes legacy"* **não é aplicável ao `Code.gs`**: este usa 46 arrow functions e 14 template literals, que o runtime **Rhino** (legacy) não suporta de todo. O `Code.gs` **sempre** exigiu o runtime **V8** — que é o predefinido no Apps Script desde 2020. Converter as suas declarações para `var` não traria qualquer compatibilidade adicional.
 >
@@ -693,7 +703,19 @@ Mitiga o risco de dessincronização entre turmas quando se publica nova versão
 9. Mestre não enviava token à turma → adicionado token: API_TOKEN
 10. Sessão aula não publicada → auto-publish ao toggle
 
-### Ferramentas — Perfboard (30+ bugs corrigidos)
+### Ferramentas — Perfboard v4.0 (01.01.2027)
+
+Auditoria da v3.0 em 12.12.2026, com 27 achados; v3.1 com as correções, v4.0 com o novo visual e as melhorias. Relatórios no projeto do Claude: `NEXUS_perfboard_auditoria_v3.0_2026-12-12.md` e fases 2 a 5.
+
+- **Segurança:** o texto de um ficheiro de projeto podia correr como código na janela de impressão. Passa a ser validado ao abrir e escapado na folha.
+- **Perda de trabalho:** «Guardado!» mesmo quando a gravação falhava, cópia automática que não corria enquanto se trabalhava, desenhos apagados sem perguntar e ecrã em branco com um ficheiro mal formado.
+- **Medidas:** as placas tinham mais furos do que as do kit, os integrados, o Nano e o ESP32 tinham as filas de pinos coladas, e a breadboard não correspondia a uma verdadeira.
+- **Sem rede:** React, letras e imagens embebidos (M9).
+- **Ecrã e toque:** interface com a identidade da escola, contraste AA, tablet e telemóvel.
+
+**Verificação:** 57 testes de regressão (falham todos na v3.0), 74 do que já funcionava e de projetos da v3.0 e da v3.1, 12 de projetos antigos comparados forma a forma, 41 de visual e acessibilidade, 44 das funções novas, 11 do acerto final (placas, ecrã tátil e sinais), 12 no motor WebKit e 50 do que o manual e o guia afirmam.
+
+### Ferramentas — Perfboard até à v3.0 (30+ bugs corrigidos)
 Keyboard handler, drag holes cleanup, coord() >26 linhas, breadboard min 6, BOM custom, header bounds, IC pinos impressão, touchEnd changedTouches, URL.revokeObjectURL, modal top-level, save/export v3 format, dual view scale, rail vertical, confirmação limpar/mudar placa, nets O(1)
 
 ### Ferramentas — Esquemas v2.0.1 (01.01.2027)
@@ -725,16 +747,14 @@ Drag undo só se moveu, touch+pinch zoom, pan não desseleciona, viewBox ResizeO
 2. Exportar Esquema → Perfboard (bridge entre ferramentas)
 
 ### Ferramentas — Média prioridade
-3. Zoom centrado no cursor (Perfboard)
-4. BOM agrupado por label na impressão (Perfboard)
-5. Atalhos numéricos para trocar ferramenta (Perfboard)
+3. Arrastar as pontas de um fio para o alongar ou encurtar (Perfboard, PB-M11)
+4. Seleção múltipla (Perfboard, PB-M12)
+5. Exportar todos os projetos num ficheiro (Perfboard, PB-M14)
 
 ### Plataforma
 
 Os pendentes da plataforma estão no relatório `NEXUS_auditoria_v3.7.0_2026-11-21.md` (§7 e §9). O lote 1 foi aplicado na v3.7.1, o lote 2 na v3.8.0, o lote 3 na v3.8.1 e o lote 4 na v3.10.0 (B2, B3, B7 parcial, B8, B9, B10, M5 e M8); faltam:
 
-- **M9 — React sem CDN** — embeber o React 18.2.0 (`react.production.min.js` e `react-dom.production.min.js`) no Perfboard e no Esquemas; aguarda os ficheiros.
-- **Identidade nas ferramentas** — logótipo na barra do título e banners A4 na impressão do Perfboard e do Esquemas (já há fontes, M8), com os itens 3 a 5 acima; seguem com o M9, para se poderem testar sem CDN.
 - **B7 (resto)** — reavaliar a limpeza das funções de administração que sobram no Aluno (inalcançáveis desde a v3.10.0).
 
 **Nota de manutenção — rebuild do Aluno:**
