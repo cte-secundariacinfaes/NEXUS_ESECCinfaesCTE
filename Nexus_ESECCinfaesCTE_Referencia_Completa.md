@@ -1,7 +1,7 @@
 # Nexus ESECCinfãesCTE — Referência Completa do Projeto
 
 **Versão:** 3.11.1  
-**Data:** dezembro 2026  
+**Data:** janeiro 2027  
 **Autor:** Avelino A. Colaço  
 **Escola:** ES/3 Prof. Dr. Flávio F. Pinto Resende — Cinfães  
 **Curso:** Profissional de Técnico de Eletrónica, Automação e Computadores (EAC)  
@@ -10,7 +10,7 @@
 **Versões dos componentes:**
 - Plataforma de avaliação: v3.11.1
 - Perfboard Designer: v3.0
-- Esquemas de Ligação: v1.2
+- Esquemas de Ligação: v2.0
 - Firmware do terminal ESP32 RFID: v1.1
 
 ---
@@ -36,7 +36,7 @@ Sessões (v3.8.0): o Mestre assina, no login, uma sessão para si próprio e out
 
 Ferramentas (100% offline):
   ├→ Perfboard Designer (Perfboard.html) — React 18
-  ├→ Esquemas de Ligação (Esquemas.html) — React 18
+  ├→ Esquemas de Ligação (Esquemas.html) — React 18.2.0 embebido
   └→ Manuais dedicados (3 manuais + 1 guia)
 ```
 
@@ -52,16 +52,16 @@ Ferramentas (100% offline):
 | `Nexus_ESECCinfaesCTE_Migracao_v36.gs` | 8K | Script migração one-shot (correr 1x após v3.6) | Apps Script turma |
 | `Nexus_ESECCinfaesCTE_ESP32_RFID.html` | 129K | Guia terminal RFID + firmware v1.1 (≈ 70K de imagens) | GitHub Pages |
 | `Nexus_ESECCinfaesCTE_Perfboard.html` | 127K | Perfboard Designer v3.0 | GitHub Pages |
-| `Nexus_ESECCinfaesCTE_Esquemas.html` | 113K | Esquemas de Ligação v1.2 | GitHub Pages |
+| `Nexus_ESECCinfaesCTE_Esquemas.html` | 559K | Esquemas de Ligação v2.0 (≈ 139K de React e ≈ 172K de letras, logótipo e banners embebidos) | GitHub Pages |
 | `Nexus_ESECCinfaesCTE_Manual.html` | 144K | Manual principal (30 secções) | GitHub Pages |
 | `Nexus_ESECCinfaesCTE_Manual_Perfboard.html` | 110K | Manual Perfboard (13 secções) | GitHub Pages |
-| `Nexus_ESECCinfaesCTE_Manual_Esquemas.html` | 121K | Manual Esquemas (16 secções) | GitHub Pages |
+| `Nexus_ESECCinfaesCTE_Manual_Esquemas.html` | 922K | Manual Esquemas v2.0 (16 secções; ≈ 633K de figuras) | GitHub Pages |
 | `Nexus_ESECCinfaesCTE_Guia_Perfboard.html` | 117K | Guia montagem física (12 secções) | GitHub Pages |
 | `Nexus_ESECCinfaesCTE_Guia_Aluno.html` / `.pdf` | 100K / 202K | Guia do Aluno (ecrã e A4, 4 páginas) | GitHub Pages |
 | `assets/identidade/` | 0,64 MB | Manifesto, ícones do ecrã principal e fotografia do destaque do index (opcionais, v3.9.0) | GitHub Pages |
 | `README.md` | 28K | Documentação repositório | GitHub |
 | `perfboard-designer.jsx` | 147K | Fonte JSX do Perfboard (4 980 linhas; reconstruída na v3.10.0, M8) | Repositório |
-| `schematic-designer.jsx` | 139K | Fonte JSX dos Esquemas (4 716 linhas; reconstruída na v3.10.0, M8) | Repositório |
+| `schematic-designer.jsx` | 240K | Fonte JSX dos Esquemas v2.0 (6 574 linhas) | Repositório |
 | `compila_ferramenta.py` | 6K | Gera o HTML de uma ferramenta a partir da fonte `.jsx` (TypeScript por omissão; `--babel`) | Repositório |
 
 ---
@@ -272,13 +272,21 @@ Turma | SheetsURL | Ano Letivo | Criado Em
 
 **Funcionalidades chave:** Dual frente+verso (espelhado), nets automáticas (Union-Find O(1)), alertas conflito, barramentos VCC/GND/SIG, drag-and-drop com bounds check, undo/redo (40 passos), impressão A4 (SVG + tabela + BOM), export SVG/PNG/JSON
 
-## 9. Esquemas de Ligação v1.2
+## 9. Esquemas de Ligação v2.0
 
-**10 MCUs:** Arduino Nano/UNO/Mega, ESP32/ESP8266, STM32, ATtiny85, RPi Pico, PLC, FPGA
+**10 placas:** Arduino Nano, UNO e Mega, ESP32 DevKit, ESP8266 NodeMCU, STM32 Blue Pill, ATtiny85, Raspberry Pi Pico, PLC genérico, FPGA genérica
 
-**23 componentes:** DHT22, HC-SR04, BME280, MPU-6050, MAX30102, PN532, OLED I2C, LCD I2C, Relé, Servo, Motor DC, A4988, Buzzer, LED RGB, Teclado 4×4, NRF24L01, HC-05, SD Card, Fonte, 7805, Botão, Potenciómetro
+**36 módulos:** DHT22, HC-SR04, BME280, MPU-6050, MAX30102, PN532, RC522, HC-SR501, DS18B20, sensor de solo capacitivo; teclado 4×4, teclado I2C (PCF8574), botão, potenciómetro; OLED 128×64 e 1,3" (SH1106), LCD 16×2 I2C; relé de 1, 2 e 4 canais, servo, motor DC, A4988, L298N, 28BYJ-48 com ULN2003, buzzer, LED RGB; cartão SD; NRF24L01, HC-05; fonte, 7805, LM2596, TP4056; RTC DS3231, conversor de nível de 4 canais
 
-**Funcionalidades chave:** 2 modos visualização (linhas Bezier / tags), propriedades cabo (AWG/cor/comprimento/tensão/corrente), validação segurança (corrente > capacidade, queda tensão), recomendações automáticas (pull-ups, flyback, alimentação separada), painel avisos, drag-and-drop, editor pinos, export/import JSON, impressão A4 landscape (SVG + tabela + BOM + avisos)
+**Funcionalidades chave:** vistas em cabos ou em etiquetas; cabos que contornam os componentes, com nome e cor automáticos; edição de cada cabo (nome, cor, AWG, cor real, comprimento, tensão, corrente); avisos (corrente acima de 80 % e de 100 % da capacidade, queda de tensão acima de 5 % e de 10 %) e recomendações de montagem; biblioteca com procura, criador e editor de pinos; anular e refazer (40 passos); tela clara ou escura; ecrã estreito e toque; teclas para as ferramentas
+
+**Folha impressa:** A4 ao alto ou ao baixo, com banners, aluno, n.º, turma, data e visto; desenho, legendas, tabela de ligações, lista de material com quantidades, avisos e notas. Política de segurança própria (CSP) e todo o texto escapado
+
+**Dados no navegador:** `schema:<nome>` (projetos), `schema:__autosave__` (cópia automática), `schema:__anterior__` (trabalho por guardar que foi trocado por outro projeto), `schema_custom_comps` e `schema_custom_mcus` (biblioteca pessoal), `schema_tela` (tela clara ou escura). O «🧹 Limpar Dados Locais e Cache» do index não lhes mexe
+
+**Ficheiros:** `nome.schema.json` (`_format: schema-designer`, `_version: 1`, igual ao da v1.2), `nome_esquema.html`, `nome_esquema.svg` e `nome_esquema.png`
+
+**Alterar o programa:** editar o `schematic-designer.jsx` e correr `python3 compila_ferramenta.py schematic-designer.jsx Nexus_ESECCinfaesCTE_Esquemas.html SchematicDesigner --babel`. O React 18.2.0, as letras, o logótipo e os banners já estão no HTML, em blocos próprios. Sem `--babel`, com o TypeScript, a árvore sintática é a mesma (32 950 nós)
 
 ---
 
@@ -688,7 +696,20 @@ Mitiga o risco de dessincronização entre turmas quando se publica nova versão
 ### Ferramentas — Perfboard (30+ bugs corrigidos)
 Keyboard handler, drag holes cleanup, coord() >26 linhas, breadboard min 6, BOM custom, header bounds, IC pinos impressão, touchEnd changedTouches, URL.revokeObjectURL, modal top-level, save/export v3 format, dual view scale, rail vertical, confirmação limpar/mudar placa, nets O(1)
 
-### Ferramentas — Esquemas (8 bugs corrigidos)
+### Ferramentas — Esquemas v2.0 (01.01.2027)
+
+Auditoria da v1.2 em 12.12.2026, com 30 achados; v1.3 (interna) com as correções, v2.0 com o novo visual e as melhorias. Relatórios no projeto do Claude: `NEXUS_esquemas_auditoria_v1.2_2026-12-12.md` e fases 2 a 4.
+
+- **Segurança (ES-A1):** os nomes e as cores de um ficheiro de projeto podiam correr como código na janela de impressão. Passam a ser validados ao abrir e escapados na folha.
+- **Ligações trocadas (ES-A2):** remover um pino deixava os cabos dos pinos seguintes a apontar para outro. Agora apaga os cabos desse pino, com aviso, e mantém os restantes.
+- **Perda de trabalho (ES-A3 a ES-A7):** «Guardado!» mesmo quando a gravação falhava, cópia automática só com o trabalho parado, componentes pessoais apagados ao abrir um projeto, arrasto que não se anulava e ecrã em branco com um ficheiro incompleto.
+- **Cabos tapados:** um cabo podia passar por trás de um componente e parecer ligado a outro pino. Passam a contornar os blocos.
+- **Sem rede (ES-M11):** sem o CDN do React, a ferramenta não arrancava. O React, as letras e os banners passam para dentro do ficheiro.
+- **Ecrã e toque:** interface com a identidade da escola, contraste AA, tablet e telemóvel.
+
+**Verificação:** 77 testes de regressão (72 com defeito na v1.2, 0 na v2.0), 36 das funções novas, 22 de compatibilidade com as versões anteriores, nos dois sentidos, 17 que seguem o manual passo a passo no programa e 16 no motor WebKit; contraste, nomes e alvos em 57 ecrãs, sem violações no axe-core. Por ensaiar: Firefox, tablet verdadeiro, impressora e a ordem dos pinos dos 13 módulos novos.
+
+### Ferramentas — Esquemas até à v1.2 (8 bugs corrigidos)
 Drag undo só se moveu, touch+pinch zoom, pan não desseleciona, viewBox ResizeObserver, bloqueia fios duplicados, pinsR vazio, rename getScreenCTM, grid adaptativo
 
 ---

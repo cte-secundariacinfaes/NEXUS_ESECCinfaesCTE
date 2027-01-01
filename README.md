@@ -114,12 +114,13 @@ Ferramentas (100% offline):
 - 100% offline
 
 ### 🔌 Esquemas de Ligação
-- Diagramas de cablagem com pinagem MCU ↔ sensores
-- 10 MCUs e 23 componentes na biblioteca, criador custom
-- Propriedades do cabo (AWG, cor, comprimento, corrente)
-- Validação de segurança e recomendações automáticas
-- Impressão A4 landscape com tabela, BOM e avisos
-- 100% offline
+- Ligações entre placas e módulos, pino a pino, em cabos ou em etiquetas
+- Biblioteca com 10 placas e 36 módulos, com procura por nome, pino ou palavra relacionada, e criador de componentes
+- Nome e cor automáticos em cada cabo; secção (AWG), cor real, comprimento, tensão e corrente editáveis
+- Avisos de corrente e de queda de tensão, e recomendações de montagem
+- Folha A4 da escola: desenho, tabela de ligações, lista de material, avisos e identificação do aluno
+- Exportação em HTML, SVG e PNG; cópia automática e recuperação do trabalho
+- Computador, tablet e telemóvel; 100% offline
 
 ---
 
@@ -133,16 +134,16 @@ Ferramentas (100% offline):
 | `Nexus_ESECCinfaesCTE_Code.gs` | Apps Script turma (25 ações) | 93K |
 | `Nexus_ESECCinfaesCTE_Code_Mestre.gs` | Apps Script mestre (12 ações) | 57K |
 | `Nexus_ESECCinfaesCTE_Perfboard.html` | Perfboard Designer v3.0 | 127K |
-| `Nexus_ESECCinfaesCTE_Esquemas.html` | Esquemas de Ligação v1.2 | 113K |
+| `Nexus_ESECCinfaesCTE_Esquemas.html` | Esquemas de Ligação v2.0 (React, letras e banners embebidos) | 559K |
 | `Nexus_ESECCinfaesCTE_ESP32_RFID.html` | Guia terminal RFID + firmware v1.1 | 129K |
 | `Nexus_ESECCinfaesCTE_Manual.html` | Manual principal (30 secções) | 144K |
 | `Nexus_ESECCinfaesCTE_Manual_Perfboard.html` | Manual Perfboard (13 secções) | 110K |
-| `Nexus_ESECCinfaesCTE_Manual_Esquemas.html` | Manual Esquemas (16 secções) | 121K |
+| `Nexus_ESECCinfaesCTE_Manual_Esquemas.html` | Manual Esquemas v2.0 (16 secções, com figuras) | 922K |
 | `Nexus_ESECCinfaesCTE_Guia_Perfboard.html` | Guia montagem física (12 secções) | 117K |
 | `Nexus_ESECCinfaesCTE_Guia_Aluno.html` / `.pdf` | Guia do Aluno (ecrã e A4) | 100K / 202K |
 | `assets/identidade/` | Manifesto, ícones do ecrã principal e fotografia do destaque do index (opcionais) | 0,64 MB |
 | `perfboard-designer.jsx` | Fonte do Perfboard Designer (JSX; reconstruída na v3.10.0) | 147K |
-| `schematic-designer.jsx` | Fonte dos Esquemas de Ligação (JSX; reconstruída na v3.10.0) | 139K |
+| `schematic-designer.jsx` | Fonte dos Esquemas de Ligação v2.0 (JSX) | 240K |
 | `compila_ferramenta.py` | Gera o HTML de uma ferramenta a partir da fonte `.jsx` (TypeScript ou Babel) | 6K |
 | `README.md` | Este ficheiro | — |
 
@@ -407,6 +408,17 @@ O favicon dos separadores passa do barco da escola para o «N» do NEXUS, para q
 
 No rodapé do `index.html`, o logótipo do CTE (a preto) dá lugar ao «N» do NEXUS, o mesmo do separador e da aplicação instalada (PNG de 88 px embebido, apresentado a 44 px). O resto da página não muda.
 
+### Esquemas de Ligação v2.0 (01.01.2027, sem mudança da versão da plataforma)
+
+Versão nova da ferramenta, no mesmo endereço. Os projetos guardados no navegador e os ficheiros `.schema.json` continuam a abrir. O Professor, o Aluno, o index e os Apps Script não mudam.
+
+- **Segurança:** um ficheiro de projeto preparado para isso podia correr código na janela de impressão. O que vem de um ficheiro passa a ser validado e a sair sempre como texto.
+- **Correções:** os 30 defeitos da auditoria de 12.12.2026. Entre eles, ligações trocadas depois de remover um pino, «Guardado!» quando a gravação falhava e uma cópia automática que só gravava com o trabalho parado.
+- **Visual:** identidade da escola na interface e na folha impressa, contraste AA, tela clara ou escura, uso em tablet e telemóvel.
+- **Novo:** cabos que se selecionam e editam, com nome e cor automáticos, e que contornam os componentes; 13 módulos; procura na biblioteca; lista de material com quantidades; identificação do aluno na folha; recuperação do trabalho por guardar; teclas para as ferramentas.
+- **Autónoma:** o React 18.2.0, as letras e os banners vão dentro do ficheiro, que não pede nada à rede.
+- **Manual** refeito, com figuras e um exemplo passo a passo.
+
 ---
 
 ## Guia do Aluno
@@ -470,7 +482,7 @@ Projeto desenvolvido para uso interno da ES/3 Prof. Dr. Flávio F. Pinto Resende
 
 <p align="center">
   <strong>Nexus ESECCinfãesCTE v3.11.1</strong><br>
-  Plataforma v3.11.1 · Perfboard v3.0 · Esquemas v1.2 · Firmware RFID v1.1<br>
+  Plataforma v3.11.1 · Perfboard v3.0 · Esquemas v2.0 · Firmware RFID v1.1<br>
   ES/3 Prof. Dr. Flávio F. Pinto Resende · Curso EAC<br>
   Desenvolvido por Avelino A. Colaço
 </p>
