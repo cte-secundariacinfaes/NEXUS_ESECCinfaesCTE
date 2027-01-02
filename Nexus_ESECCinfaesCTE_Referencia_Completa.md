@@ -10,7 +10,7 @@
 **Versões dos componentes:**
 - Plataforma de avaliação: v3.11.1
 - Perfboard Designer: v4.2
-- Esquemas de Ligação: v2.0.1
+- Esquemas de Ligação: v2.1
 - Firmware do terminal ESP32 RFID: v1.1
 
 ---
@@ -52,16 +52,16 @@ Ferramentas (100% offline):
 | `Nexus_ESECCinfaesCTE_Migracao_v36.gs` | 8K | Script migração one-shot (correr 1x após v3.6) | Apps Script turma |
 | `Nexus_ESECCinfaesCTE_ESP32_RFID.html` | 129K | Guia terminal RFID + firmware v1.1 (≈ 70K de imagens) | GitHub Pages |
 | `Nexus_ESECCinfaesCTE_Perfboard.html` | 683K | Perfboard Designer v4.2 (≈ 320K de React, letras e imagens embebidos) | GitHub Pages |
-| `Nexus_ESECCinfaesCTE_Esquemas.html` | 561K | Esquemas de Ligação v2.0.1 (≈ 139K de React e ≈ 172K de letras, logótipo e banners embebidos) | GitHub Pages |
+| `Nexus_ESECCinfaesCTE_Esquemas.html` | 638K | Esquemas de Ligação v2.1 (≈ 139K de React e ≈ 172K de letras, logótipo e banners embebidos) | GitHub Pages |
 | `Nexus_ESECCinfaesCTE_Manual.html` | 144K | Manual principal (30 secções) | GitHub Pages |
 | `Nexus_ESECCinfaesCTE_Manual_Perfboard.html` | 1090K | Manual Perfboard (14 secções, 20 figuras) | GitHub Pages |
-| `Nexus_ESECCinfaesCTE_Manual_Esquemas.html` | 922K | Manual Esquemas v2.0 (16 secções; ≈ 633K de figuras) | GitHub Pages |
+| `Nexus_ESECCinfaesCTE_Manual_Esquemas.html` | 866K | Manual Esquemas v2.1 (16 secções; ≈ 565K de figuras) | GitHub Pages |
 | `Nexus_ESECCinfaesCTE_Guia_Perfboard.html` | 219K | Guia de montagem em placas perfuradas (12 secções) | GitHub Pages |
 | `Nexus_ESECCinfaesCTE_Guia_Aluno.html` / `.pdf` | 100K / 202K | Guia do Aluno (ecrã e A4, 4 páginas) | GitHub Pages |
 | `assets/identidade/` | 0,64 MB | Manifesto, ícones do ecrã principal e fotografia do destaque do index (opcionais, v3.9.0) | GitHub Pages |
 | `README.md` | 28K | Documentação repositório | GitHub |
 | `perfboard-designer.jsx` | 342K | Fonte JSX do Perfboard v4.2 (8 414 linhas) | Repositório |
-| `schematic-designer.jsx` | 242K | Fonte JSX dos Esquemas v2.0.1 (6 614 linhas) | Repositório |
+| `schematic-designer.jsx` | 324K | Fonte JSX dos Esquemas v2.1 (8 569 linhas) | Repositório |
 | `compila_ferramenta.py` | 6K | Gera o HTML de uma ferramenta a partir da fonte `.jsx` (TypeScript por omissão; `--babel`) | Repositório |
 | `embute_react.py` + `react-18.2.0/` | 5K + 140K | Embute o React 18.2.0 (conferido pelo SHA-256) no HTML de uma ferramenta | Repositório |
 | `embute_identidade.py` + `identidade-ferramentas/` | 6K + 133K | Embute as letras, o logótipo e os banners no HTML de uma ferramenta | Repositório |
@@ -286,21 +286,23 @@ Turma | SheetsURL | Ano Letivo | Criado Em
 
 **Segurança:** o que vem de um ficheiro é validado ao abrir (`normalizaProjeto`) e escapado na folha impressa, que tem a sua própria política de segurança (CSP)
 
-## 9. Esquemas de Ligação v2.0.1
+## 9. Esquemas de Ligação v2.1
 
 **10 placas:** Arduino Nano, UNO e Mega, ESP32 DevKit, ESP8266 NodeMCU, STM32 Blue Pill, ATtiny85, Raspberry Pi Pico, PLC genérico, FPGA genérica
 
-**36 módulos:** DHT22, HC-SR04, BME280, MPU-6050, MAX30102, PN532, RC522, HC-SR501, DS18B20, sensor de solo capacitivo; teclado 4×4, teclado I2C (PCF8574), botão, potenciómetro; OLED 128×64 e 1,3" (SH1106), LCD 16×2 I2C; relé de 1, 2 e 4 canais, servo, motor DC, A4988, L298N, 28BYJ-48 com ULN2003, buzzer, LED RGB; cartão SD; NRF24L01, HC-05; fonte, 7805, LM2596, TP4056; RTC DS3231, conversor de nível de 4 canais
+**52 componentes e módulos:** LED, resistências de 220 Ω, 1 kΩ, 4,7 kΩ e 10 kΩ, condensadores de 100 nF e de 10 µF, díodo 1N4148, transístor BC337; DHT22, HC-SR04, BME280, MPU-6050, MAX30102, PN532, RC522, HC-SR501, DS18B20, sensor de solo capacitivo; teclado 4×4, teclado I2C (PCF8574), botão com pull-up interno, botão de painel, interruptor, potenciómetro; OLED 128×64 e 1,3" (SH1106), LCD 16×2 I2C; relé de 1, 2 e 4 canais, servo, motor DC, A4988, L298N, 28BYJ-48 com ULN2003, buzzer ativo e passivo, LED RGB; cartão SD; NRF24L01, HC-05; fonte, 7805, LM2596, TP4056, MT3608, suporte de 18650; RTC DS3231, conversor de nível de 4 canais, blocos de terminais de 2 e de 3 polos
 
-**Funcionalidades chave:** vistas em cabos ou em etiquetas; cabos que contornam os componentes, com nome e cor automáticos; edição de cada cabo (nome, cor, AWG, cor real, comprimento, tensão, corrente); avisos (corrente acima de 80 % e de 100 % da capacidade, queda de tensão acima de 5 % e de 10 %) e recomendações de montagem; biblioteca com procura, criador e editor de pinos; anular e refazer (40 passos); tela clara ou escura; ecrã estreito e toque; teclas para as ferramentas
+**Funcionalidades chave:** vistas em cabos ou em etiquetas; cabos que contornam os componentes e se afastam dos pinos alheios, com nome e cor automáticos; edição de cada cabo (nome, cor, AWG, cor real, comprimento, tensão, corrente); componentes que se viram (tecla R); biblioteca com procura, criador e editor de pinos, que também os reordena; anular e refazer (40 passos); tela clara ou escura; ecrã estreito e toque; teclas para as ferramentas
 
-**Folha impressa:** A4 ao alto ou ao baixo, com banners, aluno, n.º, turma, data e visto; desenho, legendas, tabela de ligações, lista de material com quantidades, avisos e notas. Política de segurança própria (CSP) e todo o texto escapado
+**Verificação das ligações:** pelos pinos que os cabos juntam, e não pelos nomes. A vermelho, curto-circuito, tensões que danificam (também os 24 V de um PLC) e eletrolítico ao contrário; a amarelo, o que não funciona ou só funciona com uma condição (LED ao contrário, barramentos trocados, pinos reservados, ligações incompletas). As peças simples reconhecem-se mesmo com outro nome. Avisos de corrente (acima de 80 % e de 100 % da capacidade) e de queda de tensão (acima de 5 % e de 10 %), e recomendações de montagem. O programa avisa, mas não impede
 
-**Dados no navegador:** `schema:<nome>` (projetos), `schema:__autosave__` (cópia automática), `schema:__anterior__` (trabalho por guardar que foi trocado por outro projeto), `schema_custom_comps` e `schema_custom_mcus` (biblioteca pessoal), `schema_tela` (tela clara ou escura). O «🧹 Limpar Dados Locais e Cache» do index não lhes mexe
+**Folha impressa:** A4 ou A3, ao alto ou ao baixo, em cabos ou em etiquetas, a cores ou a preto e branco; em todas as páginas, banners, título, aluno, n.º, turma e número da folha; na primeira, também data, disciplina ou UFCD, professor e visto; desenho, legendas, tabela de ligações, lista de material com quantidades, avisos e notas. A impressão pelo menu do navegador dá a mesma folha. Política de segurança própria (CSP) e todo o texto escapado
 
-**Ficheiros:** `nome.schema.json` (`_format: schema-designer`, `_version: 1`, igual ao da v1.2), `nome_esquema.html`, `nome_esquema.svg` e `nome_esquema.png`
+**Dados no navegador:** `schema:<nome>` (projetos), `schema:__autosave__` (cópia automática), `schema:__anterior__` (trabalho por guardar que foi trocado por outro projeto), `schema_custom_comps` e `schema_custom_mcus` (biblioteca pessoal), `schema_tela` (tela clara ou escura), `schema_folha` (folha a cores ou a preto e branco). O «🧹 Limpar Dados Locais e Cache» do index não lhes mexe
 
-**Alterar o programa:** editar o `schematic-designer.jsx` e correr `python3 compila_ferramenta.py schematic-designer.jsx Nexus_ESECCinfaesCTE_Esquemas.html SchematicDesigner --babel`. O React 18.2.0, as letras, o logótipo e os banners já estão no HTML, em blocos próprios. Sem `--babel`, com o TypeScript, a árvore sintática é a mesma (33 315 nós)
+**Ficheiros:** `nome.schema.json` (`_format: schema-designer`, `_version: 1`, igual ao da v1.2), `nome_esquema.html`, `nome_esquema.svg` e `nome_esquema.png` (com fundo branco quando a tela está clara)
+
+**Alterar o programa:** editar o `schematic-designer.jsx` e correr `python3 compila_ferramenta.py schematic-designer.jsx Nexus_ESECCinfaesCTE_Esquemas.html SchematicDesigner --babel`. O React 18.2.0, as letras, o logótipo e os banners já estão no HTML, em blocos próprios. Sem `--babel`, com o TypeScript, a árvore sintática é a mesma (46 173 nós). A versão está em dois sítios: a constante `VERSAO`, na fonte, e a `<meta name="nexus-version">`, no HTML, que a compilação não muda
 
 ---
 
@@ -741,6 +743,19 @@ Auditoria da v3.0 em 12.12.2026, com 27 achados; v3.1 com as correções, v4.0 c
 
 ### Ferramentas — Perfboard até à v3.0 (30+ bugs corrigidos)
 Keyboard handler, drag holes cleanup, coord() >26 linhas, breadboard min 6, BOM custom, header bounds, IC pinos impressão, touchEnd changedTouches, URL.revokeObjectURL, modal top-level, save/export v3 format, dual view scale, rail vertical, confirmação limpar/mudar placa, nets O(1)
+
+### Ferramentas — Esquemas v2.1 (01.01.2027)
+
+Auditoria da v2.0.1 em 01.01.2027, com 28 achados (1 alto, 12 médios e 15 baixos; nenhum de segurança). Relatórios no projeto do Claude: `NEXUS_esquemas_auditoria_v2.0.1_2027-01-01.md` e fases 2 a 6 da v2.1.
+
+- **Folha impressa (IM-1 a IM-10):** banners, aluno, n.º, turma e número da folha em todas as páginas; projeto pequeno em 2 folhas; escolha da vista, da orientação, do papel (A4 ou A3) e do preto e branco; componentes repetidos numerados.
+- **Desenho (DU-1 a DU-5):** cabos mais afastados dos pinos de outros componentes; «Virar»; o nome escrito em «Próximo cabo» já não passa para os cabos seguintes; etiquetas que não se tapam; GND a preto.
+- **Verificação elétrica (VE-1 a VE-5):** as regras passam a olhar para os pinos ligados, e os avisos iguais juntam-se no painel. Inclui a polaridade do LED e do eletrolítico e os 24 V de um PLC.
+- **Biblioteca (BI-1 a BI-5):** componentes discretos, botões, buzzer passivo, MT3608, 18650 e blocos de terminais; nomes SPI nas placas; «Buzzer ativo» com o pino SIG; OLED SH1106 com a ordem GND, VCC, SCL, SDA; pinos que se reordenam no editor.
+
+**Verificação:** 77 testes de regressão, 36 das funções da v2.0, 28 da folha impressa, 12 do desenho, 15 das regras elétricas, 53 circuitos de polaridade, 24 V e nomes, 15 da biblioteca, 22 de compatibilidade com projetos antigos e 21 que seguem o manual no programa; 20 no Firefox e 16 no motor WebKit; sem violações no axe-core. Um projeto guardado na v2.1 abre na v2.0.1.
+
+**Limites:** os avisos não cobrem um motor ligado diretamente a um pino, dois módulos no mesmo pino, um díodo ao contrário nem sinais de 5 V num módulo de 3,3 V. Por ensaiar: impressora, tablet verdadeiro e a ordem dos pinos com o material da escola.
 
 ### Ferramentas — Esquemas v2.0.1 (01.01.2027)
 

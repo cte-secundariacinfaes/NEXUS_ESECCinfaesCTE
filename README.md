@@ -115,11 +115,11 @@ Ferramentas (100% offline):
 - Computador, tablet e telemóvel; funciona sem Internet
 
 ### 🔌 Esquemas de Ligação
-- Ligações entre placas e módulos, pino a pino, em cabos ou em etiquetas
-- Biblioteca com 10 placas e 36 módulos, com procura por nome, pino ou palavra relacionada, e criador de componentes
+- Ligações entre placas e módulos, pino a pino, em cabos ou em etiquetas; os componentes podem virar-se
+- Biblioteca com 10 placas e 52 componentes e módulos, com procura por nome, pino ou palavra relacionada, e criador de componentes
 - Nome e cor automáticos em cada cabo; secção (AWG), cor real, comprimento, tensão e corrente editáveis
-- Avisos de corrente e de queda de tensão, e recomendações de montagem
-- Folha A4 da escola: desenho, tabela de ligações, lista de material, avisos e identificação do aluno
+- Verificação das ligações (curto-circuito, tensões, barramentos, pinos reservados), avisos de corrente e de queda de tensão, e recomendações de montagem
+- Folha da escola em A4 ou A3, a cores ou a preto e branco: desenho, tabela de ligações, lista de material, avisos e identificação do aluno
 - Exportação em HTML, SVG e PNG; cópia automática e recuperação do trabalho
 - Computador, tablet e telemóvel; 100% offline
 
@@ -135,16 +135,16 @@ Ferramentas (100% offline):
 | `Nexus_ESECCinfaesCTE_Code.gs` | Apps Script turma (25 ações) | 93K |
 | `Nexus_ESECCinfaesCTE_Code_Mestre.gs` | Apps Script mestre (12 ações) | 57K |
 | `Nexus_ESECCinfaesCTE_Perfboard.html` | Perfboard Designer v4.2 (React, letras e identidade embebidos) | 683K |
-| `Nexus_ESECCinfaesCTE_Esquemas.html` | Esquemas de Ligação v2.0.1 (React, letras e banners embebidos) | 561K |
+| `Nexus_ESECCinfaesCTE_Esquemas.html` | Esquemas de Ligação v2.1 (React, letras e banners embebidos) | 638K |
 | `Nexus_ESECCinfaesCTE_ESP32_RFID.html` | Guia terminal RFID + firmware v1.1 | 129K |
 | `Nexus_ESECCinfaesCTE_Manual.html` | Manual principal (30 secções) | 144K |
 | `Nexus_ESECCinfaesCTE_Manual_Perfboard.html` | Manual Perfboard (14 secções, com figuras) | 1090K |
-| `Nexus_ESECCinfaesCTE_Manual_Esquemas.html` | Manual Esquemas v2.0 (16 secções, com figuras) | 922K |
+| `Nexus_ESECCinfaesCTE_Manual_Esquemas.html` | Manual Esquemas v2.1 (16 secções, com figuras) | 866K |
 | `Nexus_ESECCinfaesCTE_Guia_Perfboard.html` | Guia de montagem em placas perfuradas (12 secções) | 219K |
 | `Nexus_ESECCinfaesCTE_Guia_Aluno.html` / `.pdf` | Guia do Aluno (ecrã e A4) | 100K / 202K |
 | `assets/identidade/` | Manifesto, ícones do ecrã principal e fotografia do destaque do index (opcionais) | 0,64 MB |
 | `perfboard-designer.jsx` | Fonte do Perfboard Designer v4.2 (JSX) | 342K |
-| `schematic-designer.jsx` | Fonte dos Esquemas de Ligação v2.0.1 (JSX) | 242K |
+| `schematic-designer.jsx` | Fonte dos Esquemas de Ligação v2.1 (JSX) | 324K |
 | `compila_ferramenta.py` | Gera o HTML de uma ferramenta a partir da fonte `.jsx` (TypeScript ou Babel) | 6K |
 | `embute_react.py` + `react-18.2.0/` | Embute o React 18.2.0 no HTML de uma ferramenta | 5K + 140K |
 | `embute_identidade.py` + `identidade-ferramentas/` | Embute as letras, o logótipo e os banners no HTML de uma ferramenta | 6K + 133K |
@@ -447,6 +447,16 @@ Só mudam ficheiros do GitHub Pages; os Apps Script ficam como estão. Passos no
 - **Manual** e **guia de montagem** com os blocos de terminais.
 - **Os projetos já guardados** abrem e desenham-se como na v4.0.
 
+### Esquemas de Ligação v2.1 (01.01.2027, sem mudança da versão da plataforma)
+
+Versão nova da ferramenta, no mesmo endereço. Só mudam ficheiros do GitHub Pages; os Apps Script ficam como estão. Os projetos guardados no navegador e os ficheiros `.schema.json` continuam a abrir. Passos no `DEPLOY.md`.
+
+- **Folha impressa:** banners, aluno, número, turma e número da folha em todas as páginas; a identificação da primeira passa a ter também a disciplina ou UFCD e o professor; um projeto pequeno passa de 3 para 2 folhas; escolhe-se entre cabos e etiquetas, ao alto ou ao baixo, A4 ou A3, e a cores ou a preto e branco.
+- **Desenho:** cabos mais afastados dos pinos de outros componentes; botão «Virar» (tecla R); etiquetas que já não se tapam; GND a preto e MISO a cinzento.
+- **Verificação das ligações:** avisos a vermelho e a amarelo, conforme os pinos que os cabos juntam (curto-circuito, tensões, LED e eletrolítico ao contrário, barramentos trocados, pinos reservados, ligações incompletas); um clique no aviso mostra o cabo ou o componente.
+- **Biblioteca:** 16 componentes novos (entre eles LED, resistências, botões, buzzer passivo e blocos de terminais); nomes SPI nas placas; pinos que se podem reordenar no editor.
+- **Manual** atualizado.
+
 ### Perfboard Designer v4.2 (01.01.2027, sem mudança da versão da plataforma)
 
 Só mudam ficheiros do GitHub Pages; os Apps Script ficam como estão. Passos no `DEPLOY.md`.
@@ -508,7 +518,7 @@ Desde a v3.9.0, as páginas usam a identidade visual da escola: paleta instituci
 - **Na pasta `assets/identidade/`** (opcional — sem ela, tudo funciona): `icones/` (manifesto e ícones do ecrã principal) e `img/escola_1600.jpg` (fotografia do destaque do index).
 - **Ícone da aplicação instalada:** quem instala o NEXUS como aplicação (Chrome ou Edge no PC, Chrome no Android) ou o adiciona ao ecrã principal do iPhone fica logo com o ícone do NEXUS, sem o mudar à mão. Vem do manifesto (`site.webmanifest`: `nexus-icon-192.png`, `nexus-icon-512.png`, `nexus-icon-maskable-512.png`) e, no iPhone, do `apple-touch-icon.png`. O favicon dos separadores também é o «N» (PNG de 32 px embebido em cada página, a partir de 14.12.2026); a pasta `icones/` tem ainda `favicon-16.png`, `favicon-32.png`, `favicon-48.png` e `favicon.ico`.
 - **Mudar o ícone no futuro:** gravar os ícones com nomes novos (por exemplo `nexus-icon-v2-512.png`) e atualizar o manifesto. O Chrome não compara imagens: se a lista `icons` do manifesto ficar igual, as aplicações já instaladas nunca veem o ícone novo.
-- O Perfboard Designer (v4.2) e o Esquemas de Ligação (v2.0) também usam a identidade, com o logótipo, os banners e as letras dentro do ficheiro. Mantêm a paleta funcional da placa, dos fios e dos cabos.
+- O Perfboard Designer (v4.2) e o Esquemas de Ligação (v2.1) também usam a identidade, com o logótipo, os banners e as letras dentro do ficheiro. Mantêm a paleta funcional da placa, dos fios e dos cabos.
 - Não ligar diretamente a imagens do site da escola nem acrescentar fotografias de alunos sem a autorização prevista pela escola (RGPD).
 
 ---
@@ -521,7 +531,7 @@ Projeto desenvolvido para uso interno da ES/3 Prof. Dr. Flávio F. Pinto Resende
 
 <p align="center">
   <strong>Nexus ESECCinfãesCTE v3.11.1</strong><br>
-  Plataforma v3.11.1 · Perfboard v4.2 · Esquemas v2.0.1 · Firmware RFID v1.1<br>
+  Plataforma v3.11.1 · Perfboard v4.2 · Esquemas v2.1 · Firmware RFID v1.1<br>
   ES/3 Prof. Dr. Flávio F. Pinto Resende · Curso EAC<br>
   Desenvolvido por Avelino A. Colaço
 </p>

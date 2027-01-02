@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="nexus-version" content="Esquemas v2.0.1 · Nexus ESECCinfãesCTE">
+<meta name="nexus-version" content="Esquemas v2.1 · Nexus ESECCinfãesCTE">
 <meta name="author" content="Avelino A. Colaço">
 <title>Esquemas de Ligação · Nexus ESECCinfãesCTE</title>
 <!-- Identidade institucional (CODEX 2026/2027 · v3.9.0): favicon embebido; ícones do ecrã principal e manifesto em assets/identidade/icones -->
@@ -496,7 +496,7 @@ const {
   useMemo
 } = React;
 
-// Esquemas de Ligação v2.0.1 · Nexus ESECCinfãesCTE
+// Esquemas de Ligação v2.1 · Nexus ESECCinfãesCTE
 // ES/3 Prof. Dr. Flávio F. Pinto Resende, Cinfães · Autor: Avelino A. Colaço
 //
 // Por esta ordem: constantes e bibliotecas (cabos, AWG, placas, componentes); nomes, cores e avisos automáticos;
@@ -519,7 +519,7 @@ const WIRE_COLORS = [{
   real: "red"
 }, {
   id: "gnd",
-  color: "#3498db",
+  color: "#222222",
   label: "GND",
   real: "black"
 }, {
@@ -549,7 +549,7 @@ const WIRE_COLORS = [{
   real: "orange"
 }, {
   id: "miso",
-  color: "#34495e",
+  color: "#9e9e9e",
   label: "MISO",
   real: "grey"
 }, {
@@ -627,8 +627,8 @@ const MCU_LIBRARY = [{
   name: "Arduino Nano",
   cat: "Arduino",
   color: "#00607a",
-  pinsL: ["D1/TX", "D0/RX", "RST", "GND", "D2", "D3~", "D4", "D5~", "D6~", "D7", "D8", "D9~", "D10~", "D11~", "D12"],
-  pinsR: ["VIN", "GND", "RST", "5V", "A7", "A6", "A5/SCL", "A4/SDA", "A3", "A2", "A1", "A0", "AREF", "3V3", "D13"],
+  pinsL: ["D1/TX", "D0/RX", "RST", "GND", "D2", "D3~", "D4", "D5~", "D6~", "D7", "D8", "D9~", "D10~/SS", "D11~/MOSI", "D12/MISO"],
+  pinsR: ["VIN", "GND", "RST", "5V", "A7", "A6", "A5/SCL", "A4/SDA", "A3", "A2", "A1", "A0", "AREF", "3V3", "D13/SCK"],
   pinsLTypes: ["uart", "uart", "other", "gnd", "digital", "pwm", "digital", "pwm", "pwm", "digital", "digital", "pwm", "pwm", "pwm", "digital"],
   pinsRTypes: ["power", "gnd", "other", "power", "analog", "analog", "i2c", "i2c", "analog", "analog", "analog", "analog", "other", "power", "digital"],
   procura: "atmega328 microcontrolador"
@@ -637,7 +637,7 @@ const MCU_LIBRARY = [{
   name: "Arduino UNO",
   cat: "Arduino",
   color: "#006d77",
-  pinsL: ["D0/RX", "D1/TX", "D2", "D3~", "D4", "D5~", "D6~", "D7", "D8", "D9~", "D10~", "D11~", "D12", "D13"],
+  pinsL: ["D0/RX", "D1/TX", "D2", "D3~", "D4", "D5~", "D6~", "D7", "D8", "D9~", "D10~/SS", "D11~/MOSI", "D12/MISO", "D13/SCK"],
   pinsR: ["A0", "A1", "A2", "A3", "A4/SDA", "A5/SCL", "VIN", "GND", "GND", "5V", "3V3", "RST", "IOREF", "AREF"],
   pinsLTypes: ["uart", "uart", "digital", "pwm", "digital", "pwm", "pwm", "digital", "digital", "pwm", "pwm", "pwm", "digital", "digital"],
   pinsRTypes: ["analog", "analog", "analog", "analog", "i2c", "i2c", "power", "gnd", "gnd", "power", "power", "other", "other", "other"],
@@ -657,7 +657,7 @@ const MCU_LIBRARY = [{
   name: "ESP32 DevKit",
   cat: "ESP",
   color: "#880000",
-  pinsL: ["3V3", "GND", "D15", "D2", "D4", "D16/RX2", "D17/TX2", "D5", "D18", "D19", "D21/SDA", "D3/RX0", "D1/TX0", "D22/SCL", "D23"],
+  pinsL: ["3V3", "GND", "D15", "D2", "D4", "D16/RX2", "D17/TX2", "D5/SS", "D18/SCK", "D19/MISO", "D21/SDA", "D3/RX0", "D1/TX0", "D22/SCL", "D23/MOSI"],
   pinsR: ["VIN", "GND", "D13", "D12", "D14", "D27", "D26", "D25", "D33", "D32", "D35", "D34", "VN", "VP", "EN"],
   pinsLTypes: ["power", "gnd", "digital", "digital", "digital", "uart", "uart", "digital", "spi", "spi", "i2c", "uart", "uart", "i2c", "spi"],
   pinsRTypes: ["power", "gnd", "digital", "digital", "digital", "digital", "digital", "digital", "analog", "analog", "analog", "analog", "analog", "analog", "other"],
@@ -667,7 +667,7 @@ const MCU_LIBRARY = [{
   name: "ESP8266 NodeMCU",
   cat: "ESP",
   color: "#aa4400",
-  pinsL: ["3V3", "GND", "D0", "D1/SCL", "D2/SDA", "D3", "D4", "D5", "D6", "D7", "D8", "RX", "TX"],
+  pinsL: ["3V3", "GND", "D0", "D1/SCL", "D2/SDA", "D3", "D4", "D5/SCK", "D6/MISO", "D7/MOSI", "D8/SS", "RX", "TX"],
   pinsR: ["VIN", "GND", "RST", "EN", "A0", "SD3", "SD2", "SD1", "CMD", "SD0", "CLK", "3V3", "GND"],
   pinsLTypes: ["power", "gnd", "digital", "i2c", "i2c", "digital", "digital", "digital", "digital", "digital", "digital", "uart", "uart"],
   pinsRTypes: ["power", "gnd", "other", "other", "analog", "digital", "digital", "digital", "digital", "digital", "digital", "power", "gnd"],
@@ -737,7 +737,98 @@ const MCU_LIBRARY = [{
 }];
 
 // ─── Biblioteca de componentes ───
-const COMP_LIBRARY = [{
+const COMP_LIBRARY = [
+// Componentes simples: os pinos não têm tipo de sinal, para a verificação não os tomar por entradas ou saídas.
+// Os de dois terminais têm um pino de cada lado, para ficarem em série no desenho
+{
+  id: "led",
+  name: "LED",
+  cat: "Componentes",
+  color: "#c62828",
+  pinsL: ["A"],
+  pinsR: ["K"],
+  pinsLTypes: ["other"],
+  pinsRTypes: ["other"],
+  procura: "díodo emissor de luz ânodo cátodo"
+}, {
+  id: "res_220",
+  name: "Resistência 220 Ω",
+  cat: "Componentes",
+  color: "#8d6e63",
+  pinsL: ["1"],
+  pinsR: ["2"],
+  pinsLTypes: ["other"],
+  pinsRTypes: ["other"],
+  procura: "resistor 220 ohm 220R"
+}, {
+  id: "res_1k",
+  name: "Resistência 1 kΩ",
+  cat: "Componentes",
+  color: "#8d6e63",
+  pinsL: ["1"],
+  pinsR: ["2"],
+  pinsLTypes: ["other"],
+  pinsRTypes: ["other"],
+  procura: "resistor 1k 1000 ohm"
+}, {
+  id: "res_4k7",
+  name: "Resistência 4,7 kΩ",
+  cat: "Componentes",
+  color: "#8d6e63",
+  pinsL: ["1"],
+  pinsR: ["2"],
+  pinsLTypes: ["other"],
+  pinsRTypes: ["other"],
+  procura: "resistor 4k7 4.7k ohm pull-up"
+}, {
+  id: "res_10k",
+  name: "Resistência 10 kΩ",
+  cat: "Componentes",
+  color: "#8d6e63",
+  pinsL: ["1"],
+  pinsR: ["2"],
+  pinsLTypes: ["other"],
+  pinsRTypes: ["other"],
+  procura: "resistor 10k ohm pull-down"
+}, {
+  id: "cond_100n",
+  name: "Condensador 100 nF",
+  cat: "Componentes",
+  color: "#546e7a",
+  pinsL: ["1"],
+  pinsR: ["2"],
+  pinsLTypes: ["other"],
+  pinsRTypes: ["other"],
+  procura: "capacitor cerâmico 104"
+}, {
+  id: "cond_10u",
+  name: "Condensador eletrolítico 10 µF",
+  cat: "Componentes",
+  color: "#546e7a",
+  pinsL: ["+"],
+  pinsR: ["−"],
+  pinsLTypes: ["other"],
+  pinsRTypes: ["other"],
+  procura: "capacitor 10uF polaridade"
+}, {
+  id: "diodo",
+  name: "Díodo 1N4148",
+  cat: "Componentes",
+  color: "#37474f",
+  pinsL: ["A"],
+  pinsR: ["K"],
+  pinsLTypes: ["other"],
+  pinsRTypes: ["other"],
+  procura: "diode 1N4007 roda livre ânodo cátodo"
+}, {
+  id: "npn",
+  name: "Transístor NPN BC337",
+  cat: "Componentes",
+  color: "#263238",
+  pinsL: ["C", "B", "E"],
+  pinsLTypes: ["other", "other", "other"],
+  procura: "transistor PN2222 2N2222 S8050 coletor base emissor"
+}, {
   id: "dht22",
   name: "DHT22",
   cat: "Sensores",
@@ -848,8 +939,8 @@ const COMP_LIBRARY = [{
   name: 'OLED 1,3" SH1106 I2C',
   cat: "Displays",
   color: "#263238",
-  pinsL: ["VCC", "GND", "SCL", "SDA"],
-  pinsLTypes: ["power", "gnd", "i2c", "i2c"],
+  pinsL: ["GND", "VCC", "SCL", "SDA"],
+  pinsLTypes: ["gnd", "power", "i2c", "i2c"],
   procura: "ecrã 128x64"
 }, {
   id: "lcd1602",
@@ -935,12 +1026,20 @@ const COMP_LIBRARY = [{
   procura: "motor de passo stepper driver"
 }, {
   id: "buzzer",
-  name: "Buzzer",
+  name: "Buzzer ativo",
   cat: "Atuadores",
   color: "#333",
-  pinsL: ["VCC", "GND"],
+  pinsL: ["SIG", "GND"],
   pinsLTypes: ["digital", "gnd"],
   procura: "som besouro"
+}, {
+  id: "buzzer_passivo",
+  name: "Buzzer passivo",
+  cat: "Atuadores",
+  color: "#333333",
+  pinsL: ["+", "−"],
+  pinsLTypes: ["other", "other"],
+  procura: "som besouro tone"
 }, {
   id: "led_rgb",
   name: "LED RGB",
@@ -951,12 +1050,32 @@ const COMP_LIBRARY = [{
   procura: "luz cor"
 }, {
   id: "btn_pulldown",
-  name: "Botão (Pull-down)",
+  name: "Botão (pull-up interno)",
   cat: "Interface",
   color: "#78909c",
   pinsL: ["SIGNAL", "GND"],
   pinsLTypes: ["digital", "gnd"],
-  procura: "interruptor"
+  procura: "interruptor pulsador pull-up input_pullup"
+}, {
+  id: "botao_painel",
+  name: "Botão de painel",
+  cat: "Interface",
+  color: "#78909c",
+  pinsL: ["1"],
+  pinsR: ["2"],
+  pinsLTypes: ["other"],
+  pinsRTypes: ["other"],
+  procura: "pulsador botoneira pressão push"
+}, {
+  id: "interruptor",
+  name: "Interruptor",
+  cat: "Interface",
+  color: "#607d8b",
+  pinsL: ["1"],
+  pinsR: ["2"],
+  pinsLTypes: ["other"],
+  pinsRTypes: ["other"],
+  procura: "switch ligar desligar"
 }, {
   id: "pot_10k",
   name: "Potenciómetro 10K",
@@ -1026,6 +1145,24 @@ const COMP_LIBRARY = [{
   pinsRTypes: ["power", "gnd", "power", "gnd"],
   procura: "bateria pilha 18650 usb"
 }, {
+  id: "mt3608",
+  name: "Conversor MT3608",
+  cat: "Alimentação",
+  color: "#2e7d32",
+  pinsL: ["IN+", "IN-"],
+  pinsR: ["OUT+", "OUT-"],
+  pinsLTypes: ["power", "gnd"],
+  pinsRTypes: ["power", "gnd"],
+  procura: "step-up elevador boost"
+}, {
+  id: "suporte_18650",
+  name: "Suporte de bateria 18650",
+  cat: "Alimentação",
+  color: "#455a64",
+  pinsL: ["+", "−"],
+  pinsLTypes: ["power", "gnd"],
+  procura: "pilha lítio li-ion célula"
+}, {
   id: "rtc_ds3231",
   name: "RTC DS3231",
   cat: "Auxiliares",
@@ -1043,6 +1180,26 @@ const COMP_LIBRARY = [{
   pinsLTypes: ["digital", "digital", "power", "gnd", "digital", "digital"],
   pinsRTypes: ["digital", "digital", "power", "gnd", "digital", "digital"],
   procura: "lógico 3V3 5V level shifter"
+}, {
+  id: "bloco_2",
+  name: "Bloco de terminais (2 polos)",
+  cat: "Auxiliares",
+  color: "#1b5e20",
+  pinsL: ["1", "2"],
+  pinsR: ["1", "2"],
+  pinsLTypes: ["other", "other"],
+  pinsRTypes: ["other", "other"],
+  procura: "borne régua ligador"
+}, {
+  id: "bloco_3",
+  name: "Bloco de terminais (3 polos)",
+  cat: "Auxiliares",
+  color: "#1b5e20",
+  pinsL: ["1", "2", "3"],
+  pinsR: ["1", "2", "3"],
+  pinsLTypes: ["other", "other", "other"],
+  pinsRTypes: ["other", "other", "other"],
+  procura: "borne régua ligador"
 }];
 
 // ─── Tabela AWG (capacidade a 30 °C, cobre, cablagem em chassis) ───
@@ -1210,6 +1367,11 @@ function pinInfo(pinName) {
     base
   };
 }
+// Componentes simples (resistência, LED, botão…): pinos sem tipo de sinal, só com o número ou a letra do terminal
+const ehSimples = n => {
+  const pinos = [...(n.pinsL || []), ...(n.pinsR || [])];
+  return pinos.length > 0 && [...(n.pinsLTypes || []), ...(n.pinsRTypes || [])].every(t => t === "other") && pinos.every(p => /^(\d+|[ABCEK]|\+|-|−)$/.test(p));
+};
 function generateTag(srcNode, srcSide, srcIdx, dstNode, dstSide, dstIdx) {
   const srcPin = ((srcSide === "L" ? srcNode.pinsL : srcNode.pinsR) || [])[srcIdx] || "";
   const dstPin = ((dstSide === "L" ? dstNode.pinsL : dstNode.pinsR) || [])[dstIdx] || "";
@@ -1246,16 +1408,25 @@ function generateTag(srcNode, srcSide, srcIdx, dstNode, dstSide, dstIdx) {
     if (s.signals.length && d.signals.length) return comp.signals[0];
     // Só um dos pinos tem nome de barramento. Uma porta da placa com função alternativa («A4/SDA», «D1/TX»)
     // usada como entrada ou saída simples não dá o nome ao cabo: só conta se o outro pino for desse barramento
-    const [comSinal, tipoDoOutro] = s.signals.length ? [s, dstType] : [d, srcType];
+    const [comSinal, tipoDoOutro, outro] = s.signals.length ? [s, dstType, dstNode] : [d, srcType, srcNode];
     if (comSinal.signals.length) {
       const sinal = comSinal.signals[0];
       const barramento = BUS_SIGNALS.find(b => b[1] === sinal)[2];
-      if (!comSinal.portAlt || tipoDoOutro === barramento || tipoDoOutro === "other") return sinal;
+      // um LED, uma resistência ou um bloco de terminais no D13 não fazem do cabo o relógio do SPI
+      const simples = barramento === "spi" && ehSimples(outro);
+      if (!comSinal.portAlt || tipoDoOutro === barramento || tipoDoOutro === "other" && !simples) return sinal;
     }
   }
   // Sinal simples: prefixo pelo tipo do pino do componente e nome do pino da placa («DIG_D2», «PWM_D9»,
   // «ADC_A0»). Assim, dois sensores iguais ligados a pinos diferentes ficam com cabos de nomes diferentes
+  // Entre um componente simples e outro pino sem tipo, o nome vem da letra do terminal («SIG_A») e não do número
+  if (srcType === "other" && dstType === "other" && (ehSimples(srcNode) || ehSimples(dstNode))) {
+    const [letra] = [s.base, d.base].filter(Boolean).sort((a, b) => /\d/.test(a) - /\d/.test(b) || a.localeCompare(b));
+    return letra ? "SIG_" + letra : "SIG";
+  }
   const pinName = placa.base || comp.base;
+  // Um botão, um LED ou uma resistência num D32 ou D33 do ESP32 são sinais digitais, mesmo que o pino também meça tensões
+  if (tipoPlaca === "analog" && tipoComp === "other" && /^D(?!3[4-9])\d+$/.test(pinName) && ehSimples(placaNoDestino ? srcNode : dstNode)) return "DIG_" + pinName;
   const preset = TAG_PRESETS.find(tp => tp.match.includes(tipoComp)) || TAG_PRESETS.find(tp => tp.match.includes(tipoPlaca));
   if (preset) return preset.prefix + "_" + pinName;
   return "SIG_" + pinName.substring(0, 8);
@@ -1266,6 +1437,17 @@ function generateTag(srcNode, srcSide, srcIdx, dstNode, dstSide, dstIdx) {
 // cores «SIG», começando pela menos usada no esquema, para dois cabos vizinhos não ficarem iguais
 const CORES_SINAL = ["sig1", "sig2", "sig3", "sig4"];
 const corDe = id => WIRE_COLORS.find(c => c.id === id).color;
+// Cores que mudaram na v2.1: o GND era azul, a cor dos pinos digitais, e o MISO confundia-se com o GND a preto. Ao abrir
+// um projeto antigo, os cabos de GND e de MISO que tinham essas cores passam às novas
+const CORES_ANTIGAS = {
+  "#3498db": "GND",
+  "#34495e": "MISO"
+};
+// O nome do cabo diz que é de alimentação, de massa ou de um barramento? Esses têm a cor da legenda
+function temCorPropria(nomeCabo) {
+  const info = pinInfo(nomeCabo);
+  return !!info.supply || info.signals.length > 0 || /^PWR(_|$)/i.test(String(nomeCabo || ""));
+}
 function corAutomatica(nomeCabo, fios) {
   const info = pinInfo(nomeCabo);
   if (info.supply) return corDe(info.supply === "GND" ? "gnd" : "vcc");
@@ -1336,14 +1518,40 @@ const NOMES = {
   led: palavra("led|leds"),
   mcu: palavra("arduino|esp|nodemcu|stm|pico|mega|nano|uno|attiny")
 };
-function getRecommendations(nodes, wires) {
+function getRecommendations(nodes, wires, ledsVistos = new Set()) {
   const recs = [];
+  const diretos = semBlocos(nodes, wires); // sem os blocos de terminais pelo meio
   const byId = new Map(nodes.map(n => [n.id, n]));
+  // as pontas dos cabos e o ponto elétrico a que cada uma pertence
+  const chave = p => `${p.node}|${p.side}|${p.idx}`;
+  const pontos = conjuntos();
+  const pontas = diretos.flatMap(w => {
+    const a = {
+        node: w.srcNode,
+        side: w.srcSide,
+        idx: w.srcIdx
+      },
+      b = {
+        node: w.dstNode,
+        side: w.dstSide,
+        idx: w.dstIdx
+      };
+    pontos.junta(chave(a), chave(b));
+    return [a, b];
+  });
+  const ponto = p => pontos.raiz(chave(p));
   const pinType = (n, side, idx) => n && ((side === "L" ? n.pinsLTypes : n.pinsRTypes) || [])[idx] || "other";
+  const pinosDoLado = (n, side) => n && (side === "L" ? n.pinsL : n.pinsR);
+  const nomeDoPino = p => (pinosDoLado(byId.get(p.node), p.side) || [])[p.idx] || "";
+  const noMesmoPonto = p => pontas.filter(q => ponto(q) === ponto(p));
+  // há uma resistência entre este pino e um pino de alimentação?
+  const comPullUp = (n, pino) => pontas.filter(p => p.node === n.id && pino.test(nomeDoPino(p))).some(p => noMesmoPonto(p).filter(q => modeloDe(byId.get(q.node)) === "res").some(q => pontas.some(x => x.node === q.node && ponto(x) !== ponto(q) && noMesmoPonto(x).some(y => pinType(byId.get(y.node), y.side, y.idx) === "power"))));
 
   // Percorre cada componente
   nodes.forEach(n => {
-    const name = semAcentos(n.name);
+    // numa peça simples, o nome não conta: «Botão do motor» não é um motor
+    const peca = pecaSimples(n);
+    const name = peca ? peca === "led" ? "led" : "" : semAcentos(n.name);
     const allPinTypes = [...(n.pinsLTypes || []), ...(n.pinsRTypes || [])];
     // Fios ligados a este componente, com o tipo do pino a que chegam aqui e o do pino da outra ponta
     const connected = wires.filter(w => w.srcNode === n.id || w.dstNode === n.id).map(w => {
@@ -1369,6 +1577,7 @@ function getRecommendations(nodes, wires) {
     if (hasI2C && connected.some(isI2CWire)) {
       recs.push({
         node: n.name,
+        id: n.id,
         severity: "info",
         msg: "Barramento I2C: verificar as resistências de pull-up de 4,7 kΩ no SDA e no SCL (se o módulo não as tiver)."
       });
@@ -1378,6 +1587,7 @@ function getRecommendations(nodes, wires) {
     if (NOMES.sensor.test(name) || NOMES.solo.test(name)) {
       recs.push({
         node: n.name,
+        id: n.id,
         severity: "info",
         msg: "Recomenda-se um condensador de 100 nF entre VCC e GND, junto ao sensor, para filtrar o ruído."
       });
@@ -1387,47 +1597,71 @@ function getRecommendations(nodes, wires) {
     if (NOMES.solo.test(name)) {
       recs.push({
         node: n.name,
+        id: n.id,
         severity: "yellow",
         msg: "Cabo curto (menos de 30 cm), de preferência par entrançado, e afastado de fontes de ruído."
       });
     }
 
     // Módulos com uma exigência própria de ligação
-    if (/ds18b20/.test(name)) {
+    if (/ds18b20/.test(name) && !comPullUp(n, /^(DQ|DATA)$/i)) {
       recs.push({
         node: n.name,
+        id: n.id,
         severity: "yellow",
         msg: "Resistência de pull-up de 4,7 kΩ entre DQ e VDD (uma por barramento)."
       });
     }
-    if (/rc522/.test(name)) {
+    const ligadoA = connected.filter(c => c.type === "power").map(c => c.w);
+    if (/rc522/.test(name) && !ligadoA.length) {
       recs.push({
         node: n.name,
+        id: n.id,
         severity: "yellow",
         msg: "Alimentar só a 3,3 V; com 5 V o módulo pode ficar danificado."
       });
     }
-    if (/lm2596/.test(name)) {
+    if (/lm2596|mt3608/.test(name)) {
       recs.push({
         node: n.name,
+        id: n.id,
         severity: "yellow",
         msg: "Acertar a tensão de saída com o multímetro antes de ligar a carga."
       });
     }
 
+    // Tem alimentação própria? Vê-se o que está no mesmo ponto que os pinos de alimentação: uma fonte (que pode
+    // alimentar também a placa, pelo VIN) ou, pelo menos, nenhuma placa. Num driver com duas alimentações conta a dos motores, e não a da lógica (VDD, 5V)
+    const deAlimentacao = pontas.filter(p => p.node === n.id && pinType(n, p.side, p.idx) === "power");
+    const dosMotores = allPinTypes.filter(t => t === "power").length > 1 ? deAlimentacao.filter(p => !/^(VDD|5V)$/i.test(nomeDoPino(p))) : deAlimentacao;
+    const meus = new Set(dosMotores.map(ponto));
+    const alimentam = pontas.filter(p => p.node !== n.id && meus.has(ponto(p)));
+    const eFonte = p => {
+      const q = byId.get(p.node);
+      return pinType(q, p.side, p.idx) === "power" && !/^IN/i.test(nomeDoPino(p)) && (q.cat === "Alimentação" || SEM_TENSAO_CERTA.test(semAcentos(q.name)));
+    };
+    const comFonte = alimentam.some(eFonte) || alimentam.length > 0 && !alimentam.some(p => ehPlaca(byId.get(p.node)));
+
     // Cargas indutivas: relé, solenoide, bobina e motor (o servo tem aviso próprio)
     if (NOMES.indutiva.test(name) || isMotor) {
       recs.push({
         node: n.name,
+        id: n.id,
         severity: "yellow",
-        msg: "Carga indutiva: díodo de roda livre (1N4007) em antiparalelo com a bobina, se o módulo não o tiver. Alimentação separada recomendada."
+        msg: "Carga indutiva: díodo de roda livre (1N4007) em antiparalelo com a bobina, se o módulo não o tiver." + (comFonte ? "" : " Alimentação separada recomendada.")
       });
     }
 
     // Servo
-    if (isServo) {
+    if (isServo && comFonte) recs.push({
+      node: n.name,
+      id: n.id,
+      severity: "info",
+      msg: "Condensador de 100 µF junto ao servo, entre a alimentação e o GND."
+    });else if (isServo) {
       recs.push({
         node: n.name,
+        id: n.id,
         severity: "yellow",
         msg: "Alimentação separada recomendada (não usar o pino 5V da placa), com um condensador de 100 µF."
       });
@@ -1437,15 +1671,17 @@ function getRecommendations(nodes, wires) {
     if (isMotor || NOMES.passo.test(name)) {
       recs.push({
         node: n.name,
-        severity: "yellow",
-        msg: "Alimentação separada obrigatória, com o GND comum ao da placa, e um condensador de 100 µF junto ao driver."
+        id: n.id,
+        severity: comFonte ? "info" : "yellow",
+        msg: comFonte ? "Condensador de 100 µF junto ao driver, entre a alimentação dos motores e o GND." : "Alimentação separada obrigatória, com o GND comum ao da placa, e um condensador de 100 µF junto ao driver."
       });
     }
 
-    // LED (não o OLED)
-    if (NOMES.led.test(name)) {
+    // LED (não o OLED). Com a resistência posta, ou já com o aviso de que falta, o lembrete não é preciso
+    if (NOMES.led.test(name) && !ledsVistos.has(n.id)) {
       recs.push({
         node: n.name,
+        id: n.id,
         severity: "info",
         msg: "Confirmar a resistência em série (220 Ω a 1 kΩ com 5 V; 100 Ω a 470 Ω com 3,3 V)."
       });
@@ -1457,6 +1693,7 @@ function getRecommendations(nodes, wires) {
       if (len > 100 && isI2CWire(c)) {
         recs.push({
           node: n.name,
+          id: n.id,
           severity: "red",
           msg: `I2C com um cabo de ${num(len)} cm: o limite prático é cerca de 100 cm. Considerar um extensor I2C, um buffer (PCA9600) ou RS-485.`
         });
@@ -1464,6 +1701,7 @@ function getRecommendations(nodes, wires) {
       if (len > 50 && c.type === "analog") {
         recs.push({
           node: n.name,
+          id: n.id,
           severity: "yellow",
           msg: "Sinal analógico com mais de 50 cm de cabo: usar cabo blindado ou par entrançado para reduzir o ruído."
         });
@@ -1471,6 +1709,7 @@ function getRecommendations(nodes, wires) {
       if (hasSPI && len > 20 && (c.label.includes("MOSI") || c.label.includes("SCK"))) {
         recs.push({
           node: n.name,
+          id: n.id,
           severity: "yellow",
           msg: `SPI com um cabo de ${num(len)} cm: manter os cabos SPI curtos (menos de 20 cm) ou reduzir a frequência do relógio.`
         });
@@ -1481,6 +1720,7 @@ function getRecommendations(nodes, wires) {
     if (NOMES.mcu.test(name) && hasPower) {
       recs.push({
         node: n.name,
+        id: n.id,
         severity: "info",
         msg: "Condensador de 100 nF entre VCC e GND junto a cada integrado ou módulo, e de 100 µF na entrada da alimentação."
       });
@@ -1496,8 +1736,551 @@ function getRecommendations(nodes, wires) {
     return true;
   });
 }
+// ─── Verificação das ligações ───
+// As regras olham para os pinos que os cabos juntam, e não para o nome do cabo. Pinos ligados entre si, mesmo através de
+// outros, formam um nó: «5V → DATA» e «DATA → GND» juntos são um curto-circuito.
+// Vermelho: curto-circuito ou tensão que danifica. Amarelo: não funciona, ou só funciona com uma condição
+const BUS_DE = {
+  SDA: "i2c",
+  SCL: "i2c",
+  TX: "uart",
+  RX: "uart",
+  MOSI: "spi",
+  MISO: "spi",
+  SCK: "spi",
+  CS: "spi"
+};
+const NOME_DO_BUS = {
+  i2c: "I2C",
+  uart: "série",
+  spi: "SPI"
+};
+// Conjuntos de pontos ligados: junta() une dois, raiz() diz a que conjunto um pertence
+function conjuntos() {
+  const pai = new Map();
+  const raiz = x => {
+    let r = x;
+    while (pai.has(r) && pai.get(r) !== r) r = pai.get(r);
+    pai.set(x, r);
+    return r;
+  };
+  return {
+    raiz,
+    junta: (x, y) => pai.set(raiz(x), raiz(y))
+  };
+}
+// ─── Blocos de terminais: os dois lados de cada polo são o mesmo ponto ───
+// Reconhecem-se pelo nome ou, se o mudarem, por terem números dos dois lados e a categoria «Auxiliares»
+function eBloco(n) {
+  const l = n.pinsL || [],
+    r = n.pinsR || [];
+  if (!l.length || !r.length) return false;
+  if (/bloco de terminais|borne|regua de terminais/.test(semAcentos(n.name))) return true;
+  return n.cat === "Auxiliares" && l.every(p => /^\d+$/.test(p) && r.includes(p));
+}
+// Os cabos como se os blocos de terminais não existissem: cada par de pinos que um polo junta passa a um cabo direto,
+// com o id do cabo que chega ao primeiro deles (é esse que o aviso destaca)
+function semBlocos(nodes, wires) {
+  const blocos = new Map(nodes.filter(eBloco).map(n => [n.id, n]));
+  if (!blocos.size) return wires;
+  const polo = p => {
+    const n = blocos.get(p.node);
+    return n ? `${p.node}|${((p.side === "L" ? n.pinsL : n.pinsR) || [])[p.idx]}` : null;
+  };
+  const polos = conjuntos(),
+    chegadas = [],
+    // cabos entre o pino de um componente e um polo
+    diretos = [];
+  wires.forEach(w => {
+    const src = {
+        node: w.srcNode,
+        side: w.srcSide,
+        idx: w.srcIdx
+      },
+      dst = {
+        node: w.dstNode,
+        side: w.dstSide,
+        idx: w.dstIdx
+      };
+    const a = polo(src),
+      b = polo(dst);
+    if (a && b) polos.junta(a, b);else if (a) chegadas.push({
+      polo: a,
+      ponta: dst,
+      w
+    });else if (b) chegadas.push({
+      polo: b,
+      ponta: src,
+      w
+    });else diretos.push(w);
+  });
+  const porPolo = new Map();
+  chegadas.forEach(c => {
+    const r = polos.raiz(c.polo);
+    if (!porPolo.has(r)) porPolo.set(r, []);
+    porPolo.get(r).push(c);
+  });
+  porPolo.forEach(lista => lista.forEach((x, i) => lista.slice(i + 1).forEach(y => {
+    const a = x.ponta,
+      b = y.ponta;
+    if (a.node === b.node && a.side === b.side && a.idx === b.idx) return;
+    diretos.push({
+      id: x.w.id,
+      srcNode: a.node,
+      srcSide: a.side,
+      srcIdx: a.idx,
+      dstNode: b.node,
+      dstSide: b.side,
+      dstIdx: b.idx
+    });
+  })));
+  return diretos;
+}
+// Peças simples da biblioteca: reconhecem-se pela cor e pelos terminais, que não mudam quando se muda o nome. Assim,
+// «Verde» continua a ser um LED, e «Díodo do relé» não passa por relé
+const MODELO_DA_PECA = {
+  led: "led",
+  res_220: "res",
+  res_1k: "res",
+  res_4k7: "res",
+  res_10k: "res",
+  cond_100n: "cond",
+  cond_10u: "eletrolitico",
+  diodo: "diodo",
+  botao_painel: "botao",
+  interruptor: "botao",
+  buzzer_passivo: "buzzer"
+};
+const marcaDaPeca = n => [...[...(n.pinsL || []), ...(n.pinsR || [])].sort(), String(n.color || "").toLowerCase()].join("|");
+const PECAS_SIMPLES = new Map(COMP_LIBRARY.filter(c => MODELO_DA_PECA[c.id]).map(c => [marcaDaPeca(c), MODELO_DA_PECA[c.id]]));
+// o novo nome só manda quando diz claramente que a peça passou a ser outra
+const OUTRA_PECA = /(fita|barra|matriz|modulo|painel)( de)? leds?|ws28|neopixel|fusivel|lampada|bobina|solenoide|bateria|pilha|ventoinha|altifalante|sirene|bomba|^motor|^rele/;
+function pecaSimples(n) {
+  const nome = semAcentos(n.name);
+  const daBiblioteca = OUTRA_PECA.test(nome) ? "" : PECAS_SIMPLES.get(marcaDaPeca(n));
+  const eDiodo = /diodo|zener|schottky|^1n\d/.test(nome) && !/(^|[^a-z])led/.test(nome);
+  if (daBiblioteca) return daBiblioteca === "led" && eDiodo ? "diodo" : daBiblioteca;
+  // as que o utilizador criou, pelo nome e pelos terminais
+  const pinos = [...(n.pinsL || []), ...(n.pinsR || [])].map(p => p.toUpperCase());
+  if (pinos.length === 3 && ["C", "B", "E"].every(p => pinos.includes(p))) return "transistor";
+  if (pinos.length !== 2) return "";
+  if (/resist|^r\d+($|[^a-z])/.test(nome)) return "res";
+  if (eDiodo) return "diodo";
+  // uma fita ou uma matriz de LED já traz as resistências
+  if (/(^|[^a-z])leds?([^a-z]|$)/.test(nome) && !/fita|matriz|barra|painel|modulo|rgb|ws28|neopixel/.test(nome)) return "led";
+  if (/botao|interruptor|switch|pulsador|botoneira/.test(nome)) return "botao";
+  if (pinos.includes("+") && /eletrolit|electrolit|tantalo/.test(nome)) return "eletrolitico";
+  if (pinos.includes("+") && /buzzer/.test(nome)) return "buzzer";
+  return "";
+}
+const ehPlaca = n => MCU_CATS.includes(n.cat) || !pecaSimples(n) && NOMES.mcu.test(semAcentos(n.name));
+// Tensão dos sinais de uma placa: 3.3, 5 ou null (não se sabe, ou os pinos aceitam as duas)
+function logicaDaPlaca(n) {
+  const nome = semAcentos(n.name);
+  if (/esp|nodemcu|pico|raspberry|rp2040|nano 33|due|zero|mkr/.test(nome)) return 3.3;
+  return /arduino|uno|nano|mega/.test(nome) ? 5 : null;
+}
+// Componentes que se reconhecem também pelos pinos, para valer quando alguém lhes muda o nome
+function modeloDe(n) {
+  const nome = semAcentos(n.name),
+    pinos = [...(n.pinsL || []), ...(n.pinsR || [])].map(p => p.toUpperCase());
+  const peca = pecaSimples(n);
+  if (peca) return peca;
+  const tem = (...ps) => ps.every(p => pinos.includes(p));
+  if (/rc522/.test(nome) || tem("SDA/SS", "3.3V")) return "rc522";
+  if (/nrf24/.test(nome) || tem("CE", "CSN")) return "nrf24";
+  if (/sr04/.test(nome) || tem("TRIG", "ECHO")) return "sr04";
+  if (/l298/.test(nome)) return "l298";
+  if (/dht/.test(nome)) return "dht";
+  if (/7805/.test(nome)) return "7805";
+  if (tem("WIPER")) return "pot";
+  return "";
+}
+// Fonte que se pode regular, ou bateria: a tensão que dá não se sabe
+const SEM_TENSAO_CERTA = /fonte|power supply|bateria|pilha|lm2596|mt3608|step-?(down|up)|tp4056/;
+function verificaLigacoes(nodes, wires) {
+  // um objeto por pino com cabo, com o que interessa às regras
+  const porId = new Map(nodes.map(n => [n.id, n]));
+  const fichas = new Map();
+  const fichaDe = n => {
+    if (!fichas.has(n.id)) fichas.set(n.id, {
+      n,
+      placa: ehPlaca(n),
+      logica: null,
+      modelo: modeloDe(n)
+    });
+    const f = fichas.get(n.id);
+    if (f.placa) f.logica = logicaDaPlaca(n);
+    return f;
+  };
+  const pinos = new Map();
+  const pinoDe = (id, lado, i) => {
+    const chave = `${id}|${lado}|${i}`;
+    if (!pinos.has(chave)) {
+      const n = porId.get(id);
+      const f = fichaDe(n);
+      const nome = ((lado === "L" ? n.pinsL : n.pinsR) || [])[i] || "";
+      const tipo = ((lado === "L" ? n.pinsLTypes : n.pinsRTypes) || [])[i] || "other";
+      const info = pinInfo(nome);
+      const gnd = tipo === "gnd" || info.supply === "GND";
+      const alim = !gnd && (tipo === "power" || !!info.supply && tipo === "other");
+      // tensão escrita no nome («5V», «3.3V»); no L298N, «12V» é só o nome do pino, que aceita de 5 a 35 V
+      const m = alim && /^(\d+)V(\d*)$/.exec(info.supply || "");
+      let volts = m ? parseFloat(`${m[1]}.${m[2] || 0}`) : null;
+      if (f.modelo === "l298" && volts === 12) volts = null;
+      if (alim && (info.supply === "VBUS" || f.modelo === "7805" && /^OUT/i.test(nome))) volts = 5;
+      pinos.set(chave, {
+        chave,
+        f,
+        n,
+        nome,
+        tipo,
+        gnd,
+        alim,
+        volts,
+        partes: nome.toUpperCase().split(/[^A-Z0-9]+/),
+        sinais: info.signals,
+        so33: alim && (f.modelo === "rc522" || f.modelo === "nrf24"),
+        incerta: alim && f.modelo !== "7805" && SEM_TENSAO_CERTA.test(semAcentos(n.name)) && !/^IN/i.test(nome)
+      });
+    }
+    return pinos.get(chave);
+  };
+  const cabos = semBlocos(nodes, wires).filter(w => porId.has(w.srcNode) && porId.has(w.dstNode)).map(w => ({
+    w,
+    a: pinoDe(w.srcNode, w.srcSide, w.srcIdx),
+    b: pinoDe(w.dstNode, w.dstSide, w.dstIdx)
+  }));
+  const rede = conjuntos(),
+    massa = conjuntos(); // na massa, os vários GND do mesmo componente contam como um
+  cabos.forEach(({
+    a,
+    b
+  }) => {
+    rede.junta(a.chave, b.chave);
+    massa.junta(a.chave, b.chave);
+  });
+  pinos.forEach(p => p.gnd && massa.junta(p.chave, `gnd|${p.n.id}`));
+  const nos = new Map();
+  pinos.forEach(p => {
+    const r = rede.raiz(p.chave);
+    if (!nos.has(r)) nos.set(r, {
+      pinos: [],
+      cabos: [],
+      curto: false
+    });
+    nos.get(r).pinos.push(p);
+  });
+  cabos.forEach(c => nos.get(rede.raiz(c.a.chave)).cabos.push(c));
+  const noDe = p => nos.get(rede.raiz(p.chave));
+  const avisos = [];
+  const noCabo = (c, severity, msg) => avisos.push({
+    severity,
+    titulo: `${c.a.n.name}, ${c.a.nome} → ${c.b.n.name}, ${c.b.nome}`,
+    msg,
+    fio: c.w.id
+  });
+  const noComponente = (n, severity, msg) => avisos.push({
+    severity,
+    titulo: n.name,
+    msg,
+    no: n.id
+  });
+  const V = v => `${num(v)} V`;
+
+  // ── Curto-circuitos e tensões, nó a nó ──
+  nos.forEach(no => {
+    const alims = no.pinos.filter(p => p.alim);
+    if (alims.length && no.pinos.some(p => p.gnd)) {
+      no.curto = true;
+      const diretos = no.cabos.filter(({
+        a,
+        b
+      }) => a.alim && b.gnd || a.gnd && b.alim);
+      const culpados = diretos.length ? diretos : no.cabos.filter(({
+        a,
+        b
+      }) => a.gnd !== b.gnd).slice(0, 1);
+      culpados.forEach(c => noCabo(c, "red", diretos.length ? "Curto-circuito: a alimentação está ligada ao GND. Apague este cabo antes de ligar a montagem." : "Curto-circuito: por este cabo e pelos que se ligam a ele, a alimentação chega ao GND."));
+      return;
+    }
+    // a tensão do nó: a que está escrita nos pinos; o VIN de uma placa ESP ligada por USB dá cerca de 5 V
+    const escritas = alims.filter(p => p.volts !== null && !p.so33);
+    no.volts = escritas.length ? Math.max(...escritas.map(p => p.volts)) : !alims.some(p => p.incerta) && alims.some(p => p.f.logica === 3.3 && /^VIN$/i.test(p.nome)) ? 5 : null;
+    const incerta = alims.find(p => p.incerta);
+    const caboDe = (p, quer) => no.cabos.find(({
+      a,
+      b
+    }) => a === p && quer(b) || b === p && quer(a));
+    alims.filter(p => p.so33).forEach(p => {
+      const c = caboDe(p, () => true);
+      if (no.volts > 3.6) noCabo(c, "red", `Este módulo só aceita 3,3 V e está ligado a ${V(no.volts)}: fica danificado. Use o 3V3 da placa.`);else if (incerta && no.volts === null) noCabo(c, "yellow", "Este módulo só aceita 3,3 V: confirme com o multímetro a tensão da fonte antes de ligar.");
+    });
+    const minima = escritas.length ? Math.min(...escritas.map(p => p.volts)) : 0;
+    if (escritas.length && no.volts - minima > 0.5) {
+      const baixos = escritas.filter(p => p.volts === minima);
+      const c = no.cabos.find(({
+        a,
+        b
+      }) => a.volts !== null && b.volts !== null && a.volts !== b.volts && !a.so33 && !b.so33) || caboDe(baixos[0], () => true);
+      noCabo(c, "red", `Um pino de ${V(minima)} está ligado a ${V(no.volts)}: pode danificar a placa ou o módulo.`);
+    } else if (incerta && escritas.length) {
+      const c = caboDe(incerta, q => q.volts !== null) || caboDe(incerta, () => true);
+      noCabo(c, "yellow", `Só serve se a fonte der ${V(minima)} certos: confirme com o multímetro.` + (no.pinos.some(p => p.f.placa && [...p.n.pinsL, ...p.n.pinsR].some(x => /^VIN$/i.test(x))) ? " Para outra tensão, use o VIN da placa." : ""));
+    }
+    const l298 = alims.find(p => p.f.modelo === "l298" && p.volts === 5);
+    if (l298 && escritas.some(p => p.n !== l298.n)) noCabo(caboDe(l298, () => true), "yellow", "Com a ponte (jumper) posta, o pino 5V do L298N é uma saída: não o ligue a outra fonte de 5 V. Só recebe 5 V com a ponte tirada.");
+  });
+
+  // ── Cabo a cabo ──
+  // o componente recebe o sinal da placa neste pino? (ou, como o DHT22, precisa que a placa lhe peça os dados)
+  const RECEBE = /^(IN\d*|TRIG|EN[AB]?|CE|CSN?|SS|NSS|SCK|SCLK|MOSI|SDI|DIN|CLK|RST|STEP|DIR|MS\d|SLP|RXD?|SCL|SDA|DATA|DQ|STB)$/;
+  const recebe = p => p.tipo === "pwm" || p.tipo === "digital" && (/^VCC$/i.test(p.nome) || /^SIG$/i.test(p.nome) && /buzzer/i.test(p.n.name)) || p.partes.some(t => RECEBE.test(t));
+  // peças que só um pino capaz de comandar alimenta, diretamente ou através de uma resistência
+  const eSaida = x => x.f.modelo === "led" || x.f.modelo === "buzzer" || x.f.modelo === "transistor" && x.nome === "B";
+  const alemDaResistencia = q => q.f.modelo !== "res" ? [] : [...pinos.values()].filter(x => x.n === q.n && x !== q).flatMap(x => noDe(x).pinos.some(y => y.alim || y.gnd) ? [] : noDe(x).pinos);
+  const voltsDoComponente = f => {
+    let v = null;
+    pinos.forEach(p => {
+      if (p.n === f.n && p.alim && !noDe(p).curto && noDe(p).volts) v = Math.max(v || 0, noDe(p).volts);
+    });
+    return v;
+  };
+  cabos.forEach(c => {
+    const {
+      a,
+      b
+    } = c;
+    if (noDe(a).curto) return;
+    // barramentos: SDA com SDA, MOSI com MOSI, mas TX com RX. No RC522, «SDA» é o CS do SPI
+    const doBus = (p, bus) => bus === "i2c" && p.tipo === "spi" ? [] : p.sinais.filter(s => BUS_DE[s] === bus);
+    const trocado = ["i2c", "uart", "spi"].find(bus => {
+      const [x, y] = [doBus(a, bus), doBus(b, bus)];
+      if (!x.length || !y.length) return false;
+      return bus === "uart" ? x.join() === y.join() && x.length === 1 : !x.some(s => y.includes(s));
+    });
+    if (trocado) noCabo(c, "yellow", trocado === "uart" ? "Série trocada: o TX de um lado liga ao RX do outro." : `${NOME_DO_BUS[trocado]} trocado: cada pino liga ao do mesmo nome (${trocado === "i2c" ? "SDA com SDA, SCL com SCL" : "MOSI com MOSI, MISO com MISO"}).`);
+    // daqui para baixo: um pino de uma placa (p) e o que está do outro lado (q)
+    [[a, b], [b, a]].forEach(([p, q]) => {
+      if (!p.f.placa || p.alim || p.gnd || q.gnd) return;
+      const placa = p.f,
+        nomeDaPlaca = semAcentos(p.n.name);
+      if (q.alim) {
+        if (placa.logica === 3.3 && noDe(q).volts > 3.6) noCabo(c, "red", `Os pinos desta placa só aceitam 3,3 V: ${V(noDe(q).volts)} danificam-na.`);
+        return;
+      }
+      if (q.f.placa) {
+        if (placa.logica === 3.3 && q.f.logica === 5) noCabo(c, "yellow", "Uma placa de 5 V ligada a uma de 3,3 V: use um conversor de nível ou um divisor de tensão.");
+        return;
+      }
+      // tensão do sinal que o componente devolve à placa
+      if (placa.logica === 3.3 && voltsDoComponente(q.f) > 3.6) {
+        const sai = q.f.modelo === "sr04" && /^ECHO$/i.test(q.nome) || q.f.modelo === "pot";
+        if (sai) noCabo(c, "red", q.f.modelo === "pot" ? "O sinal chega a 5 V e a placa só aceita 3,3 V: alimente o potenciómetro pelo 3V3." : "O ECHO dá 5 V e a placa só aceita 3,3 V: ponha um divisor de tensão (1 kΩ e 2 kΩ) ou um conversor de nível.");else if (q.f.modelo === "dht" || q.tipo === "i2c" && doBus(q, "i2c").length) noComponente(q.n, "yellow", "Alimentado a 5 V e ligado a uma placa de 3,3 V: as resistências de pull-up podem levar os sinais a 5 V. Use o 3V3, se o módulo o aceitar, ou um conversor de nível.");
+      }
+      // pinos que a placa usa para si, ou que só leem
+      if (/esp32/.test(nomeDaPlaca) && p.partes.some(t => /^(D|IO|GPIO)?(34|35|36|39)$|^V[NP]$/.test(t))) {
+        if (recebe(q) || eSaida(q) || alemDaResistencia(q).some(eSaida)) noCabo(c, "yellow", "Este pino do ESP32 é só de entrada (34, 35, VP e VN): não comanda nada. Use outro pino.");else if ((/^(SIGNAL|SW|KEY|BTN)$/i.test(q.nome) || q.f.modelo === "botao") && !noDe(p).pinos.some(x => x.f.modelo === "res")) noCabo(c, "yellow", "Este pino do ESP32 não tem pull-up interno: junte uma resistência de 10 kΩ ou use outro pino.");
+      }
+      if (/esp|nodemcu/.test(nomeDaPlaca) && /^(CMD|CLK|SD[0-3])$/i.test(p.nome)) noCabo(c, "yellow", "Pino ligado à memória flash da placa: usá-lo impede o programa de arrancar. Use outro pino.");
+      if (/esp32/.test(nomeDaPlaca) && /^(D|IO|GPIO)?12$/i.test(p.nome)) noCabo(c, "info", "O pino 12 do ESP32 tem de estar a 0 V no arranque: se o componente o puser a 3,3 V, a placa não arranca.");
+      // saída analógica num pino que não mede tensões
+      const mede = p.tipo === "analog" || p.partes.some(t => /^A\d+$/.test(t)) || /stm32/.test(nomeDaPlaca) && /^P(A[0-7]|B[01])\b/i.test(p.nome) || /attiny/.test(nomeDaPlaca) && /^PB[2-5]\b/i.test(p.nome);
+      if (q.tipo === "analog" && !mede && !/^(PLC|FPGA)$/.test(p.n.cat)) noCabo(c, "yellow", /esp32/.test(nomeDaPlaca) && /^(D|IO|GPIO)?(0|2|4|12|13|14|15|25|26|27)$/i.test(p.nome) ? "Este pino só lê tensões com o Wi-Fi desligado (ADC2). Com Wi-Fi, use os pinos 32 a 35, VP ou VN." : "Saída analógica num pino que só lê 0 ou 1: ligue-a a um pino analógico da placa.");
+      // nas placas Arduino, o I2C está em pinos fixos
+      if (placa.logica === 5 && q.tipo === "i2c" && !doBus(q, "uart").length && !doBus(p, "i2c").length) doBus(q, "i2c").forEach(s => {
+        const certo = [...p.n.pinsL, ...p.n.pinsR].find(x => pinInfo(x).signals.includes(s));
+        if (certo) noCabo(c, "yellow", `Nesta placa, o ${s} está no pino ${certo}: noutro pino, o I2C não funciona.`);
+      });
+    });
+  });
+
+  // ── Tensões altas (24 V): nos pinos de uma placa e nos módulos, que são quase todos de 3,3 V ou 5 V ──
+  const TENSAO_ALTA = 20;
+  const ePlc = n => n.cat === "PLC";
+  const saidaDePlc = p => ePlc(p.n) && !p.alim && !p.gnd && /^Q\d/i.test(p.nome);
+  const aguenta = p => ePlc(p.n) || !!pecaSimples(p.n) || /24 ?v/i.test(p.n.name) || p.f.modelo === "l298" || p.n.cat === "Alimentação" && !/tp4056/.test(semAcentos(p.n.name)) || (p.alim ? p.f.modelo === "pot" || /^(VMOT|VM)$/i.test(p.nome) || /motor dc/.test(semAcentos(p.n.name)) : p.tipo === "other" || /^(COM|NO|NC)\d*$/i.test(p.nome));
+  const DA_BIBLIOTECA = new Set([...MCU_LIBRARY, ...COMP_LIBRARY].map(marcaDaPeca));
+  nos.forEach(no => {
+    if (no.curto) return;
+    const plc = no.pinos.some(saidaDePlc);
+    const volts = Math.max(no.volts || 0, ...no.pinos.filter(p => p.f.modelo === "pot" && !p.alim && !p.gnd).map(p => voltsDoComponente(p.f) || 0));
+    no.pinos.forEach(p => {
+      if (p.gnd || p.so33 || p.alim && p.volts !== null || saidaDePlc(p)) return;
+      const pinoDaPlaca = p.f.placa && !p.alim && !ePlc(p.n);
+      const demais = volts > (pinoDaPlaca ? 5.5 : TENSAO_ALTA);
+      if (!(demais || plc && !p.alim) || !pinoDaPlaca && aguenta(p)) return;
+      const c = no.cabos.find(({
+        a,
+        b
+      }) => a === p || b === p);
+      if (!c || avisos.some(x => x.severity === "red" && x.fio === c.w.id)) return;
+      const conhecido = p.f.placa || DA_BIBLIOTECA.has(marcaDaPeca(p.n));
+      const quanto = demais ? V(volts) : "24 V";
+      if (!conhecido) noCabo(c, "yellow", `Confirme na folha de características que este pino aceita ${quanto}: a maior parte dos módulos só aceita 3,3 V ou 5 V.`);else if (!demais) noCabo(c, "red", "As saídas de um PLC dão, em geral, 24 V, e este pino não os aguenta: use um relé ou um optoacoplador.");else noCabo(c, "red", p.alim ? `${p.f.placa ? "Esta placa" : "Este módulo"} não aguenta ${quanto}: baixe a tensão com um conversor, como o LM2596.` : `Este pino não aguenta ${quanto}: ${p.f.placa ? "a placa" : "o módulo"} fica danificad${p.f.placa ? "a" : "o"}.`);
+    });
+  });
+
+  // ── Componentes com sinais ligados e a alimentação por acabar ──
+  const ligado = new Map();
+  pinos.forEach(p => {
+    const l = ligado.get(p.n) || {
+      gnd: false,
+      alim: false,
+      sinal: false
+    };
+    if (p.gnd) l.gnd = true;else if (p.alim) l.alim = true;else if (p.tipo !== "other") l.sinal = true;
+    ligado.set(p.n, l);
+  });
+  const tem = (n, t) => [...(n.pinsLTypes || []), ...(n.pinsRTypes || [])].includes(t);
+  ligado.forEach((l, n) => {
+    if (!l.sinal || fichaDe(n).placa || n.cat === "Alimentação") return;
+    if (tem(n, "gnd") && !l.gnd) noComponente(n, "yellow", "Falta ligar o GND.");
+    if (tem(n, "power") && !l.alim) noComponente(n, "yellow", "Falta ligar a alimentação.");
+  });
+  cabos.forEach(({
+    a,
+    b
+  }) => {
+    if (a.n === b.n || a.alim || a.gnd || b.alim || b.gnd || !a.f.placa && !b.f.placa) return;
+    // x: o componente ou, entre duas placas, a que foi posta depois
+    const trocar = a.f.placa === b.f.placa ? nodes.indexOf(a.n) < nodes.indexOf(b.n) : a.f.placa;
+    const [x, y] = trocar ? [b, a] : [a, b];
+    if (!tem(x.n, "gnd") || !tem(y.n, "gnd") || !x.f.placa && !ligado.get(x.n).gnd) return;
+    if (massa.raiz(`gnd|${x.n.id}`) !== massa.raiz(`gnd|${y.n.id}`)) noComponente(x.n, "yellow", `O GND não está ligado ao da placa (${y.n.name}): sem um GND comum, os sinais não se entendem.`);
+  });
+  // ── Botões, interruptores e LED ──
+  const terminais = new Map(); // os pinos com cabo de cada componente
+  pinos.forEach(p => {
+    if (!terminais.has(p.n)) terminais.set(p.n, []);
+    terminais.get(p.n).push(p);
+  });
+  // o que acontece quando um botão ou um interruptor fecha
+  terminais.forEach((ps, n) => {
+    if (fichaDe(n).modelo !== "botao" || ps.length !== 2) return;
+    const [x, y] = ps.map(noDe);
+    if (x === y || x.curto || y.curto) return;
+    [[x, y], [y, x]].forEach(([alto, outro]) => {
+      if (!alto.pinos.some(p => p.alim)) return;
+      if (outro.pinos.some(p => p.gnd && p.n !== n)) noComponente(n, "red", "Curto-circuito ao fechar o contacto: liga a alimentação ao GND.");else if (alto.volts > 5.5 && outro.pinos.some(p => p.f.placa && !ePlc(p.n) && !p.alim && !p.gnd)) noComponente(n, "red", `Ao fechar o contacto, chegam ${V(alto.volts)} a um pino da placa, que não os aguenta.`);else if (alto.volts > 3.6 && outro.pinos.some(p => p.f.placa && p.f.logica === 3.3 && !p.alim && !p.gnd)) noComponente(n, "red", `Ao fechar o contacto, chegam ${V(alto.volts)} a um pino de uma placa de 3,3 V: use o 3V3.`);
+    });
+  });
+  // Polaridade: a que é que um terminal chega, pelos cabos e através de resistências, contactos, transístores e outros
+  // LED? Para no primeiro ponto que já tem uma tensão sua: alimentação, GND ou pino de uma placa
+  const sinalDaPlaca = p => p.f.placa && !p.alim && !p.gnd && p.tipo !== "other";
+  const CONDUZ = ["res", "botao", "led", "diodo", "transistor"];
+  const alcance = p => {
+    const r = {
+        gnd: false,
+        alim: false,
+        sinal: false
+      },
+      visto = new Set(),
+      fila = [noDe(p)];
+    while (fila.length) {
+      const no = fila.pop();
+      if (visto.has(no)) continue;
+      visto.add(no);
+      const gnd = no.pinos.some(x => x.gnd),
+        alim = no.pinos.some(x => x.alim),
+        sinal = no.pinos.some(sinalDaPlaca);
+      r.gnd = r.gnd || gnd;
+      r.alim = r.alim || alim;
+      r.sinal = r.sinal || sinal;
+      if (gnd || alim || sinal) continue;
+      no.pinos.filter(x => x.n !== p.n && CONDUZ.includes(x.f.modelo) && !(x.f.modelo === "transistor" && x.nome === "B")).forEach(x => terminais.get(x.n).filter(y => y !== x && !(x.f.modelo === "transistor" && y.nome === "B")).forEach(y => fila.push(noDe(y))));
+    }
+    return r;
+  };
+  terminais.forEach((ps, n) => {
+    const modelo = fichaDe(n).modelo;
+    if (!["led", "eletrolitico"].includes(modelo) || ps.length !== 2 || ps.some(p => noDe(p).curto)) return;
+    const mais = ps.find(p => /^(a|\+|anodo)$/.test(semAcentos(p.nome))),
+      menos = ps.find(p => p !== mais);
+    if (!mais || noDe(mais) === noDe(menos)) return;
+    const m = alcance(mais),
+      k = alcance(menos);
+    if (k.gnd || m.alim) return;
+    // o «+» no GND e o «−» na alimentação ou num sinal; no LED, também o ânodo num sinal e o cátodo na alimentação
+    const trocado = m.gnd && !m.sinal && (k.alim || k.sinal) || modelo === "led" && m.sinal && k.alim;
+    if (!trocado) return;
+    if (modelo === "led") noComponente(n, "yellow", "LED ao contrário: o ânodo (A) vai para o lado positivo e o cátodo (K) para o do GND. Assim não acende: troque os cabos do A e do K.");else noComponente(n, "red", "Condensador eletrolítico ao contrário: o «+» está do lado do GND. Pode aquecer e rebentar: troque os dois cabos.");
+  });
+  // LED sem resistência em série: há perigo quando, só por cabos, contactos ou transístores, um lado chega a uma fonte
+  // (alimentação ou pino da placa) e o outro ao GND ou a um pino da placa. Uma resistência pelo meio não os junta
+  const ledsVistos = new Set(); // os que já têm a resistência, ou o aviso de que falta
+  terminais.forEach((ps, n) => {
+    if (fichaDe(n).modelo !== "led") return;
+    const emSerie = no => no.pinos.some(x => x.f.modelo === "res") && !no.pinos.some(x => x.alim || x.gnd || sinalDaPlaca(x));
+    if (ps.some(p => emSerie(noDe(p)))) ledsVistos.add(n.id);
+    if (ps.length !== 2 || ps.some(p => noDe(p).curto)) return;
+    const contactos = conjuntos();
+    terminais.forEach((qs, m) => {
+      const modelo = fichaDe(m).modelo;
+      const par = modelo === "transistor" ? qs.filter(q => q.nome !== "B") : modelo === "botao" || modelo === "led" && m !== n ? qs : [];
+      if (par.length === 2) contactos.junta(noDe(par[0]), noDe(par[1]));
+    });
+    const lado = p => {
+      const r = contactos.raiz(noDe(p));
+      return {
+        r,
+        pinos: [...nos.values()].filter(no => contactos.raiz(no) === r).flatMap(no => no.pinos)
+      };
+    };
+    const eAnodo = p => /^(a|\+|anodo)$/.test(semAcentos(p.nome));
+    const eCatodo = p => /^(k|c|-|−|catodo)$/.test(semAcentos(p.nome));
+    const [p0, p1] = ps;
+    // sem nomes que digam qual é o ânodo, experimentam-se os dois sentidos
+    const sentidos = eAnodo(p0) || eCatodo(p1) ? [[p0, p1]] : eAnodo(p1) || eCatodo(p0) ? [[p1, p0]] : [[p0, p1], [p1, p0]];
+    for (const [anodo, catodo] of sentidos) {
+      const a = lado(anodo),
+        k = lado(catodo);
+      if (a.r === k.r) break; // os dois lados no mesmo ponto: não passa corrente
+      if (!a.pinos.some(p => p.alim || sinalDaPlaca(p)) || !k.pinos.some(p => p.gnd || sinalDaPlaca(p))) continue;
+      const direto = a.pinos.some(p => p.alim) && k.pinos.some(p => p.gnd);
+      noComponente(n, direto ? "red" : "yellow", (direto ? "LED sem resistência em série, entre a alimentação e o GND: queima." : "LED sem resistência em série: pode queimar o LED e o pino.") + " Ponha uma resistência (220 Ω a 1 kΩ com 5 V; 100 Ω a 470 Ω com 3,3 V).");
+      ledsVistos.add(n.id);
+      break;
+    }
+  });
+  // cada componente uma só vez em cada aviso
+  const vistos = new Set();
+  const unicos = avisos.filter(x => {
+    const k = (x.fio || x.no) + x.msg;
+    return !vistos.has(k) && vistos.add(k);
+  });
+  unicos.ledsVistos = ledsVistos;
+  return unicos;
+}
+// Avisos iguais numa linha só: { severity, msg, titulos, alvos }. Dois componentes com o mesmo nome contam-se («2 × DHT22»)
+function agrupaAvisos(avisos) {
+  const grupos = new Map();
+  avisos.forEach(a => {
+    const k = a.severity + a.msg;
+    if (!grupos.has(k)) grupos.set(k, {
+      severity: a.severity,
+      msg: a.msg,
+      quem: new Map(),
+      alvos: []
+    });
+    const g = grupos.get(k);
+    g.quem.set(a.titulo, (g.quem.get(a.titulo) || 0) + 1);
+    if (a.fio || a.no) g.alvos.push(a.fio ? {
+      fio: a.fio
+    } : {
+      no: a.no
+    });
+  });
+  return [...grupos.values()].map(({
+    quem,
+    ...g
+  }) => ({
+    ...g,
+    titulos: [...quem].map(([t, n]) => n > 1 ? `${n} × ${t}` : t)
+  }));
+}
 // Avisos dos cabos e recomendações dos componentes, pela mesma ordem no painel e na folha impressa.
-// severity: "red" (corrigir) | "yellow" (atenção) | "info" (recomendação); fio: id do cabo, nos avisos dos cabos
+// severity: "red" (corrigir) | "yellow" (atenção) | "info" (recomendação); fio ou no: id do cabo ou do componente
 function calculaAvisos(nodes, wires) {
   const nome = new Map(nodes.map(n => [n.id, n.name]));
   const avisos = [];
@@ -1510,10 +2293,20 @@ function calculaAvisos(nodes, wires) {
       fio: w.id
     }));
   });
-  getRecommendations(nodes, wires).forEach(r => avisos.push({
+  // se uma regra falhar, o esquema continua a poder desenhar-se e guardar-se
+  let ledsVistos = new Set();
+  try {
+    const ligacoes = verificaLigacoes(nodes, wires);
+    ledsVistos = ligacoes.ledsVistos;
+    avisos.push(...ligacoes);
+  } catch (e) {
+    console.error("Esquemas de Ligação — erro ao verificar as ligações:", e);
+  }
+  getRecommendations(nodes, wires, ledsVistos).forEach(r => avisos.push({
     severity: r.severity,
     titulo: r.node,
-    msg: r.msg
+    msg: r.msg,
+    no: r.id
   }));
   const ordem = {
     red: 0,
@@ -1592,7 +2385,7 @@ const assinatura = (nodes, wires) => JSON.stringify({
 // ═══════════════════════════════════════════════════════════════════
 let _uid = 0;
 const uid = () => `n${Date.now()}_${++_uid}`;
-const VERSAO = "2.0.1"; // versão da ferramenta (a mesma que está no HTML)
+const VERSAO = "2.1"; // versão da ferramenta (a mesma que está no HTML)
 const HISTORY_MAX = 40; // estados que o «Anular» guarda
 const ZOOM_MIN = 0.15;
 const ZOOM_MAX = 3;
@@ -1726,6 +2519,9 @@ function normalizaProjeto(d) {
       color: corSegura(w.color, "#888888"),
       label: texto(w.label, LIMITES.cabo)
     };
+    const antiga = CORES_ANTIGAS[fio.color.toLowerCase()];
+    const eDesse = nome => pinInfo(nome).supply === antiga || pinInfo(nome).signals.includes(antiga);
+    if (antiga && (eDesse(fio.label) || eDesse(generateTag(a, sS, w.srcIdx, b, dS, w.dstIdx)))) fio.color = corDe(antiga.toLowerCase());
     // propriedades do cabo: só ficam as que vierem válidas
     const awg = numero(w.awg);
     if (AWG_TABLE.some(x => x.awg === awg)) fio.awg = awg;
@@ -1787,12 +2583,14 @@ function ajustaCor(cor, fundo, minimo) {
   }
   return r;
 }
+// Cor de um cabo no desenho: o preto do GND não se via na tela escura, e lá passa a cinzento-claro
+const corNoTema = (cor, tema) => tema.id === "escura" && cor === corDe("gnd") ? "#D5DED8" : cor;
 const mistura = (cor, com, parte) => {
   const a = rgb(cor),
     b = rgb(com);
   return hex(a.map((v, i) => v + (b[i] - v) * parte));
 };
-// Aspeto do desenho: tela clara, tela escura (para projetar numa sala escurecida) e papel
+// Aspeto do desenho: tela clara, tela escura (para projetar numa sala escurecida), papel e papel a preto e branco
 const TEMAS = {
   clara: {
     id: "clara",
@@ -1823,6 +2621,18 @@ const TEMAS = {
     tinta2: "#454F48",
     realce: "#1E5631",
     apagar: "#B42318"
+  },
+  pb: {
+    id: "pb",
+    // folha a preto e branco: sem cores, com os cabos em traços diferentes
+    fundo: "#FFFFFF",
+    ponto: "#FFFFFF",
+    corpo: "#FFFFFF",
+    cabecalho: "#E2E2E2",
+    tinta: "#000000",
+    tinta2: "#333333",
+    realce: "#000000",
+    apagar: "#000000"
   }
 };
 
@@ -1936,7 +2746,7 @@ function pontosDoContorno(f, via, blocos, m, mOutros) {
   const meio = via.map(([i, c]) => canto(blocos[i], c, i === f.i1 || i === f.i2 ? m : mOutros));
   return [f.p1, saida(f.p1, f.w.srcSide, m), ...meio, saida(f.p2, f.w.dstSide, m), f.p2];
 }
-// Índice do primeiro componente que o caminho atravessa, ou −1. juntos: retângulos dos componentes com 3 px de folga;
+// Índice do primeiro componente que o caminho atravessa, ou −1. juntos: retângulos dos componentes com a sua folga;
 // salta: índices a não ver. O troço que sai de um pino não conta para o componente desse pino
 function primeiroAtravessado(f, pts, juntos, salta) {
   const fim = pts.length - 1;
@@ -2041,6 +2851,9 @@ const MARGENS = [14, 9, 5],
   // distância aos componentes; as menores são para passagens apertadas
   FAIXA = 8,
   FAIXAS = 10;
+const FOLGA = 3,
+  // entre um cabo e um componente
+  FOLGA_PINOS = 8; // do lado dos pinos: a bola e o cabo ocupam 6,5 px, e mais perto o cabo parecia ligado a eles
 const NOME_H = 16;
 const NOME_TENTATIVAS = [0.5, 0.42, 0.58, 0.34, 0.66, 0.26, 0.74, 0.18, 0.82];
 // do meio para as pontas, de 4 em 4 % do cabo: para quando nenhum dos pontos habituais serve
@@ -2056,7 +2869,9 @@ const mesmoRet = (a, b) => a && b && a[0] === b[0] && a[1] === b[1] && a[2] === 
 function dispoeFios(nodes, wires) {
   const indice = new Map(nodes.map((n, i) => [n.id, i]));
   const blocos = nodes.map(n => [n.x, n.y, n.x + getBlockWidth(n), n.y + getBlockHeight(n)]);
-  const juntos = blocos.map(r => alarga(r, 3));
+  // largos: com os pinos livres; estreitos: só para quando não há outra passagem
+  const estreitos = blocos.map(r => alarga(r, FOLGA));
+  const largos = nodes.map((n, i) => [blocos[i][0] - ((n.pinsL || []).length ? FOLGA_PINOS : FOLGA), blocos[i][1] - FOLGA, blocos[i][2] + ((n.pinsR || []).length ? FOLGA_PINOS : FOLGA), blocos[i][3] + FOLGA]);
   const dentro = (p, r) => p.x > r[0] + 1 && p.x < r[2] - 1 && p.y > r[1] + 1 && p.y < r[3] - 1;
   const traca = f => {
     const {
@@ -2070,7 +2885,7 @@ function dispoeFios(nodes, wires) {
     if (t && t.p1.x === p1.x && t.p1.y === p1.y && t.p2.x === p2.x && t.p2.y === p2.y && [...t.deps].every(([id, r]) => mesmoRet(blocos[indice.get(id)], r))) {
       // nada do que o condicionava mudou: falta ver se algum outro componente se pôs no caminho
       const via = t.via && t.via.map(([id, c]) => [indice.get(id), c]);
-      const livre = via ? primeiroAtravessado(f, pontosDoContorno(f, via, blocos, t.margem, t.margem), juntos) < 0 : juntos.every((r, i) => t.deps.has(nodes[i].id) || !sobreposicao(r, t.g.caixa));
+      const livre = via ? primeiroAtravessado(f, pontosDoContorno(f, via, blocos, t.margem, t.margem), largos) < 0 : largos.every((r, i) => t.deps.has(nodes[i].id) || !sobreposicao(r, t.g.caixa));
       if (livre) return Object.assign(f, {
         g: t.g,
         via,
@@ -2079,22 +2894,32 @@ function dispoeFios(nodes, wires) {
     }
     f.g = getWireGeometry(p1, w.srcSide, p2, w.dstSide);
     // a curva passa por dentro de algum componente? (um ponto em cada 4 px, mais ou menos)
-    const perto = juntos.map((_, i) => i).filter(i => sobreposicao(juntos[i], f.g.caixa) > 0);
-    const rs = perto.map(i => i === i1 || i === i2 ? blocos[i] : juntos[i]);
+    const perto = largos.map((_, i) => i).filter(i => sobreposicao(largos[i], f.g.caixa) > 0);
+    const rs = perto.map(i => i === i1 || i === i2 ? blocos[i] : largos[i]);
     const passos = Math.min(300, Math.ceil((Math.abs(p2.y - p1.y) + 1.5 * (f.g.caixa[2] - f.g.caixa[0]) + 40) / 4));
     let c = null,
       deps = perto;
+    const noutroPino = (p, i, lado, meu) => {
+      const n = nodes[i],
+        topo = n.y + HEADER_H + PIN_PAD,
+        quantos = ((lado === "L" ? n.pinsL : n.pinsR) || []).length;
+      return Math.abs(p.x - meu.x) < FOLGA_PINOS && Math.abs(p.y - meu.y) > PIN_H / 2 && p.y > topo && p.y < topo + quantos * PIN_H;
+    };
     for (let k = 1; k < passos && rs.length; k++) {
       const p = f.g.ponto(k / passos);
-      const tapa = rs.findIndex(r => dentro(p, r));
+      const tapa = perto.findIndex((i, j) => dentro(p, rs[j]) || i === i1 && noutroPino(p, i, w.srcSide, p1) || i === i2 && noutroPino(p, i, w.dstSide, p2));
       if (tapa < 0) continue;
-      f.margem = MARGENS.find(m => c = contorna(f, blocos, juntos, m));
+      f.margem = MARGENS.find(m => m > FOLGA_PINOS && (c = contorna(f, blocos, largos, m)));
+      if (!c) {
+        f.margem = MARGENS.find(m => c = contorna(f, blocos, estreitos, m));
+        f.apertado = true;
+      }
       f.via = c && c.via;
       deps = [perto[tapa], ...(c ? c.obstaculos : [])];
       break;
     }
     // numa passagem apertada, ou sem caminho, o traçado depende também do que impediu a distância normal: não se guarda
-    const apertado = deps !== perto && f.margem !== MARGENS[0];
+    const apertado = deps !== perto && (f.apertado || f.margem !== MARGENS[0]);
     if (apertado) TRACADOS.delete(w);else TRACADOS.set(w, {
       p1,
       p2,
@@ -2155,23 +2980,29 @@ function dispoeFios(nodes, wires) {
   const livre = ts => ts.every(t => [-1, 0, 1].every(d => (ocupados.get(gaveta(t, d)) || []).every(o => Math.abs(o[1] - t[1]) >= 4 || Math.min(o[3], t[3]) - Math.max(o[2], t[2]) <= 3)));
   contornam.sort((a, b) => a.faixa - b.faixa).forEach(f => {
     // por ordem: as faixas seguintes; a meio de duas; outro caminho, mais afastado. Se nada estiver livre, fica o inicial
-    const experimenta = (via, m, mOutros) => {
-      const pts = pontosDoContorno(f, via, blocos, m, mOutros);
-      if (!livre(trocos(pts)) || primeiroAtravessado(f, pts, juntos) >= 0) return false;
-      f.pts = pts;
-      return true;
-    };
-    for (let k = 0; k < 2 * FAIXAS + 5; k++) {
-      if (k < 2 * FAIXAS) {
-        const m = f.margem + (k < FAIXAS ? f.faixa + k : k - FAIXAS + 0.5) * FAIXA;
-        // onde a faixa não cabe, os componentes que estão pelo caminho podem ficar mais perto
-        if (experimenta(f.via, m, m) || experimenta(f.via, m, MARGENS[2])) break;
-      } else {
-        const m = f.margem + (k - 2 * FAIXAS + 1) * FAIXA;
-        const c = contorna(f, blocos, juntos, m);
-        if (c && experimenta(c.via, m, m)) break;
+    const procura = (juntos, perto) => {
+      const experimenta = (via, m, mOutros) => {
+        const pts = pontosDoContorno(f, via, blocos, m, mOutros);
+        if (!livre(trocos(pts)) || primeiroAtravessado(f, pts, juntos) >= 0) return false;
+        f.pts = pts;
+        return true;
+      };
+      for (let k = 0; k < 2 * FAIXAS + 5; k++) {
+        if (k === 2 * FAIXAS && f.margem - 4 > FOLGA_PINOS && experimenta(f.via, f.margem - 4, perto)) return true;
+        if (k < 2 * FAIXAS) {
+          const m = f.margem + (k < FAIXAS ? f.faixa + k : k - FAIXAS + 0.5) * FAIXA;
+          // onde a faixa não cabe, os componentes que estão pelo caminho podem ficar mais perto
+          if (experimenta(f.via, m, m) || experimenta(f.via, m, perto)) return true;
+        } else {
+          const m = f.margem + (k - 2 * FAIXAS + 1) * FAIXA;
+          const c = contorna(f, blocos, juntos, m);
+          if (c && experimenta(c.via, m, m)) return true;
+        }
       }
-    }
+      return false;
+    };
+    // primeiro com os pinos dos outros componentes livres; só numa passagem apertada se chega mais perto deles
+    procura(largos, MARGENS[1]) || procura(estreitos, MARGENS[2]);
     trocos(f.pts).forEach(t => {
       const g = gaveta(t, 0);
       if (!ocupados.has(g)) ocupados.set(g, []);
@@ -2251,9 +3082,18 @@ function dispoeFios(nodes, wires) {
 // Vista «Etiquetas»: em vez dos cabos, cada pino mostra para onde vão as suas ligações, agrupadas pelo nome do cabo
 // («GND → DHT22 · BME280»). Uma etiqueta só ocupa o espaço livre até ao bloco ou à etiqueta do lado: o que não cabe
 // conta-se no fim («GND → DHT22 +2») e, sem espaço para um destino, fica o nome do cabo, igual nas duas pontas («SDA»).
+// Entre dois componentes muito juntos, até o nome encurta («…D22»), para nenhuma etiqueta tapar outra.
 // As medidas contam com a letra monoespaçada de 10 px (6 px por caráter)
 const ETQ_H = 15;
 const ETQ_MAX = 46; // carateres
+// Nome com n carateres, no máximo. Em «DIG_D22» o que interessa é o pino: «…D22»
+function encurta(nome, n) {
+  const letras = [...nome];
+  if (letras.length <= n) return nome;
+  const pino = [...nome.slice(nome.lastIndexOf("_") + 1)];
+  if (pino.length && pino.length < letras.length && pino.length <= n) return (pino.length < n ? "…" : "") + pino.join("");
+  return n < 2 ? "…" : letras.slice(0, n - 1).join("") + "…";
+}
 function dispoeEtiquetas(nodes, wires) {
   const byId = new Map(nodes.map(n => [n.id, n]));
   const porPino = new Map();
@@ -2286,13 +3126,19 @@ function dispoeEtiquetas(nodes, wires) {
     junta(w.srcNode, w.srcSide, w.srcIdx, w, byId.get(w.dstNode));
     junta(w.dstNode, w.dstSide, w.dstIdx, w, byId.get(w.srcNode));
   });
-  // A etiqueta de um pino com os primeiros n destinos (0: só o nome do primeiro cabo); os outros cabos contam-se em «+2»
-  const compoe = (p, n) => {
+  // A etiqueta de um pino com os primeiros n destinos (0: só o nome do primeiro cabo); os outros cabos contam-se em «+2».
+  // max: largura a que tem de se limitar, encurtando o nome e, se ainda não chegar, só com «+» em vez de «+2»
+  const compoe = (p, n, max) => {
     const pos = getPinPos(byId.get(p.no), p.lado, p.idx);
     const grupos = [];
     let x = 0,
       faltam = p.total,
-      escritos = 0;
+      escritos = 0,
+      fecho = {
+        texto: null,
+        antes: 6,
+        depois: 5
+      };
     for (const g of p.grupos) {
       const porMostrar = n - (p.total - faltam);
       if (grupos.length && porMostrar <= 0) break;
@@ -2305,7 +3151,29 @@ function dispoeEtiquetas(nodes, wires) {
         fio: g.destinos[0].fio,
         destinos: []
       };
-      if (g.nome) novo.larguraNome = [...g.nome].length * 6 + 10;
+      if (max && g.nome) {
+        const letras = [...g.nome].length;
+        const sobra = fecho => Math.floor((max - 10 - fecho.antes - fecho.texto.length * 6 - fecho.depois) / 6);
+        if (p.total > 1) {
+          fecho.texto = "+" + (p.total - 1);
+          if (sobra(fecho) < Math.min(3, letras)) fecho = {
+            texto: "+",
+            antes: 4,
+            depois: 3
+          };
+          if (sobra(fecho) < 1) fecho = {
+            texto: "",
+            antes: 0,
+            depois: 0
+          };
+        } else fecho = {
+          texto: "",
+          antes: 0,
+          depois: 0
+        };
+        novo.nome = encurta(g.nome, Math.max(1, sobra(fecho)));
+      }
+      if (g.nome) novo.larguraNome = [...novo.nome].length * 6 + 10;
       x += novo.larguraNome;
       const textos = n ? g.destinos.slice(0, porMostrar).map((t, i) => [t.fio, (i ? "· " : "→ ") + t.nome]) : g.nome ? [] : [[novo.fio, "→"]];
       textos.forEach(([fio, texto], i) => {
@@ -2322,12 +3190,13 @@ function dispoeEtiquetas(nodes, wires) {
       faltam -= n ? textos.length : 1;
       grupos.push(novo);
     }
-    const resto = faltam ? {
-      x: x + 6,
-      texto: "+" + faltam
+    const conta = fecho.texto === null ? "+" + faltam : fecho.texto;
+    const resto = faltam && conta ? {
+      x: x + fecho.antes,
+      texto: conta
     } : null;
     if (resto) x = resto.x + resto.texto.length * 6;
-    if (n || resto || !grupos[0].nome) x += 5;
+    if (n || resto || !grupos[0].nome) x += fecho.depois;
     const x0 = p.lado === "L" ? pos.x - 10 - x : pos.x + 10,
       y0 = pos.y - ETQ_H / 2;
     return {
@@ -2346,6 +3215,23 @@ function dispoeEtiquetas(nodes, wires) {
   // Começam todas só com o nome do cabo; depois cada uma ganha um destino, se couber, e só no fim os restantes:
   // assim, um pino com muitas ligações não tira o lugar às etiquetas dos vizinhos
   pinos.forEach(p => p.e = compoe(p, 0));
+  // Onde nem os nomes cabem, divide-se o espaço entre as duas etiquetas: a mais curta fica inteira, se couber em metade
+  const limite = new Map();
+  const limita = (p, larg) => limite.set(p, Math.min(larg, limite.has(p) ? limite.get(p) : Infinity));
+  const inicio = p => p.lado === "R" ? p.e.caixa[0] : p.e.caixa[2]; // a ponta do lado do pino
+  pinos.forEach((p, i) => {
+    blocos.forEach(([id, r]) => {
+      if (id !== p.no && sobreposicao(p.e.caixa, r) > 0) limita(p, p.lado === "R" ? r[0] - inicio(p) : inicio(p) - r[2]);
+    });
+    pinos.slice(i + 1).forEach(o => {
+      if (o.lado === p.lado || !(sobreposicao(p.e.caixa, o.e.caixa) > 0)) return;
+      const espaco = Math.abs(inicio(o) - inicio(p)) - 3,
+        metade = espaco / 2;
+      limita(p, p.e.w <= metade ? p.e.w : o.e.w <= metade ? espaco - o.e.w : metade);
+      limita(o, o.e.w <= metade ? o.e.w : p.e.w <= metade ? espaco - p.e.w : metade);
+    });
+  });
+  limite.forEach((larg, p) => larg >= 16 && larg < p.e.w && (p.e = compoe(p, 0, larg)));
   pinos.forEach(p => {
     const e = compoe(p, 1);
     if (cabe(p, e)) p.e = e;
@@ -2400,14 +3286,15 @@ const Bloco = React.memo(function Bloco({
 }) {
   const w = getBlockWidth(n),
     h = getBlockHeight(n);
+  const pb = tema.id === "pb";
   // o cabeçalho tem a cor do componente, escurecida o preciso para o nome se ler em branco
-  const cab = ajustaCor(n.color, "#FFFFFF", 4.5);
-  const linha = ajustaCor(cab, tema.fundo, 3);
+  const cab = pb ? tema.cabecalho : ajustaCor(n.color, "#FFFFFF", 4.5);
+  const linha = pb ? tema.tinta : ajustaCor(cab, tema.fundo, 3);
   const pinos = lado => ((lado === "L" ? n.pinsL : n.pinsR) || []).map((p, i) => {
     const x = lado === "L" ? n.x : n.x + w;
     const y = n.y + HEADER_H + PIN_PAD + i * PIN_H + PIN_H / 2;
     const tipo = TIPO_DE_PINO.get(((lado === "L" ? n.pinsLTypes : n.pinsRTypes) || [])[i]) || TIPO_DE_PINO.get("other");
-    const cor = ajustaCor(tipo.color, tema.fundo, 3);
+    const cor = pb ? tema.tinta : ajustaCor(tipo.color, tema.fundo, 3);
     const vazio = p === PINO_VAZIO;
     return /*#__PURE__*/React.createElement("g", {
       key: lado + i
@@ -2460,21 +3347,43 @@ const Bloco = React.memo(function Bloco({
     fontSize: TITULO_PX,
     fontWeight: 700,
     fontFamily: LETRA,
-    fill: "#FFFFFF"
+    fill: pb ? tema.tinta : "#FFFFFF"
   }, n.name), pinos("L"), pinos("R"));
 });
 // Um cabo: contorno com a cor escurecida (para se ler sobre qualquer fundo) e a cor escolhida por cima.
 // estado: "" | "sel" (selecionado) | "sobre" (debaixo do ponteiro) | "apagar"; alvo: faixa larga e invisível, para
-// ser fácil acertar no cabo com o rato ou com o dedo (não vai nas exportações)
+// ser fácil acertar no cabo com o rato ou com o dedo (não vai nas exportações); traco: na folha a preto e branco, um
+// dos TRACOS
 const Fio = React.memo(function Fio({
   id,
   d,
   cor,
   tema,
   estado,
-  alvo
+  alvo,
+  traco
 }) {
-  const base = ajustaCor(cor, tema.fundo, tema.id === "escura" ? 3 : 1.6);
+  if (traco) return /*#__PURE__*/React.createElement("g", {
+    "data-fio": id
+  }, /*#__PURE__*/React.createElement("path", {
+    d: d,
+    fill: "none",
+    stroke: tema.fundo,
+    strokeWidth: 8
+  }), /*#__PURE__*/React.createElement("path", {
+    d: d,
+    fill: "none",
+    stroke: tema.tinta,
+    strokeWidth: traco.larg,
+    strokeDasharray: traco.traco,
+    strokeLinecap: traco.ponta
+  }), traco.oco && /*#__PURE__*/React.createElement("path", {
+    d: d,
+    fill: "none",
+    stroke: tema.fundo,
+    strokeWidth: traco.larg - 2
+  }));
+  const base = ajustaCor(corNoTema(cor, tema), tema.fundo, tema.id === "escura" ? 3 : 1.6);
   const contorno = tema.id === "escura" ? base : ajustaCor(mistura(cor, "#000000", 0.3), tema.fundo, 3);
   return /*#__PURE__*/React.createElement("g", {
     "data-fio": id
@@ -2510,9 +3419,11 @@ const Fio = React.memo(function Fio({
     strokeLinecap: "round"
   }));
 });
+// numero: na folha a preto e branco, o número do cabo na tabela de ligações
 const NomeDoFio = React.memo(function NomeDoFio({
   id,
   nome,
+  numero,
   x,
   y,
   larg,
@@ -2520,6 +3431,7 @@ const NomeDoFio = React.memo(function NomeDoFio({
   tema,
   estado
 }) {
+  const caixa = numero ? [...numero].length * 6.3 + (nome ? 7 : 12) : 0; // largura da caixa do número
   return /*#__PURE__*/React.createElement("g", {
     "data-fio": id
   }, /*#__PURE__*/React.createElement("rect", {
@@ -2529,10 +3441,25 @@ const NomeDoFio = React.memo(function NomeDoFio({
     height: NOME_H,
     rx: 5,
     fill: tema.corpo,
-    stroke: estado === "apagar" ? tema.apagar : ajustaCor(cor, tema.corpo, 3),
+    stroke: estado === "apagar" ? tema.apagar : numero ? tema.tinta : ajustaCor(corNoTema(cor, tema), tema.corpo, 3),
     strokeWidth: estado ? 2.4 : 1.4
-  }), /*#__PURE__*/React.createElement("text", {
-    x: x + larg / 2,
+  }), numero && /*#__PURE__*/React.createElement("rect", {
+    x: x,
+    y: y,
+    width: caixa,
+    height: NOME_H,
+    rx: 5,
+    fill: tema.tinta
+  }), numero && /*#__PURE__*/React.createElement("text", {
+    x: x + caixa / 2,
+    y: y + 11.8,
+    textAnchor: "middle",
+    fontSize: 10.5,
+    fontWeight: 700,
+    fontFamily: LETRA_MONO,
+    fill: tema.corpo
+  }, numero), /*#__PURE__*/React.createElement("text", {
+    x: x + caixa + (larg - caixa) / 2,
     y: y + 11.8,
     textAnchor: "middle",
     fontSize: 10.5,
@@ -2567,14 +3494,14 @@ const Etiqueta = React.memo(function Etiqueta({
     width: g.larguraNome,
     height: ETQ_H,
     rx: 4,
-    fill: ajustaCor(g.cor, "#FFFFFF", 4.5)
+    fill: tema.id === "pb" ? tema.tinta2 : corNoTema(g.cor, tema) !== g.cor ? corNoTema(g.cor, tema) : ajustaCor(g.cor, "#FFFFFF", 4.5)
   }), /*#__PURE__*/React.createElement("text", {
     x: e.x + g.x + 5,
     y: e.y + 11,
     fontSize: 10,
     fontWeight: 700,
     fontFamily: LETRA_MONO,
-    fill: "#FFFFFF"
+    fill: corNoTema(g.cor, tema) !== g.cor ? tema.fundo : "#FFFFFF"
   }, g.nome)), g.destinos.map((t, i) => {
     const ativo = fioAtivo === t.fio;
     return /*#__PURE__*/React.createElement("text", {
@@ -2618,20 +3545,34 @@ const pinosLigados = wires => {
 };
 // O desenho inteiro como texto SVG, para as exportações e para a folha impressa. É desenhado pelas mesmas peças do
 // ecrã, sem seleção nem realces; o React trata de escapar os textos.
-//   modo: "lines" ou "tags"; grelha: com fundo e pontos, como no ecrã; letras: com as letras embebidas
+//   modo: "lines" ou "tags"; fundo: "grelha" (com pontos, como no ecrã), "liso" ou nada; letras: com as letras
+//   embebidas; margem: espaço à volta do desenho
+// Com o tema a preto e branco, cada cabo leva o traço da sua família e o número que tem na tabela de ligações
 function desenhoEmTexto({
   nodes,
   wires,
   modo,
   tema,
-  grelha,
-  letras
+  fundo,
+  letras,
+  margem = 20
 }) {
-  const fios = modo === "tags" ? [] : dispoeFios(nodes, wires);
+  const numerados = tema.id === "pb" && modo !== "tags";
+  const porId = new Map(nodes.map(n => [n.id, n]));
+  const cabos = numerados ? wires.map((w, i) => ({
+    ...w,
+    nome: w.label,
+    numero: String(i + 1)
+  })).filter(w => porId.has(w.srcNode) && porId.has(w.dstNode)).map(w => ({
+    ...w,
+    label: `${w.numero} ${w.nome || ""}`.trim(),
+    traco: tracoDoCabo(w, porId)
+  })) : wires;
+  const fios = modo === "tags" ? [] : dispoeFios(nodes, cabos);
   const etiquetas = modo === "tags" ? dispoeEtiquetas(nodes, wires) : [];
   const ligados = pinosLigados(wires);
   const [x0, y0, x1, y1] = limitesDoDesenho(nodes, fios, etiquetas);
-  const M = 20;
+  const M = margem;
   let vx = Math.floor(x0) - M,
     vy = Math.floor(y0) - M;
   let w = Math.ceil(x1) + M - vx,
@@ -2650,7 +3591,7 @@ function desenhoEmTexto({
   svg.setAttribute("width", w);
   svg.setAttribute("height", h);
   const raiz = ReactDOM.createRoot(svg);
-  ReactDOM.flushSync(() => raiz.render(/*#__PURE__*/React.createElement(React.Fragment, null, letras && /*#__PURE__*/React.createElement("style", null, letras + "text{font-variant-ligatures:none}"), grelha && /*#__PURE__*/React.createElement("defs", null, /*#__PURE__*/React.createElement("pattern", {
+  ReactDOM.flushSync(() => raiz.render(/*#__PURE__*/React.createElement(React.Fragment, null, letras && /*#__PURE__*/React.createElement("style", null, letras + "text{font-variant-ligatures:none}"), fundo === "grelha" && /*#__PURE__*/React.createElement("defs", null, /*#__PURE__*/React.createElement("pattern", {
     id: "grelha",
     width: 18,
     height: 18,
@@ -2660,13 +3601,13 @@ function desenhoEmTexto({
     cy: 9,
     r: 1.1,
     fill: tema.ponto
-  }))), grelha && /*#__PURE__*/React.createElement("rect", {
+  }))), fundo && /*#__PURE__*/React.createElement("rect", {
     x: vx,
     y: vy,
     width: w,
     height: h,
     fill: tema.fundo
-  }), grelha && /*#__PURE__*/React.createElement("rect", {
+  }), fundo === "grelha" && /*#__PURE__*/React.createElement("rect", {
     x: vx,
     y: vy,
     width: w,
@@ -2678,7 +3619,8 @@ function desenhoEmTexto({
     d: f.d,
     cor: f.w.color,
     tema: tema,
-    estado: ""
+    estado: "",
+    traco: f.w.traco
   })), nodes.map(n => /*#__PURE__*/React.createElement(Bloco, {
     key: n.id,
     n: n,
@@ -2687,7 +3629,8 @@ function desenhoEmTexto({
   })), fios.map(f => f.nome && /*#__PURE__*/React.createElement(NomeDoFio, {
     key: f.w.id,
     id: f.w.id,
-    nome: f.w.label,
+    nome: numerados ? f.w.nome : f.w.label,
+    numero: f.w.numero,
     x: f.nome.caixa[0],
     y: f.nome.caixa[1],
     larg: f.nome.caixa[2] - f.nome.caixa[0],
@@ -2732,8 +3675,29 @@ function recursosDaPagina() {
     }
   };
 }
-// Material com quantidades: os componentes iguais contam juntos; os cabos agrupam-se pela secção e pela cor real
-function listaDeMaterial(nodes, wires) {
+// Componentes com o mesmo nome: «DHT22 (1)» e «DHT22 (2)», pela ordem em que foram colocados
+function comNumeros(nodes) {
+  const total = new Map(),
+    vez = new Map();
+  nodes.forEach(n => total.set(n.name, (total.get(n.name) || 0) + 1));
+  return nodes.map(n => {
+    if (total.get(n.name) === 1) return n;
+    let k = vez.get(n.name) || 0;
+    do k++; while (total.has(`${n.name} (${k})`)); // salta um número que alguém já tenha escrito no nome
+    vez.set(n.name, k);
+    return {
+      ...n,
+      name: `${n.name} (${k})`
+    };
+  });
+}
+// A secção e o comprimento só se imprimem quando alguém os alterou num cabo: os valores de partida não são do projeto
+const medidasAlteradas = wires => ({
+  seccao: wires.some(w => w.awg && w.awg !== CABO_INICIAL.awg),
+  comprimento: wires.some(w => w.lengthCm > 0 && w.lengthCm !== CABO_INICIAL.lengthCm)
+});
+// Material com quantidades: os componentes iguais contam juntos; os cabos agrupam-se pela cor real e, se contar, pela secção
+function listaDeMaterial(nodes, wires, comSeccao) {
   const conta = new Map();
   nodes.forEach(n => {
     const k = JSON.stringify([n.cat || "Outro", n.name]);
@@ -2749,7 +3713,7 @@ function listaDeMaterial(nodes, wires) {
   }).sort((a, b) => a.cat.localeCompare(b.cat, "pt") || a.nome.localeCompare(b.nome, "pt"));
   const grupos = new Map();
   wires.forEach(w => {
-    const k = `${w.awg || ""}|${w.realColor || ""}`;
+    const k = `${comSeccao && w.awg || ""}|${w.realColor || ""}`;
     if (!grupos.has(k)) grupos.set(k, {
       awg: w.awg,
       cor: w.realColor,
@@ -2761,176 +3725,683 @@ function listaDeMaterial(nodes, wires) {
     g.qt++;
     if (w.lengthCm > 0) g.cm += w.lengthCm;else g.semMedida++;
   });
-  const cabos = [...grupos.values()].sort((a, b) => (b.awg || 0) - (a.awg || 0) || b.qt - a.qt);
+  const cabos = [...grupos.values()].sort((a, b) => (comSeccao ? (b.awg || 0) - (a.awg || 0) : 0) || b.qt - a.qt);
   return {
     componentes,
     cabos
   };
 }
+// O que um cabo leva, pelos pinos que liga (o nome e a cor podem ter sido mudados): «GND», «Alimentação», um sinal de
+// barramento («SDA») ou nada, se for um sinal simples. familia: o barramento desse sinal
+function conteudoDoCabo(w, porId) {
+  const nome = generateTag(porId.get(w.srcNode), w.srcSide, w.srcIdx, porId.get(w.dstNode), w.dstSide, w.dstIdx);
+  const info = pinInfo(nome);
+  if (info.supply === "GND") return {
+    nome: "GND",
+    familia: "gnd"
+  };
+  if (info.supply || /^PWR_/.test(nome)) return {
+    nome: "Alimentação",
+    familia: "alim"
+  };
+  const sinal = BUS_SIGNALS.find(b => b[1] === info.signals[0]);
+  return sinal ? {
+    nome: sinal[1],
+    familia: sinal[2]
+  } : {
+    nome: "",
+    familia: {
+      I2C: "i2c",
+      SPI: "spi",
+      UART: "uart"
+    }[nome.split("_")[0]] || "sinal"
+  };
+}
+// Legenda das cores dos cabos, pelo que cada uma quer dizer: [nome, [cores]]. As quatro cores que rodam pelos sinais
+// simples não têm significado próprio e ficam juntas; uma cor escolhida à mão leva o nome do cabo
+const ORDEM_LEGENDA = ["Alimentação", "GND", "SDA", "SCL", "TX", "RX", "MOSI", "MISO", "SCK", "CS"];
+const COR_DO_SINAL = {
+  Alimentação: "vcc",
+  GND: "gnd"
+};
+function legendaDosCabos(wires, porId) {
+  const grupos = new Map();
+  wires.forEach(w => {
+    const {
+      nome
+    } = conteudoDoCabo(w, porId);
+    const daPaleta = WIRE_COLORS.find(c => c.color === w.color);
+    const rotulo = [...(w.label || "Sem nome")];
+    const entrada = nome && daPaleta && daPaleta.id === (COR_DO_SINAL[nome] || nome.toLowerCase()) ? nome : daPaleta && CORES_SINAL.includes(daPaleta.id) ? "Outros sinais" : rotulo.length > 28 ? rotulo.slice(0, 27).join("") + "…" : rotulo.join("");
+    if (!grupos.has(entrada)) grupos.set(entrada, new Set());
+    grupos.get(entrada).add(w.color);
+  });
+  const lugar = ([nome]) => {
+    const i = ORDEM_LEGENDA.indexOf(nome);
+    return i >= 0 ? i : nome === "Outros sinais" ? 99 : 50;
+  };
+  return [...grupos].map(([nome, cores]) => [nome, [...cores]]).sort((a, b) => lugar(a) - lugar(b));
+}
+// A preto e branco, os cabos distinguem-se pelo traço, conforme o que levam, e pelo número da tabela de ligações
+const TRACOS = [{
+  id: "alim",
+  nome: "Alimentação",
+  larg: 4
+}, {
+  id: "gnd",
+  nome: "GND",
+  larg: 1.6
+}, {
+  id: "i2c",
+  nome: "I2C",
+  larg: 2.6,
+  traco: "10 4.5"
+}, {
+  id: "spi",
+  nome: "SPI",
+  larg: 2.6,
+  traco: "11 4 2.5 4"
+}, {
+  id: "uart",
+  nome: "Série (TX, RX)",
+  larg: 3,
+  traco: "0.1 5.5",
+  ponta: "round"
+}, {
+  id: "sinal",
+  nome: "Outros sinais",
+  larg: 4.4,
+  oco: true
+}];
+const tracoDoCabo = (w, porId) => TRACOS.find(t => t.id === conteudoDoCabo(w, porId).familia);
 const textoAWG = awg => {
   const e = AWG_TABLE.find(a => a.awg === awg);
   return e ? `AWG ${e.awg} (${num(e.mm2)} mm²)` : "—";
 };
-// Folha A4 completa (HTML autónomo), com os banners da escola, como o «Documento para assinar» do Professor.
-// Abre numa janela com a origem do site: todo o texto do esquema passa por esc(), e a política de segurança da
-// própria folha só deixa correr o guião dos seus botões
-function geraFolha({
+// Tamanho do desenho na primeira folha A4, em mm, com ela ao alto e ao baixo: serve para escolher a orientação em que o
+// desenho fica maior
+const QUADRO_MM = {
+  alto: [182, 178],
+  baixo: [203, 135]
+};
+function melhorOrientacao(desenho) {
+  const escala = ([w, h]) => Math.min(w / desenho.w, h / desenho.h);
+  return escala(QUADRO_MM.baixo) > escala(QUADRO_MM.alto) * 1.02 ? "baixo" : "alto";
+}
+// Identificação: [campo, rótulo, nome para quem usa leitor de ecrã, carateres]. O «Visto» fica vazio, para assinar
+const CAMPOS_DA_FOLHA = [["aluno", "Aluno", "Nome do aluno", 80], ["numero", "N.º", "Número do aluno", 8], ["turma", "Turma", "Turma", 20], ["data", "Data", "Data", 20], ["disciplina", "Disciplina / UFCD", "Disciplina ou UFCD", 60], ["professor", "Professor", "Nome do professor", 60], ["visto", "Visto"]];
+const hojeTexto = () => new Date().toLocaleDateString("pt-PT", {
+  day: "2-digit",
+  month: "2-digit",
+  year: "numeric"
+});
+
+// As peças da folha, em HTML, para montaFolha() as repartir por páginas. Todo o texto do esquema passa por esc().
+// desenhos: as variantes que vão na folha, cada uma [vista, cor] — "cabos" ou "etiquetas", "cores" ou "pb"
+function pecasDaFolha({
   nome,
   nodes,
-  wires
+  wires,
+  desenhos
 }) {
   const {
-    letras,
     imagens
   } = recursosDaPagina();
-  const agora = new Date();
-  const geradoEm = agora.toLocaleString("pt-PT", {
+  const geradoEm = new Date().toLocaleString("pt-PT", {
     day: "2-digit",
     month: "2-digit",
     year: "numeric",
     hour: "2-digit",
     minute: "2-digit"
   });
-  const hoje = agora.toLocaleDateString("pt-PT", {
-    day: "2-digit",
-    month: "2-digit",
-    year: "numeric"
-  });
-  const bytes = new Uint8Array(12);
-  crypto.getRandomValues(bytes);
-  const nonce = [...bytes].map(b => b.toString(16).padStart(2, "0")).join("");
-  const desenho = desenhoEmTexto({
-    nodes,
-    wires,
-    modo: "lines",
-    tema: TEMAS.papel
-  });
-  const svg = desenho.texto.replace(/ width="[\d.]+" height="[\d.]+"/, ""); // a medida é a da folha
-  // Orientação inicial: a que deixa o desenho maior (área útil do desenho em cada caso, em mm)
-  const escala = (w, h) => Math.min(w / desenho.w, h / desenho.h);
-  const orientacao = escala(273, 92) > escala(186, 172) ? "baixo" : "alto";
-  const byId = new Map(nodes.map(n => [n.id, n]));
-  const nomeNo = id => esc((byId.get(id) || {}).name || "?");
-  const nomePino = (id, lado, i) => {
-    const n = byId.get(id);
-    return esc(n && ((lado === "L" ? n.pinsL : n.pinsR) || [])[i] || "?");
-  };
+  const nos = comNumeros(nodes);
+  const porId = new Map(nos.map(n => [n.id, n]));
   const ponto = cor => `<i class="pt" style="background:${corSegura(cor, "#888888")}"></i>`;
+  const amostra = t => `<svg class="amostra" viewBox="0 0 34 8" aria-hidden="true"><path d="M1.5,4H32.5" fill="none" stroke="#000" stroke-width="${t.larg}"${t.traco ? ` stroke-dasharray="${t.traco}"` : ""}${t.ponta ? ` stroke-linecap="${t.ponta}"` : ""}/>${t.oco ? `<path d="M0,4H34" fill="none" stroke="#fff" stroke-width="${t.larg - 2}"/>` : ""}</svg>`;
   const corReal = id => {
     const c = REAL_WIRE_COLORS.find(x => x.id === id);
     return c ? `${ponto(c.hex)} ${esc(c.label)}` : "—";
   };
-  const banner = (tipo, alt) => imagens[tipo] ? `<img src="${esc(imagens[tipo])}" alt="${esc(alt)}">` : "";
-  const cabecalho = `<header>${banner("cabecalho", "República Portuguesa — Educação, Ciência e Inovação · Escola Secundária/3 Prof. Dr. Flávio F. Pinto Resende, Cinfães")}</header>`;
-  const rodape = `<footer>${banner("rodape", "Contactos da escola · Pessoas 2030 · Portugal 2030 · Cofinanciado pela União Europeia · Selo de conformidade EQAVET")}<p>Nexus ESECCinfãesCTE · Esquemas de Ligação v${VERSAO} · ES/3 Prof. Dr. Flávio F. Pinto Resende · gerado em ${esc(geradoEm)}</p><p>Desenvolvido por Avelino A. Colaço</p></footer>`;
+  const banner = (tipo, alt, altura) => imagens[tipo] ? `<img src="${esc(imagens[tipo])}" alt="${esc(alt)}" width="1568" height="${altura}">` : "";
 
-  // Legenda: as cores dos cabos usadas no desenho, com os nomes que têm, e os tipos de pino presentes
-  const porCor = new Map();
-  wires.forEach(w => {
-    if (!porCor.has(w.color)) porCor.set(w.color, []);
-    const nomes = porCor.get(w.color);
-    if (w.label && !nomes.includes(w.label)) nomes.push(w.label);
+  // ── Desenhos ──
+  const orientacoes = {};
+  const svgs = desenhos.map(([vista, cor]) => {
+    const d = desenhoEmTexto({
+      nodes: nos,
+      wires,
+      modo: vista === "etiquetas" ? "tags" : "lines",
+      tema: cor === "pb" ? TEMAS.pb : TEMAS.papel,
+      margem: 8
+    });
+    orientacoes[vista] = orientacoes[vista] || melhorOrientacao(d);
+    // a medida é a do quadro; o título diz o que é a quem usa leitor de ecrã
+    const svg = d.texto.replace(/ width="[\d.]+" height="[\d.]+"/, ` role="img" aria-label="Desenho do esquema"`).replace(/<svg /, `<svg data-vista="${vista}" `);
+    return `<template data-peca="${vista}-${cor}">${svg}</template>`;
   });
-  const legendaCabos = [...porCor].map(([cor, nomes]) => `<span>${ponto(cor)} ${esc(nomes.join(", ")) || "sem nome"}</span>`).join("");
+
+  // ── Legendas: as cores (ou os traços) dos cabos do desenho e os tipos de pino presentes ──
+  const cabosACores = legendaDosCabos(wires, porId).map(([n, cores]) => `<span>${cores.slice(0, 4).map(ponto).join("")} ${esc(n)}</span>`).join("");
+  const tracoDe = new Map(wires.map(w => [w.id, tracoDoCabo(w, porId)]));
+  const usados = new Set(tracoDe.values());
+  const cabosAPreto = TRACOS.filter(t => usados.has(t)).map(t => `<span>${amostra(t)} ${esc(t.nome)}</span>`).join("");
   const tipos = new Set(nodes.flatMap(n => [...(n.pinsLTypes || []), ...(n.pinsRTypes || [])]));
-  const legendaPinos = PIN_TYPES.filter(t => tipos.has(t.id)).map(t => `<span>${ponto(t.color)} ${esc(t.label)}</span>`).join("");
-  const ligacoes = wires.map((w, i) => {
-    const celulas = [i + 1, `${ponto(w.color)} ${esc(w.label) || "—"}`, `<b>${nomeNo(w.srcNode)}</b>`, nomePino(w.srcNode, w.srcSide, w.srcIdx), `<b>${nomeNo(w.dstNode)}</b>`, nomePino(w.dstNode, w.dstSide, w.dstIdx), textoAWG(w.awg), corReal(w.realColor), w.lengthCm > 0 ? `${num(w.lengthCm)} cm` : "—"];
-    return `<tr>${celulas.map((c, k) => `<td${k ? "" : ' class="n"'}>${c}</td>`).join("")}</tr>`;
-  }).join("");
+  const pinosACores = PIN_TYPES.filter(t => tipos.has(t.id)).map(t => `<span>${ponto(t.color)} ${esc(t.label)}</span>`).join("");
+  const legenda = (rotulo, itens, classe) => itens ? `<p class="legenda ${classe || ""}"><b>${rotulo}:</b>${itens}</p>` : "";
+
+  // ── Tabela de ligações ──
+  const alt = medidasAlteradas(wires);
+  // um nome de pino comprido pode mudar de linha a seguir a «_», «/» ou «-»; os outros ficam inteiros
+  const pino = (id, lado, i) => {
+    const n = porId.get(id);
+    const p = n && ((lado === "L" ? n.pinsL : n.pinsR) || [])[i] || "?";
+    return p.length > 14 ? [esc(p).replace(/([_/-])/g, "$1<wbr>"), "solto"] : [esc(p), "nq"];
+  };
+  const colunas = [["#", "n", (w, i) => [i + 1, "n"]], ["Cabo", "", w => [`<span class="so-cores">${ponto(w.color)}</span><span class="so-pb">${amostra(tracoDe.get(w.id))}</span> ${esc(w.label) || "—"}`, (w.label || "").length > 16 ? "" : "nq"]], ["Origem", "", w => [`<b>${esc((porId.get(w.srcNode) || {}).name || "?")}</b>`, ""]], ["Pino", "", w => pino(w.srcNode, w.srcSide, w.srcIdx)], ["Destino", "", w => [`<b>${esc((porId.get(w.dstNode) || {}).name || "?")}</b>`, ""]], ["Pino", "", w => pino(w.dstNode, w.dstSide, w.dstIdx)], alt.seccao && ["Secção", "", w => [w.awg ? `AWG ${w.awg}` : "—", "nq"]], ["Cor real", "", w => [corReal(w.realColor), "nq"]], alt.comprimento && ["Comp.", "", w => [w.lengthCm > 0 ? `${num(w.lengthCm)} cm` : "—", "nq"]]].filter(Boolean);
+  const tabela = (id, cols, linhas, classe) => `<table class="lista ${classe || ""}" id="${id}"><thead><tr>${cols.map(([t, c]) => `<th class="nq ${c}">${t}</th>`).join("")}</tr></thead><tbody>${linhas.map((l, i) => `<tr${i % 2 ? ' class="par"' : ""}>${l}</tr>`).join("")}</tbody></table>`;
+  const celula = ([html, classe]) => `<td${classe ? ` class="${classe}"` : ""}>${html}</td>`;
+  const ligacoes = wires.length ? `<h2>Tabela de ligações</h2>${tabela("ligacoes", colunas, wires.map((w, i) => colunas.map(([,, f]) => celula(f(w, i))).join("")))}` : "";
+
+  // ── Material e avisos ──
   const {
     componentes,
     cabos
-  } = listaDeMaterial(nodes, wires);
-  const avisos = calculaAvisos(nodes, wires).map(a => `<li class="${a.severity}"><b>${esc(a.titulo)}:</b> ${esc(a.msg)}</li>`).join("");
-  const sub = `${nodes.length} ${nodes.length === 1 ? "componente" : "componentes"} · ${wires.length} ${wires.length === 1 ? "ligação" : "ligações"}`;
+  } = listaDeMaterial(nodes, wires, alt.seccao);
+  const comTabelaDeCabos = alt.seccao || alt.comprimento;
+  const linhasDeMaterial = componentes.map(c => [[c.qt, "n"], [`<b>${esc(c.nome)}</b>`, ""], [esc(c.cat), ""]].map(celula).join(""));
+  if (!componentes.length) linhasDeMaterial.push('<td colspan="3">Sem componentes.</td>');
+  if (cabos.length && !comTabelaDeCabos) linhasDeMaterial.push([[wires.length, "n"], [`<b>Cabos de ligação</b><span class="porcor">${cabos.map(c => `<span>${c.qt} × ${corReal(c.cor)}</span>`).join("")}</span>`, ""], ["Cabos", ""]].map(celula).join(""));
+  const colunasDeCabos = [["Qt.", "n", c => [c.qt, "n"]], alt.seccao && ["Cabo", "", c => [textoAWG(c.awg), "nq"]], ["Cor real", "", c => [corReal(c.cor), "nq"]], alt.comprimento && ["Comp. total", "", c => [(c.cm ? `${num(c.cm)} cm` : "—") + (c.cm && c.semMedida ? ` (${c.semMedida} sem medida)` : ""), ""]]].filter(Boolean);
+  // o mesmo conselho para vários componentes fica numa linha só
+  const avisos = agrupaAvisos(calculaAvisos(nos, wires)).map(a => `<li class="${a.severity}"><b>${esc(a.titulos.join(", "))}:</b> ${esc(a.msg)}</li>`).join("");
+  const resto = `<h2>Lista de material</h2>${tabela("material", [["Qt.", "n"], ["Componente", ""], ["Categoria", ""]], linhasDeMaterial)}` + (cabos.length && comTabelaDeCabos ? tabela("material-cabos", colunasDeCabos, cabos.map(c => colunasDeCabos.map(([,, f]) => celula(f(c))).join("")), "junta") : "") + `<h2>Avisos e recomendações</h2>${avisos ? `<ul class="avisos">${avisos}</ul>` : '<p class="vazio">Sem avisos.</p>'}`;
+  const sub = `${plural(nodes.length, "componente", "componentes")} · ${plural(wires.length, "ligação", "ligações")}`;
+  const campo = ([id, rotulo, paraLeitor, max]) => max ? `<label class="campo c-${id}"><span>${rotulo}</span><input data-campo="${id}" aria-label="${paraLeitor}" maxlength="${max}" autocomplete="off"></label>` : `<div class="campo c-${id}"><span>${rotulo}</span></div>`;
+  const html = `<div class="pecas">` + `<header data-peca="cabecalho">${banner("cabecalho", "República Portuguesa — Educação, Ciência e Inovação · Escola Secundária/3 Prof. Dr. Flávio F. Pinto Resende, Cinfães", 196)}</header>` + `<div class="titulo" data-peca="titulo"><h1>Esquema de Ligações</h1><p class="sub">${esc(nome)}</p><p class="conta">${sub}</p></div>` + `<div class="id" data-peca="identificacao">${CAMPOS_DA_FOLHA.map(campo).join("")}</div>` + svgs.join("") + `<div class="legendas" data-peca="legenda-cores">${legenda("Cabos", cabosACores, "dos-cabos")}${legenda("Pinos", pinosACores)}</div>` + `<template data-peca="legenda-pb"><div class="legendas">${legenda("Cabos", cabosAPreto, "dos-cabos")}${wires.length ? '<p class="legenda numeros"><b>Números:</b><span>os da tabela de ligações</span></p>' : ""}${legenda("Pinos", '<span><i class="pt cheio"></i> com cabo</span><span><i class="pt livre"></i> livre</span>')}</div></template>` + `<template data-peca="cabeca"><div class="cabeca"><div><h1>Ligações e Material</h1><p class="sub">${esc(nome)}</p></div><p class="corrida"><b>Aluno</b><span class="l" data-campo="aluno"></span><b>N.º</b><span data-campo="numero"></span><b>Turma</b><span data-campo="turma"></span></p></div></template>` + `<div data-peca="ligacoes">${ligacoes}</div>` + `<div data-peca="resto">${resto}</div>` + `<footer data-peca="rodape">${banner("rodape", "Contactos da escola · Pessoas 2030 · Portugal 2030 · Cofinanciado pela União Europeia · Selo de conformidade EQAVET", 112)}<p>Nexus ESECCinfãesCTE · Esquemas de Ligação v${VERSAO} · ES/3 Prof. Dr. Flávio F. Pinto Resende · gerado em ${esc(geradoEm)}</p><p>Desenvolvido por Avelino A. Colaço<span class="pagina"> · <b></b></span></p></footer>` + `</div>`;
+  return {
+    html,
+    orientacoes,
+    colunas: !wires.length ? "" : comTabelaDeCabos ? "duas largas" : "duas"
+  };
+}
+
+// Monta as folhas dentro de raiz (.nx-folhas), a partir das peças que lá estão. Mede o que cabe em cada página e reparte
+// as tabelas entre linhas: assim, todas as páginas têm os banners, a identificação e o número da folha.
+// Corre na janela da folha, no ficheiro «Esquema em HTML» e, na impressão pelo menu do navegador, na própria ferramenta.
+// Vai como texto para as duas primeiras: por isso não pode usar nada que esteja fora dela.
+//   op: { vista, orientacao, papel, cor, colunas, valores } — colunas: como se dividem as tabelas ao baixo ("duas", "duas
+//   largas" ou ""); valores: o que está escrito na identificação
+//   devolve { folhas, letra } — quantas são e o corpo da letra dos pinos no desenho, em pontos
+function montaFolha(raiz, op) {
+  const doc = raiz.ownerDocument;
+  const mm = 96 / 25.4 * (op.papel === "a3" ? 1.2 : 1); // no A3, as medidas e a letra crescem 20 %
+  // as peças guardam-se fora do documento: cada opção nova monta tudo outra vez a partir delas
+  const pecas = raiz.nxPecas || (raiz.nxPecas = raiz.removeChild(raiz.querySelector(".pecas")));
+  const copia = nome => {
+    const p = pecas.querySelector(`[data-peca="${nome}"]`);
+    const c = p.content ? doc.importNode(p.content.firstElementChild, true) : p.cloneNode(true);
+    c.removeAttribute("data-peca");
+    return c;
+  };
+  const caixa = (pai, classe) => {
+    const e = doc.createElement("div");
+    e.className = classe;
+    return pai.appendChild(e);
+  };
+  raiz.className = `nx-folhas ${op.orientacao} ${op.papel} ${op.cor}`;
+  raiz.textContent = "";
+  const folhas = [];
+  const novaFolha = (classe, antes) => {
+    const f = doc.createElement("section");
+    f.className = `folha ${classe}`;
+    raiz.appendChild(f);
+    ["cabecalho", ...antes].forEach(p => f.appendChild(copia(p)));
+    const corpo = caixa(f, "corpo");
+    f.appendChild(copia("rodape"));
+    folhas.push(f);
+    return corpo;
+  };
+
+  // ── Primeira folha: o desenho ──
+  const c1 = novaFolha("desenho", []);
+  c1.appendChild(copia("titulo"));
+  c1.appendChild(copia("identificacao"));
+  const quadro = caixa(c1, "quadro");
+  const svg = quadro.appendChild(copia(`${op.vista}-${op.cor}`));
+  // a legenda leva até 14 cores de cabos e, ao baixo, só as que couberem por baixo da identificação; as outras contam-se
+  const legendas = c1.appendChild(copia(`legenda-${op.cor}`));
+  const entradas = [...legendas.querySelectorAll(".dos-cabos > span")];
+  const cabe = () => legendas.scrollHeight <= legendas.clientHeight + 1;
+  if (entradas.length > 1 && (entradas.length > 14 || !cabe())) {
+    const mais = entradas[0].parentNode.appendChild(doc.createElement("span"));
+    for (let n = Math.min(14, entradas.length - 1); n > 0; n--) {
+      entradas.forEach((e, i) => e.hidden = i >= n);
+      mais.textContent = `e mais ${entradas.length - n}`;
+      if (cabe()) break;
+    }
+  }
+
+  // ── Folhas seguintes: as tabelas. Ao baixo, com a tabela de ligações à esquerda e o resto à direita ──
+  const duas = op.orientacao === "baixo" && op.colunas;
+  const corpos = [];
+  const colunas = qual => {
+    let k = 0;
+    return () => {
+      if (k === corpos.length) {
+        const corpo = novaFolha(duas ? `tabelas ${op.colunas}` : "tabelas", ["cabeca"]);
+        corpos.push(duas ? [caixa(corpo, "col"), caixa(corpo, "col")] : [corpo]);
+      }
+      return corpos[k++][qual];
+    };
+  };
+  const seccoes = nome => {
+    const r = [];
+    let titulo = null;
+    [...copia(nome).children].forEach(e => {
+      if (e.tagName === "H2") titulo = e;else {
+        r.push({
+          titulo,
+          corpo: e
+        });
+        titulo = null;
+      }
+    });
+    return r;
+  };
+  // Enche colunas com as secções; quando uma fica cheia, passa à seguinte. As tabelas e as listas partem-se entre linhas,
+  // com o cabeçalho da tabela repetido, e um título leva sempre duas linhas com ele
+  const enche = (lista, proxima) => {
+    let cx = proxima();
+    const cheia = () => cx.scrollHeight > cx.clientHeight + 1;
+    lista.forEach(({
+      titulo,
+      corpo
+    }) => {
+      const emTabela = corpo.tagName === "TABLE";
+      if (!emTabela && corpo.tagName !== "UL") {
+        const vazia = !cx.firstChild;
+        const novos = [titulo, corpo].filter(Boolean);
+        novos.forEach(e => cx.appendChild(e));
+        if (cheia() && !vazia) {
+          cx = proxima();
+          novos.forEach(e => cx.appendChild(e));
+        }
+        return;
+      }
+      const itens = [...(emTabela ? corpo.tBodies[0] : corpo).children];
+      let feitos = 0,
+        medida = false;
+      while (feitos < itens.length) {
+        const vazia = !cx.firstChild;
+        const t = !feitos && titulo ? cx.appendChild(titulo) : null;
+        const parte = corpo.cloneNode(false);
+        let dentro = parte;
+        if (emTabela) {
+          parte.appendChild(corpo.tHead.cloneNode(true));
+          dentro = parte.appendChild(doc.createElement("tbody"));
+        }
+        if (feitos) parte.removeAttribute("id");
+        cx.appendChild(parte);
+        const falta = itens.slice(feitos);
+        falta.forEach(x => dentro.appendChild(x));
+        if (emTabela && !medida) {
+          // as colunas ficam com a largura que pedem todas as linhas, igual em todas as partes da tabela
+          const larguras = [...parte.tHead.rows[0].cells].map(x => x.getBoundingClientRect().width);
+          [parte, corpo].forEach(tab => {
+            tab.style.tableLayout = "fixed";
+            [...tab.tHead.rows[0].cells].forEach((x, i) => x.style.width = `${larguras[i]}px`);
+          });
+          medida = true;
+        }
+        let cabem = falta.length;
+        if (cheia()) {
+          let sim = 0,
+            nao = falta.length;
+          while (nao - sim > 1) {
+            const meio = sim + nao >> 1;
+            falta.forEach((x, i) => x.hidden = i >= meio);
+            if (cheia()) nao = meio;else sim = meio;
+          }
+          falta.forEach(x => x.hidden = false);
+          cabem = falta.length - sim === 1 && sim > 2 ? sim - 1 : sim; // a última linha não vai sozinha
+        }
+        if (cabem < Math.min(2, falta.length) && !vazia) {
+          parte.remove();
+          if (t) t.remove();
+          cx = proxima();
+          continue;
+        }
+        cabem = Math.max(1, cabem); // uma linha maior do que a página fica nela, cortada
+        falta.slice(cabem).forEach(x => x.remove());
+        feitos += cabem;
+        if (feitos < itens.length) cx = proxima();
+      }
+    });
+    return cx;
+  };
+  const fins = duas ? [enche(seccoes("ligacoes"), colunas(0)), enche(seccoes("resto"), colunas(1))] : [enche([...seccoes("ligacoes"), ...seccoes("resto")], colunas(0))];
+
+  // ── Linhas para notas: no maior espaço que sobrar, sem gastar outra folha ──
+  const sitios = fins.flatMap((fim, qual) => {
+    const l = corpos.map(c => c[qual]);
+    return l.slice(l.indexOf(fim)).map(cx => {
+      const r = cx.getBoundingClientRect();
+      const usado = cx.lastElementChild ? cx.lastElementChild.getBoundingClientRect().bottom : r.top;
+      return {
+        cx,
+        linhas: Math.min(10, Math.floor(((r.bottom - usado) / mm - 11) / 8))
+      };
+    });
+  });
+  const sitio = sitios.sort((a, b) => b.linhas - a.linhas)[0];
+  if (sitio.linhas >= 3) {
+    const h = doc.createElement("h2");
+    h.textContent = "Notas";
+    sitio.cx.appendChild(h);
+    const notas = caixa(sitio.cx, "notas");
+    for (let k = 0; k < sitio.linhas; k++) caixa(notas, "");
+  }
+
+  // ── Número de cada folha e identificação ──
+  folhas.forEach((f, i) => {
+    f.querySelector(".pagina b").textContent = `Folha ${i + 1} de ${folhas.length}`;
+  });
+  raiz.querySelectorAll("[data-campo]").forEach(e => {
+    const v = (op.valores || {})[e.getAttribute("data-campo")] || "";
+    if (e.tagName === "INPUT") e.value = v;else e.textContent = v;
+  });
+  const vb = svg.viewBox.baseVal,
+    r = svg.getBoundingClientRect();
+  return {
+    folhas: folhas.length,
+    letra: 11 * 0.75 * Math.min(r.width / vb.width, r.height / vb.height)
+  };
+}
+
+// Guião da janela da folha: as opções da barra, a identificação e o ajuste ao tamanho do ecrã. Também vai como texto
+function guiaoDaFolha(montaFolha) {
+  const corpo = document.body,
+    raiz = document.querySelector(".nx-folhas"),
+    pagina = document.getElementById("pagina"),
+    resumo = document.getElementById("resumo"),
+    dados = document.getElementById("dados");
+  const inicial = JSON.parse(corpo.getAttribute("data-inicial")),
+    projeto = corpo.getAttribute("data-projeto");
+  const op = {
+    ...inicial,
+    papel: "a4",
+    orientacao: inicial.orientacoes[inicial.vista]
+  };
+  let orientacaoEscolhida = false; // enquanto não for, cada vista abre na orientação em que o desenho fica maior
+  const BOTOES = {
+    cabos: "vista",
+    etiquetas: "vista",
+    alto: "orientacao",
+    baixo: "orientacao",
+    a4: "papel",
+    a3: "papel",
+    cores: "cor",
+    pb: "cor"
+  };
+  // num telemóvel, ou com o A3, a folha reduz-se para caber na largura do ecrã. Reduz-se a imagem e não as medidas, para
+  // o que se vê ser exatamente o que se imprime. Com os campos demasiado pequenos para lhes tocar, a identificação
+  // escreve-se no formulário da barra
+  const ajusta = () => {
+    const ecra = document.documentElement.clientWidth;
+    const largura = {
+      a4: [210, 297],
+      a3: [297, 420]
+    }[op.papel][op.orientacao === "baixo" ? 1 : 0] * (96 / 25.4) + 16;
+    const cabe = Math.min(1, ecra / largura);
+    Object.assign(raiz.style, cabe < 1 ? {
+      width: `${largura}px`,
+      transform: `scale(${cabe})`,
+      marginBottom: `${(cabe - 1) * raiz.offsetHeight}px` // o espaço que a redução deixa vazio por baixo
+    } : {
+      width: "",
+      transform: "",
+      marginBottom: ""
+    });
+    const pequenos = 27 * (op.papel === "a3" ? 1.2 : 1) * cabe < 24; // um campo tem 27 px de altura no A4
+    dados.hidden = !pequenos && !window.matchMedia("(pointer:coarse)").matches;
+    raiz.querySelectorAll(".id").forEach(e => e.inert = pequenos);
+  };
+  // um nome comprido encolhe até caber no seu campo
+  const encolhe = campo => {
+    campo.style.fontSize = "";
+    for (let t = 0.96; campo.scrollWidth > campo.clientWidth && t > 0.6; t -= 0.04) campo.style.fontSize = `${t}em`;
+  };
+  // o título é o nome que o navegador propõe para o PDF: «2.º B - 05 - Nome do aluno - Projeto - Esquema de Ligações»
+  const nomeia = () => {
+    const limpo = x => (op.valores[x] || "").trim();
+    const numero = limpo("numero");
+    const quem = [limpo("turma"), /^\d$/.test(numero) ? "0" + numero : numero, limpo("aluno")].filter(Boolean);
+    document.title = quem.length ? [...quem, projeto, "Esquema de Ligações"].join(" - ") : `Esquema de Ligações — ${projeto}`;
+  };
+  const monta = () => {
+    raiz.style.transform = ""; // mede-se no tamanho verdadeiro
+    const r = montaFolha(raiz, op);
+    pagina.textContent = `@page{size:${op.papel.toUpperCase()} ${op.orientacao === "baixo" ? "landscape" : "portrait"};margin:0}`;
+    Object.keys(BOTOES).forEach(id => document.getElementById(id).setAttribute("aria-pressed", String(op[BOTOES[id]] === id)));
+    raiz.querySelectorAll("input").forEach(encolhe);
+    ajusta();
+    const letra = r.letra.toFixed(1).replace(".", ",");
+    resumo.textContent = `${r.folhas} ${r.folhas === 1 ? "folha" : "folhas"} ${op.papel.toUpperCase()} · letra do desenho: ${letra} pt` + (r.letra < 6 ? op.papel === "a4" ? " (pequena; em A3 fica maior)" : " (pequena)" : "");
+  };
+  Object.keys(BOTOES).forEach(id => document.getElementById(id).addEventListener("click", () => {
+    op[BOTOES[id]] = id;
+    if (BOTOES[id] === "orientacao") orientacaoEscolhida = true;
+    if (BOTOES[id] === "vista" && !orientacaoEscolhida) op.orientacao = inicial.orientacoes[id];
+    if (BOTOES[id] === "cor") {
+      try {
+        localStorage.setItem("schema_folha", id); // fica para a próxima folha: depende da impressora, não do projeto
+      } catch (e) {}
+    }
+    monta();
+  }));
+  // o que se escreve num campo passa aos outros sítios onde ele aparece: a folha do desenho, as das tabelas e a barra
+  document.addEventListener("input", e => {
+    const qual = e.target.getAttribute("data-campo");
+    if (!qual) return;
+    op.valores[qual] = e.target.value;
+    document.querySelectorAll(`[data-campo="${qual}"]`).forEach(x => {
+      if (x.tagName !== "INPUT") x.textContent = e.target.value;else if (x !== e.target) x.value = e.target.value;
+    });
+    raiz.querySelectorAll(`input[data-campo="${qual}"]`).forEach(encolhe);
+    nomeia();
+  });
+  dados.querySelectorAll("input").forEach(e => e.value = op.valores[e.getAttribute("data-campo")] || "");
+  document.getElementById("imprimir").addEventListener("click", () => window.print());
+  document.getElementById("fechar").addEventListener("click", () => window.close());
+  window.addEventListener("resize", ajusta);
+  monta();
+  // a primeira montagem pode ter medido com a letra do sistema: repete-se quando as letras embebidas estiverem prontas
+  if (document.fonts && document.fonts.load) Promise.all(['500 12px "DM Sans"', '700 12px "DM Sans"', '500 12px "JetBrains Mono"', '700 12px "JetBrains Mono"'].map(l => document.fonts.load(l))).then(monta, () => {});
+}
+
+// Aspeto da folha, o do «Documento para assinar» do Professor. As regras estão todas dentro de .nx-folhas, para servirem
+// também na página da ferramenta. --k: 1 no A4 e 1,2 no A3
+const ESTILO_FOLHA = `.nx-folhas{--v1:#153C22;--v2:#1E5631;--tinta:#1F2A22;--tinta2:#454F48;--linha:#B9CDBF;--claro:#EAF2EC;--risca:#F4F9F5;--cab:#1E5631;--cabt:#fff;--k:1;--larg:210mm;--alto:297mm;font-family:${LETRA};color:var(--tinta);line-height:1.35;transform-origin:0 0}
+.nx-folhas.pb{--v1:#000;--v2:#000;--tinta:#000;--tinta2:#333;--linha:#8C8C8C;--claro:#EDEDED;--risca:#F6F6F6;--cab:#DEDEDE;--cabt:#000}
+.nx-folhas.baixo{--larg:297mm;--alto:210mm}
+.nx-folhas.a3{--k:1.2;--larg:297mm;--alto:420mm}
+.nx-folhas.a3.baixo{--larg:420mm;--alto:297mm}
+.nx-folhas *{box-sizing:border-box;margin:0;padding:0;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.nx-folhas svg text{font-variant-ligatures:none}
+.nx-folhas .folha{width:var(--larg);height:calc(var(--alto) - 1mm);margin:6mm auto;padding:12mm;font-size:calc(var(--k)*9pt);background:#fff;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 4px 18px rgba(0,0,0,.12)}
+.nx-folhas header img,.nx-folhas footer img{display:block;width:calc(var(--k)*172mm);max-width:100%;height:auto;margin:0 auto}
+.nx-folhas header{flex:none;padding-bottom:2.5mm}
+.nx-folhas .corpo{flex:1 1 0;min-height:0;min-width:0;overflow:hidden}
+.nx-folhas .titulo{text-align:center;flex:none}
+.nx-folhas h1{font-size:1.55em;font-weight:800;color:var(--v1);line-height:1.2}
+.nx-folhas .sub{font-size:1.25em;font-weight:700;color:var(--v2);line-height:1.25;overflow-wrap:anywhere}
+.nx-folhas .conta{font-size:.92em;color:var(--tinta2)}
+.nx-folhas h2{font-size:1.2em;font-weight:700;color:var(--v2);margin:1em 0 .45em}
+.nx-folhas .corpo>h2:first-child,.nx-folhas .col>h2:first-child{margin-top:0}
+.nx-folhas .desenho .corpo{display:flex;flex-direction:column}
+.nx-folhas .id{display:flex;flex-wrap:wrap;flex:none;margin:2.5mm 0 2.5mm .3mm}
+.nx-folhas .campo{display:flex;height:calc(var(--k)*7.2mm);margin:0 0 -.3mm -.3mm;border:.3mm solid var(--linha);flex:1 1 auto;min-width:0}
+.nx-folhas .campo>span{flex:none;display:flex;align-items:center;padding:0 1.6mm;background:var(--claro);color:var(--v2);font-weight:700;white-space:nowrap;border-right:.3mm solid var(--linha)}
+.nx-folhas .campo>input{flex:1 1 0;width:0;min-width:0;border:0;padding:0 1.6mm;background:transparent;font-family:inherit;font-weight:500;font-size:1em;color:var(--tinta)}
+.nx-folhas .campo>input:focus{outline:2px solid #3F7D53;outline-offset:-2px}
+.nx-folhas .c-aluno{width:48%}.nx-folhas .c-numero{width:12%}.nx-folhas .c-turma{width:18%}.nx-folhas .c-data{width:21%}
+.nx-folhas .c-disciplina{width:42%}.nx-folhas .c-professor{width:36.5%}.nx-folhas .c-visto{width:21%}
+.nx-folhas .quadro{position:relative;flex:1 1 0;min-height:0;border:.3mm solid #CFE3D4;border-radius:2mm}
+.nx-folhas.pb .quadro{border-color:var(--linha)}
+.nx-folhas .quadro svg{position:absolute;left:1.5mm;top:1.5mm;width:calc(100% - 3mm);height:calc(100% - 3mm)}
+.nx-folhas .legendas{flex:none;padding-top:1.5mm}
+.nx-folhas .legenda{font-size:.94em;display:flex;flex-wrap:wrap;gap:.3mm 3.6mm;margin-top:.6mm}
+.nx-folhas .legenda b{color:var(--v2)}
+.nx-folhas .legenda span,.nx-folhas .porcor span{white-space:nowrap}
+.nx-folhas .pt{display:inline-block;width:.82em;height:.82em;border-radius:50%;border:.2mm solid rgba(0,0,0,.45);vertical-align:-.08em;margin-right:.1em}
+.nx-folhas .pt.cheio{background:#000;border-color:#000}.nx-folhas .pt.livre{background:#fff;border:.35mm solid #000}
+.nx-folhas .amostra{display:inline-block;width:3.4em;height:.8em;vertical-align:-.06em}
+.nx-folhas.cores .so-pb,.nx-folhas.pb .so-cores,.nx-folhas.pb table .pt,.nx-folhas .pecas .so-pb{display:none}
+.nx-folhas.baixo .desenho .corpo{display:grid;grid-template-columns:calc(var(--k)*62mm) minmax(0,1fr);grid-template-rows:auto auto minmax(0,1fr);column-gap:4mm}
+.nx-folhas.baixo .quadro{grid-column:2;grid-row:1/-1}
+.nx-folhas.baixo .desenho .campo{width:100%}
+.nx-folhas.baixo .legendas{padding-top:0;overflow:hidden}
+.nx-folhas.baixo .legenda{gap:.3mm 2.6mm;margin-bottom:1.6mm}
+.nx-folhas.baixo .legenda b{flex:0 0 100%}
+.nx-folhas .cabeca{flex:none;margin-bottom:2.5mm}
+.nx-folhas .cabeca>div{display:flex;flex-wrap:wrap;justify-content:center;align-items:baseline;gap:0 1.6mm;text-align:center}
+.nx-folhas .cabeca h1::after{content:":"}
+.nx-folhas .corrida{display:flex;align-items:flex-end;gap:1.5mm;margin-top:1mm;height:calc(var(--k)*6mm);white-space:nowrap}
+.nx-folhas .corrida b{color:var(--v2)}
+.nx-folhas .corrida span{flex:0 0 calc(var(--k)*20mm);border-bottom:.25mm solid var(--linha);padding:0 1mm;min-height:1.4em;overflow:hidden;font-weight:500}
+.nx-folhas .corrida .l{flex:1 1 0}
+.nx-folhas.baixo .cabeca{display:flex;align-items:flex-end;gap:8mm}
+.nx-folhas.baixo .cabeca>div{justify-content:flex-start;text-align:left;max-width:55%}
+.nx-folhas.baixo .corrida{flex:1 1 0;margin-top:0}
+.nx-folhas .tabelas.duas .corpo{display:grid;grid-template-columns:minmax(0,62fr) minmax(0,38fr);grid-template-rows:minmax(0,1fr);column-gap:6mm}
+.nx-folhas .tabelas.largas .corpo{grid-template-columns:minmax(0,67fr) minmax(0,33fr);column-gap:5mm}
+.nx-folhas .col{min-height:0;min-width:0;height:100%;overflow:hidden}
+.nx-folhas table{border-collapse:collapse;width:100%;font-size:.95em}
+.nx-folhas .junta{margin-top:2mm}
+.nx-folhas th{background:var(--cab);color:var(--cabt);font-weight:700;text-align:left;padding:.8mm 1.5mm;border:.3mm solid var(--cab)}
+.nx-folhas.pb th{border-color:var(--linha)}
+.nx-folhas td{border:.3mm solid var(--linha);padding:.62mm 1.5mm;vertical-align:middle;overflow-wrap:break-word}
+.nx-folhas .par td{background:var(--risca)}
+.nx-folhas .nq{white-space:nowrap}
+.nx-folhas .solto{overflow-wrap:anywhere}
+.nx-folhas .n{width:8mm;text-align:center;font-variant-numeric:tabular-nums}
+.nx-folhas .porcor{display:flex;flex-wrap:wrap;gap:0 2.6mm;font-weight:400}
+.nx-folhas .avisos{list-style:none;font-size:.95em}
+.nx-folhas .avisos li{border-left:1mm solid #1F4E79;background:#F1F5F9;padding:.8mm 2mm;margin-bottom:.9mm}
+.nx-folhas .avisos .yellow{border-color:#B8860B;background:#FBF7EC}
+.nx-folhas .avisos .red{border-color:#B42318;background:#FBF1F0}
+.nx-folhas.pb .avisos li{border-color:#777;background:#F4F4F4}.nx-folhas.pb .avisos .yellow{border-color:#444}.nx-folhas.pb .avisos .red{border-color:#000}
+.nx-folhas .notas div{border-bottom:.3mm solid #9DB5A3;height:calc(var(--k)*8mm)}
+.nx-folhas.pb .notas div{border-color:#8C8C8C}
+.nx-folhas footer{flex:none;padding-top:2.5mm;text-align:center;font-size:.82em;color:#595959;line-height:1.3}
+.nx-folhas .pagina b{color:var(--v1)}
+.nx-folhas .pecas{max-width:210mm;margin:6mm auto;padding:12mm;background:#fff;font-size:9pt}
+@media print{.nx-folhas{transform:none!important;width:auto!important;margin:0!important}.nx-folhas .folha{margin:0;box-shadow:none;break-after:page;break-inside:avoid}.nx-folhas .folha:last-child{break-after:auto}.nx-folhas .campo>input:focus{outline:none;caret-color:transparent}.nx-folhas .pecas{margin:0;max-width:none}}`;
+
+// Opções com que a folha abre: a vista do ecrã e, na cor, a última escolhida neste navegador
+function opcoesDaFolha(modo) {
+  let cor = "cores";
+  try {
+    if (localStorage.getItem("schema_folha") === "pb") cor = "pb";
+  } catch (e) {}
+  return {
+    vista: modo === "tags" ? "etiquetas" : "cabos",
+    cor,
+    valores: {
+      data: hojeTexto()
+    }
+  };
+}
+// As peças e as opções para imprimir pelo menu do navegador, só com o desenho que vai sair
+function folhaNaPagina({
+  nodes,
+  wires,
+  projectName,
+  wireMode
+}) {
+  const op = opcoesDaFolha(wireMode);
+  return {
+    ...pecasDaFolha({
+      nome: projectName,
+      nodes,
+      wires,
+      desenhos: [[op.vista, op.cor]]
+    }),
+    op
+  };
+}
+// Folha completa (HTML autónomo), com os banners da escola. Abre numa janela com a origem do site: todo o texto do
+// esquema passa por esc(), e a política de segurança da própria folha só deixa correr o guião dela
+function geraFolha({
+  nome,
+  nodes,
+  wires,
+  modo
+}) {
+  const {
+    letras
+  } = recursosDaPagina();
+  const bytes = new Uint8Array(12);
+  crypto.getRandomValues(bytes);
+  const nonce = [...bytes].map(b => b.toString(16).padStart(2, "0")).join("");
+  const {
+    html,
+    orientacoes,
+    colunas
+  } = pecasDaFolha({
+    nome,
+    nodes,
+    wires,
+    desenhos: [["cabos", "cores"], ["cabos", "pb"], ["etiquetas", "cores"], ["etiquetas", "pb"]]
+  });
+  const inicial = {
+    ...opcoesDaFolha(modo),
+    orientacoes,
+    colunas
+  };
+  const campoDaBarra = ([id,, rotulo, max]) => max ? `<label>${rotulo}<input data-campo="${id}" maxlength="${max}" autocomplete="off"${id === "numero" ? ' inputmode="numeric"' : ""}></label>` : "";
+  const grupo = (rotulo, botoes) => `<span class="grupo" role="group" aria-label="${rotulo}">${botoes.map(([id, t]) => `<button type="button" id="${id}">${t}</button>`).join("")}</span>`;
   return `<!DOCTYPE html><html lang="pt-PT"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; font-src data:; style-src 'unsafe-inline'; script-src 'nonce-${nonce}'">
 <title>Esquema de Ligações — ${esc(nome)}</title>
 <style>${letras}</style>
-<style id="pagina">@page{size:A4 ${orientacao === "baixo" ? "landscape" : "portrait"};margin:0}</style>
-<style>*{box-sizing:border-box;-webkit-print-color-adjust:exact;print-color-adjust:exact}
-svg text{font-variant-ligatures:none}
-body{margin:0;font-family:${LETRA};color:#1F2A22;font-size:9.5pt;line-height:1.4;background:#E9EDF2}
+<style id="pagina">@page{size:A4;margin:0}</style>
+<style>body{margin:0;display:flow-root;background:#E9EDF2;font-family:${LETRA}}
 .barra{position:sticky;top:0;z-index:5;background:#153C22;color:#fff;padding:10px 16px;display:flex;gap:10px 14px;align-items:center;flex-wrap:wrap;font-size:13px}
 .barra button{font:700 13px ${LETRA};border:1.5px solid #fff;border-radius:8px;padding:8px 14px;background:#fff;color:#153C22;cursor:pointer}
-.barra button.sec{background:transparent;color:#fff}
-.barra button[aria-pressed=true]{background:#EAF2EC;color:#153C22}
-.barra button:focus-visible{outline:3px solid #fff;outline-offset:2px}
-.barra .grupo{display:flex;gap:6px}
-.folha{background:#fff;width:210mm;min-height:297mm;margin:10mm auto;padding:12mm;display:flex;flex-direction:column;box-shadow:0 4px 18px rgba(0,0,0,.12)}
-.baixo .folha{width:297mm;min-height:210mm}
-.folha.desenho{height:297mm}.baixo .folha.desenho{height:210mm}
-header img{display:block;width:172mm;max-width:100%;height:auto;margin:0 auto 3mm}
-h1{font-size:15pt;font-weight:800;color:#153C22;margin:0;text-align:center;line-height:1.2}
-.sub{font-size:12pt;font-weight:700;color:#1E5631;margin:.5mm 0 3mm;text-align:center;overflow-wrap:anywhere}
-.sub small{display:block;font-size:8.5pt;font-weight:400;color:#454F48}
-h2{font-size:11pt;font-weight:700;color:#1E5631;margin:4mm 0 1.5mm;break-after:avoid}
-table{border-collapse:collapse;width:100%}
-table.id{font-size:9pt;margin-bottom:3mm}
-table.id th{background:#EAF2EC;color:#1E5631;text-align:left;font-weight:700;padding:1mm 1.5mm;border:.3mm solid #B9CDBF;white-space:nowrap;width:1%}
-table.id td{padding:0;border:.3mm solid #B9CDBF;height:8mm}
-table.id input{width:100%;height:7.4mm;border:0;padding:0 1.5mm;background:transparent;font:500 9.5pt ${LETRA};color:#1F2A22}
-table.id input:focus{outline:2px solid #3F7D53;outline-offset:-2px}
-.quadro{flex:1 1 0;min-height:60mm;border:.3mm solid #CFE3D4;border-radius:2mm;padding:2mm;display:flex}
-.quadro svg{display:block;width:100%;height:100%}
-.legenda{font-size:8.5pt;margin:2mm 0 0;display:flex;flex-wrap:wrap;gap:.6mm 4mm}
-.legenda b{color:#1E5631}
-.legenda span{white-space:nowrap}
-.pt{display:inline-block;width:2.6mm;height:2.6mm;border-radius:50%;border:.2mm solid rgba(0,0,0,.45);vertical-align:-.3mm}
-table.lista{font-size:8.5pt}
-table.lista thead{display:table-header-group}
-table.lista th{background:#1E5631;color:#fff;font-weight:700;padding:1.2mm 1.5mm;text-align:left;border:.3mm solid #1E5631}
-table.lista td{border:.3mm solid #B9CDBF;padding:1mm 1.5mm;vertical-align:middle;overflow-wrap:anywhere}
-table.lista tr{break-inside:avoid}
-table.lista tbody tr:nth-child(even) td{background:#F4F9F5}
-table.lista .n{width:9mm;text-align:center;font-variant-numeric:tabular-nums}
-.avisos{list-style:none;margin:0;padding:0;font-size:8.5pt}
-.avisos li{border-left:1mm solid #1F4E79;background:#F1F5F9;padding:1mm 2mm;margin-bottom:1mm;break-inside:avoid}
-.avisos li.yellow{border-color:#B8860B;background:#FBF7EC}
-.avisos li.red{border-color:#B42318;background:#FBF1F0}
-.notas{break-inside:avoid}
-.notas div{border-bottom:.3mm solid #9DB5A3;height:8mm}
-footer{margin-top:auto;padding-top:4mm;text-align:center;font-size:7.5pt;color:#595959;break-inside:avoid}
-footer img{display:block;width:172mm;max-width:100%;height:auto;margin:0 auto}
-footer p{margin:.6mm 0 0}
-@media print{body{background:#fff}.barra{display:none}
-.folha{width:auto;margin:0;box-shadow:none;min-height:292mm;-webkit-box-decoration-break:clone;box-decoration-break:clone}
-.baixo .folha{width:auto;min-height:205mm}
-.folha.desenho{height:296mm;min-height:0;overflow:hidden;break-after:page}.baixo .folha.desenho{height:209mm}
-table.id input{outline:none}}</style></head>
-<body class="${orientacao}">
-<div class="barra"><button id="imprimir">Imprimir ou guardar em PDF</button>
-<span class="grupo" role="group" aria-label="Orientação da folha"><button class="sec" id="alto">Ao alto</button><button class="sec" id="baixo">Ao baixo</button></span>
-<span>Preencha a identificação na folha ou deixe-a em branco, para escrever à mão.</span>
-<button class="sec" id="fechar" style="margin-left:auto">Fechar</button></div>
-<section class="folha desenho">${cabecalho}
-<h1>Esquema de Ligações</h1><p class="sub">${esc(nome)}<small>${sub}</small></p>
-<table class="id"><tr><th>Aluno</th><td><input aria-label="Nome do aluno" maxlength="80"></td><th>N.º</th><td style="width:8%"><input aria-label="Número do aluno" maxlength="8"></td><th>Turma</th><td style="width:12%"><input aria-label="Turma" maxlength="20"></td><th>Data</th><td style="width:13%"><input aria-label="Data" maxlength="20" value="${esc(hoje)}"></td><th>Visto</th><td style="width:12%"></td></tr></table>
-<div class="quadro">${svg}</div>
-${legendaCabos ? `<div class="legenda"><b>Cabos:</b>${legendaCabos}</div>` : ""}
-${legendaPinos ? `<div class="legenda"><b>Pinos:</b>${legendaPinos}</div>` : ""}
-${rodape}</section>
-<section class="folha">${cabecalho}
-<h1>Ligações e Material</h1><p class="sub">${esc(nome)}</p>
-${wires.length ? `<h2>Tabela de ligações</h2><table class="lista" id="ligacoes"><thead><tr><th class="n">#</th><th>Cabo</th><th>Origem</th><th>Pino</th><th>Destino</th><th>Pino</th><th>Secção</th><th>Cor real</th><th>Comp.</th></tr></thead><tbody>${ligacoes}</tbody></table>` : ""}
-<h2>Lista de material</h2>
-<table class="lista" id="material"><thead><tr><th class="n">Qt.</th><th>Componente</th><th>Categoria</th></tr></thead><tbody>${componentes.map(c => `<tr><td class="n">${c.qt}</td><td><b>${esc(c.nome)}</b></td><td>${esc(c.cat)}</td></tr>`).join("") || '<tr><td colspan="3">Sem componentes.</td></tr>'}</tbody></table>
-${cabos.length ? `<table class="lista" id="cabos" style="margin-top:2mm"><thead><tr><th class="n">Qt.</th><th>Cabo</th><th>Cor real</th><th>Comprimento total</th></tr></thead><tbody>${cabos.map(c => `<tr><td class="n">${c.qt}</td><td>${textoAWG(c.awg)}</td><td>${corReal(c.cor)}</td><td>${c.cm ? `${num(c.cm)} cm` : "—"}${c.cm && c.semMedida ? ` (${c.semMedida} sem medida)` : ""}</td></tr>`).join("")}</tbody></table>` : ""}
-<h2>Avisos e recomendações</h2>
-${avisos ? `<ul class="avisos">${avisos}</ul>` : "<p>Sem avisos.</p>"}
-<div class="notas"><h2>Notas</h2><div></div><div></div><div></div><div></div></div>
-${rodape}</section>
-<script nonce="${nonce}">(function(){
-var pagina=document.getElementById('pagina');
-function vira(o){document.body.className=o;pagina.textContent='@page{size:A4 '+(o==='baixo'?'landscape':'portrait')+';margin:0}';
-['alto','baixo'].forEach(function(x){document.getElementById(x).setAttribute('aria-pressed',String(x===o));});}
-document.getElementById('alto').addEventListener('click',function(){vira('alto');});
-document.getElementById('baixo').addEventListener('click',function(){vira('baixo');});
-document.getElementById('imprimir').addEventListener('click',function(){window.print();});
-document.getElementById('fechar').addEventListener('click',function(){window.close();});
-vira(document.body.className);
-})();<\/script></body></html>`;
+.barra .grupo{display:flex}
+.barra .grupo button,.barra #fechar{background:transparent;color:#fff}
+.barra .grupo button{padding:8px 12px;border-radius:0;margin-left:-1.5px}
+.barra .grupo button:first-child{border-radius:8px 0 0 8px;margin-left:0}.barra .grupo button:last-child{border-radius:0 8px 8px 0}
+.barra .grupo button[aria-pressed=true]{background:#EAF2EC;color:#153C22}
+.barra button:focus-visible{outline:3px solid #FFD27A;outline-offset:2px;position:relative}
+.barra #fechar{margin-left:auto}
+.barra details{flex:1 1 100%}.barra [hidden]{display:none}
+.barra summary{display:flex;align-items:center;min-height:44px;font-weight:700;cursor:pointer}
+.barra summary::before{content:"";width:8px;height:8px;margin:0 12px 0 4px;border:solid #fff;border-width:0 2px 2px 0;transform:rotate(-45deg)}
+.barra [open]>summary::before{transform:rotate(45deg)}
+.barra summary:focus-visible{outline:3px solid #FFD27A;outline-offset:-2px;border-radius:8px}
+.barra details>div{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px 12px;padding:2px 0 8px}
+.barra label{display:block;font-weight:600}
+.barra label input{display:block;box-sizing:border-box;width:100%;height:44px;margin-top:3px;padding:0 10px;border:1.5px solid #fff;border-radius:8px;background:#fff;color:#1F2A22;font:500 16px ${LETRA}}
+.barra label input:focus-visible{outline:3px solid #FFD27A;outline-offset:1px}
+.barra p{margin:0;flex:1 1 100%;display:flex;flex-wrap:wrap;justify-content:space-between;gap:2px 16px}
+.barra #resumo{font-weight:700}
+@media (pointer:coarse){.barra button{min-height:44px}}
+@media (max-width:760px){.barra{position:static;padding:10px 12px;gap:8px}.barra>*{order:2}.barra button{padding:0 10px}.barra #imprimir{flex:1 1 auto;order:0}.barra #fechar{order:1}.barra details{order:3}.barra p{order:4}.barra .grupo{flex:1 1 calc(50% - 8px)}.barra .grupo button{flex:1 1 0;padding:0 4px}}
+@media print{body{background:#fff}.barra{display:none}}
+${ESTILO_FOLHA}</style></head>
+<body data-projeto="${esc(nome)}" data-inicial="${esc(JSON.stringify(inicial))}">
+<section class="barra" aria-label="Opções da folha"><button type="button" id="imprimir">Imprimir ou guardar em PDF</button>
+${grupo("Vista do desenho", [["cabos", "Cabos"], ["etiquetas", "Etiquetas"]])}
+${grupo("Orientação da folha", [["alto", "Ao alto"], ["baixo", "Ao baixo"]])}
+${grupo("Tamanho do papel", [["a4", "A4"], ["a3", "A3"]])}
+${grupo("Cor", [["cores", "A cores"], ["pb", "Preto e branco"]])}
+<button type="button" id="fechar">Fechar</button>
+<details id="dados" hidden><summary>Preencher a identificação</summary><div>${CAMPOS_DA_FOLHA.map(campoDaBarra).join("")}</div></details>
+<p><span>Preencha a identificação ou deixe-a em branco, para escrever à mão.</span><span id="resumo" role="status"></span></p></section>
+<main class="nx-folhas">${html}</main>
+<script nonce="${nonce}">(${guiaoDaFolha})(${montaFolha});<\/script></body></html>`;
 }
 
 // ═══════════════════════════════════════════════════════════════════
@@ -3054,6 +4525,8 @@ const ESTILOS = `
 .nx-lista span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
 .nx-bola{flex:none;width:12px;height:12px;border-radius:50%;border:1px solid rgba(0,0,0,.45)}
 .nx-recado{padding:6px 9px;border-left:4px solid var(--inst-azul);border-radius:6px;background:var(--inst-azul-claro);color:var(--inst-azul-escuro);font-size:12px;line-height:1.45;overflow-wrap:anywhere}
+button.nx-recado{display:block;width:100%;border-width:0 0 0 4px;font-family:inherit;font-weight:400;text-align:left;cursor:pointer}
+button.nx-recado:hover{filter:brightness(.97)}
 .nx-recado.yellow{border-color:var(--inst-ambar);background:var(--inst-ambar-claro);color:var(--inst-ambar-escuro)}
 .nx-recado.red{border-color:var(--inst-erro);background:var(--inst-erro-claro);color:var(--inst-erro-escuro)}
 .nx-detalhe{border-top:1px solid var(--inst-linha);padding-top:10px}
@@ -3128,7 +4601,9 @@ const ESTILOS = `
 .nx-pinos{display:grid;grid-template-columns:1fr 1fr;gap:16px}
 .nx-pinos.um{grid-template-columns:1fr}
 .nx-pinos h3{display:flex;align-items:center;justify-content:space-between;margin-bottom:6px}
-.nx-linha{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,132px) 36px;gap:5px;margin-bottom:5px}
+.nx-linha{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,132px) auto;gap:5px;margin-bottom:5px}
+.nx-linha>.nx-acoes{display:flex;gap:2px}
+.nx-acoes .nx-ib{min-width:32px;padding:0}
 .nx-app .nx-linha input[type=text]{font-family:var(--nx-mono);font-variant-ligatures:none}
 .nx-app .nx-erro{color:var(--inst-erro);font-size:13px;font-weight:600}
 /* projetos guardados e ajuda */
@@ -3198,22 +4673,20 @@ const ESTILOS = `
 .nx-app input[type=text]:not(.nx-titulo),.nx-app input[type=number],.nx-app input[type=search],.nx-app input[type=color],.nx-app select{height:44px;font-size:16px}
 .nx-titulo{font-size:16px}
 .nx-procura svg{top:13px}
-.nx-linha{grid-template-columns:minmax(0,1fr) minmax(0,140px) 44px}
+.nx-linha{grid-template-columns:minmax(0,1fr) minmax(0,140px) auto}
+.nx-linha>.nx-acoes .nx-ib{min-width:44px}
 .nx-app summary{padding:13px 0}
 .nx-painel{width:296px}
 }
-@media (prefers-reduced-motion:reduce){.nx-app *{animation:none!important;transition:none!important}}
-/* impressão pelo menu do navegador: o desenho inteiro, com o nome do projeto (o botão «Imprimir» dá a folha completa) */
-.nx-papel{display:none}
-@media print{
-@page{margin:12mm}
-.nx-app{display:block;height:auto;background:#fff;-webkit-print-color-adjust:exact;print-color-adjust:exact}
-.nx-app>*{display:none!important}
-.nx-app>.nx-papel{display:block!important}
-.nx-papel h1{margin:0 0 4mm;font-size:16pt;font-weight:800;color:var(--inst-verde-escuro)}
-.nx-papel svg{display:block;width:100%;height:auto;max-height:80vh}
-.nx-papel p{margin:4mm 0 0;padding-top:2mm;border-top:1px solid var(--inst-linha);font-size:8.5pt;color:var(--inst-cinzento)}
+/* nos ecrãs estreitos, os botões de cada pino passam para a linha de baixo */
+@media (max-width:640px){
+.nx-linha{grid-template-columns:minmax(0,1fr) minmax(0,132px);margin-bottom:12px}
+.nx-linha>.nx-acoes{grid-column:1/-1;justify-content:flex-end}
 }
+@media (prefers-reduced-motion:reduce){.nx-app *{animation:none!important;transition:none!important}}
+/* impressão pelo menu do navegador: a folha monta-se ao lado da ferramenta, fora do ecrã, e é ela que se imprime */
+.nx-impressao{position:absolute;left:-99999px;top:0}
+@media print{#root{display:none}.nx-impressao{position:static}}
 `;
 
 // Ícones de traço, na mesma grelha de 24 px. Os das ações comuns são os do Perfboard Designer
@@ -3222,6 +4695,9 @@ const ICONES = {
   ligar: "M7.3 17.5C15 17.5 9 6.5 16.7 6.5M5 15.2a2.3 2.3 0 1 0 0 4.6 2.3 2.3 0 0 0 0-4.6zM19 4.2a2.3 2.3 0 1 0 0 4.6 2.3 2.3 0 0 0 0-4.6z",
   borracha: "M9 20h11M5.2 15.2l8.6-8.6a2 2 0 0 1 2.8 0l2.3 2.3a2 2 0 0 1 0 2.8L11.6 19H8zM10.5 9.9l5.1 5.1",
   mais: "M12 5v14M5 12h14",
+  cima: "M12 19V5M6 11l6-6 6 6",
+  baixo: "M12 5v14M6 13l6 6 6-6",
+  virar: "M12 4v16M8 8.5L4 12l4 3.5M16 8.5l4 3.5-4 3.5M4.5 12H9M15 12h4.5",
   menos: "M5 12h14",
   anular: "M8 5L4 9l4 4M4 9h10a5 5 0 0 1 0 10h-3",
   refazer: "M16 5l4 4-4 4m4-4H10a5 5 0 0 0 0 10h3",
@@ -3516,12 +4992,35 @@ function ListaDePinos({
   onNome,
   onTipo,
   onTira,
+  onMove,
   onJunta,
   onFim
 }) {
   const nomeLado = lado === "L" ? "esquerda" : "direita";
+  // depois de mudar um pino de lugar, o foco acompanha-o, para se poder carregar várias vezes seguidas
+  const caixa = useRef(null),
+    segue = useRef(null);
+  useEffect(() => {
+    if (!segue.current || !caixa.current) return;
+    const {
+      i,
+      acao
+    } = segue.current;
+    segue.current = null;
+    const linha = caixa.current.querySelectorAll(".nx-linha")[i];
+    const botao = linha && (linha.querySelector(`[data-acao="${acao}"]:not(:disabled)`) || linha.querySelector(".nx-acoes button:not(:disabled)"));
+    if (botao) botao.focus();
+  });
+  const move = (i, passo, acao) => {
+    segue.current = {
+      i: i + passo,
+      acao
+    };
+    onMove(i, passo);
+  };
   return /*#__PURE__*/React.createElement("div", {
-    "data-lado": lado
+    "data-lado": lado,
+    ref: caixa
   }, /*#__PURE__*/React.createElement("h3", null, lado === "L" ? "Pinos à esquerda" : "Pinos à direita", /*#__PURE__*/React.createElement("button", {
     type: "button",
     className: "nx-btn",
@@ -3549,7 +5048,31 @@ function ListaDePinos({
   }, PIN_TYPES.map(t => /*#__PURE__*/React.createElement("option", {
     key: t.id,
     value: t.id
-  }, t.label))), /*#__PURE__*/React.createElement("button", {
+  }, t.label))), /*#__PURE__*/React.createElement("span", {
+    className: "nx-acoes"
+  }, /*#__PURE__*/React.createElement("button", {
+    type: "button",
+    className: "nx-ib",
+    "aria-label": `Subir o pino ${p.nome || i + 1}, à ${nomeLado}`,
+    title: "Subir o pino",
+    "data-acao": "subir-pino",
+    disabled: i === 0,
+    onClick: () => move(i, -1, "subir-pino")
+  }, /*#__PURE__*/React.createElement(Icone, {
+    nome: "cima",
+    t: 16
+  })), /*#__PURE__*/React.createElement("button", {
+    type: "button",
+    className: "nx-ib",
+    "aria-label": `Descer o pino ${p.nome || i + 1}, à ${nomeLado}`,
+    title: "Descer o pino",
+    "data-acao": "descer-pino",
+    disabled: i === pinos.length - 1,
+    onClick: () => move(i, 1, "descer-pino")
+  }, /*#__PURE__*/React.createElement(Icone, {
+    nome: "baixo",
+    t: 16
+  })), /*#__PURE__*/React.createElement("button", {
     type: "button",
     className: "nx-ib perigo",
     "aria-label": `Remover o pino ${p.nome || i + 1}`,
@@ -3559,7 +5082,7 @@ function ListaDePinos({
   }, /*#__PURE__*/React.createElement(Icone, {
     nome: "fechar",
     t: 16
-  })))));
+  }))))));
 }
 // ─── Menu da barra superior. itens: { nome, icone, tecla, faz } | { nome, icone, href } | null (separador) ───
 function Menu({
@@ -3852,6 +5375,12 @@ const PINOS_DE_PARTIDA = {
   }
 };
 const SEM_LIGACOES = new Set();
+// a mesma lista com dois lugares trocados
+const trocaLugar = (lista, i, j) => {
+  const copia = [...lista];
+  [copia[i], copia[j]] = [copia[j], copia[i]];
+  return copia;
+};
 function Criador({
   tipo,
   nomeInicial,
@@ -3975,6 +5504,7 @@ function Criador({
       tipo: v
     }),
     onTira: i => muda(l, ps => ps.filter((_, j) => j !== i)),
+    onMove: (i, passo) => muda(l, ps => trocaLugar(ps, i, i + passo)),
     onJunta: () => muda(l, ps => [...ps, {
       nome: "Pino",
       tipo: "digital"
@@ -4006,6 +5536,7 @@ function EditorDePinos({
   onNome,
   onTipo,
   onTira,
+  onMove,
   onJunta,
   onFim,
   onClose
@@ -4032,7 +5563,7 @@ function EditorDePinos({
     style: {
       marginBottom: 12
     }
-  }, "S\xF3 muda este componente no esquema; a biblioteca fica como est\xE1. Remover um pino apaga os cabos desse pino."), /*#__PURE__*/React.createElement("div", {
+  }, "S\xF3 muda este componente no esquema; a biblioteca fica como est\xE1. Remover um pino apaga os cabos desse pino; ao mudar um pino de lugar, os cabos acompanham-no."), /*#__PURE__*/React.createElement("div", {
     className: "nx-pinos"
   }, ["L", "R"].map(l => /*#__PURE__*/React.createElement(ListaDePinos, {
     key: l,
@@ -4041,6 +5572,7 @@ function EditorDePinos({
     onNome: (i, v) => onNome(l, i, v),
     onTipo: (i, v) => onTipo(l, i, v),
     onTira: i => onTira(l, i),
+    onMove: (i, passo) => onMove(l, i, passo),
     onJunta: () => onJunta(l),
     onFim: onFim
   }))));
@@ -4138,7 +5670,7 @@ function AbrirProjeto({
   }))))));
 }
 // ─── Ajuda: teclas e gestos ───
-const TECLAS = [["Ferramentas", [["V", "Selecionar"], ["L", "Ligar pinos"], ["E", "Borracha"], ["0", "Adicionar componente"], ["Esc", "Cancelar ou tirar a seleção"]]], ["Edição", [["Ctrl+Z", "Anular"], ["Ctrl+Y", "Refazer"], ["Ctrl+D", "Duplicar o componente"], ["F2", "Mudar o nome"], ["Delete", "Apagar o que está selecionado"], ["Setas", "Mover o componente 10 px (com Shift, 1 px)"]]], ["Vista", [["A", "Ajustar o desenho à tela"], ["+ e −", "Aproximar e afastar"], ["T", "Trocar entre cabos e etiquetas"]]], ["Projeto", [["Ctrl+S", "Guardar"], ["Ctrl+Shift+S", "Guardar como"], ["Ctrl+P", "Imprimir o esquema"], ["?", "Esta ajuda"]]]];
+const TECLAS = [["Ferramentas", [["V", "Selecionar"], ["L", "Ligar pinos"], ["E", "Borracha"], ["0", "Adicionar componente"], ["Esc", "Cancelar ou tirar a seleção"]]], ["Edição", [["Ctrl+Z", "Anular"], ["Ctrl+Y", "Refazer"], ["Ctrl+D", "Duplicar o componente"], ["F2", "Mudar o nome"], ["R", "Virar o componente (trocar os pinos de lado)"], ["Delete", "Apagar o que está selecionado"], ["Setas", "Mover o componente 10 px (com Shift, 1 px)"]]], ["Vista", [["A", "Ajustar o desenho à tela"], ["+ e −", "Aproximar e afastar"], ["T", "Trocar entre cabos e etiquetas"]]], ["Projeto", [["Ctrl+S", "Guardar"], ["Ctrl+Shift+S", "Guardar como"], ["Ctrl+P", "Imprimir o esquema"], ["?", "Esta ajuda"]]]];
 function Ajuda({
   onClose
 }) {
@@ -4180,6 +5712,8 @@ const CABO_INICIAL = {
   // vazio: o nome sai dos pinos ligados
   color: null,
   // null: a cor segue o tipo de ligação
+  escolhida: false,
+  // a cor acabou de ser escolhida: vale para o próximo cabo, seja ele qual for
   awg: 22,
   realColor: "",
   // vazio: segue a cor do desenho (preto na massa, vermelho na alimentação)
@@ -4467,7 +6001,7 @@ function EsquemasApp() {
     const naVista = c => c.x >= vx + 6 && c.y >= vy + 6 && c.x + w <= vx + vw - 6 && c.y + h <= vy + vh - 6;
     let fora = null;
     // primeiro com espaço para os nomes dos cabos; se não couber na vista, mais junto
-    for (const [fx, fy] of [[120, 36], [70, 28]]) {
+    for (const [fx, fy] of [[140, 36], [70, 28]]) {
       const livre = (x, y) => !nodes.some(m => x < m.x + getBlockWidth(m) + fx && x + w + fx > m.x && y < m.y + getBlockHeight(m) + fy && y + h + fy > m.y);
       for (let r = 0; r <= 50; r++) {
         const anel = [];
@@ -4553,6 +6087,25 @@ function EsquemasApp() {
       no: copia.id
     });
   };
+  // Troca os pinos de lado, com os cabos agarrados: um módulo à esquerda da placa fica com os pinos virados para ela
+  const vira = nid => {
+    const outro = lado => lado === "L" ? "R" : "L";
+    memoriza();
+    setNodes(ns => ns.map(n => n.id === nid ? {
+      ...n,
+      pinsL: n.pinsR || [],
+      pinsR: n.pinsL || [],
+      pinsLTypes: n.pinsRTypes || [],
+      pinsRTypes: n.pinsLTypes || []
+    } : n));
+    setWires(ws => ws.map(w => w.srcNode === nid || w.dstNode === nid ? {
+      ...w,
+      srcSide: w.srcNode === nid ? outro(w.srcSide) : w.srcSide,
+      dstSide: w.dstNode === nid ? outro(w.dstSide) : w.dstSide
+    } : w));
+    setWireStart(null);
+    setSobre(null);
+  };
   const moveNo = (nid, dx, dy) => {
     memorizaEdicao(`mover:${nid}`, 900);
     setNodes(ns => ns.map(n => n.id === nid ? {
@@ -4619,7 +6172,8 @@ function EsquemasApp() {
       return;
     }
     const label = cabo.label.trim() || generateTag(na, a.side, a.idx, nb, b.side, b.idx);
-    const color = cabo.color || corAutomatica(label, wires);
+    // uma cor escolhida vale sempre para o primeiro cabo; nos seguintes, só para os sinais simples
+    const color = cabo.color && (cabo.escolhida || !temCorPropria(label)) ? cabo.color : corAutomatica(label, wires);
     const novo = {
       id: uid(),
       srcNode: a.nodeId,
@@ -4638,6 +6192,16 @@ function EsquemasApp() {
     };
     memoriza();
     setWires(ws => [...ws, novo]);
+    // um erro que danifica material diz-se logo; os outros ficam no painel
+    const graves = ws => calculaAvisos(nodes, ws).filter(x => x.severity === "red" && x.fio);
+    const antes = new Set(graves(wires).map(x => x.fio + x.msg));
+    const grave = graves([...wires, novo]).find(x => !antes.has(x.fio + x.msg));
+    if (grave) showNotice("erro", `${grave.titulo}. ${grave.msg}`, 12000);
+    setCabo(c => ({
+      ...c,
+      label: "",
+      escolhida: false
+    })); // o nome era só para este cabo
   };
   const mudaFio = (id, campo, valor, aEscrever) => {
     if (aEscrever) memorizaEdicao(`fio:${id}:${campo}`);else memoriza();
@@ -4682,6 +6246,26 @@ function EsquemasApp() {
       } : w;
     }));
     mudaPinos(nid, lado, (ps, ts) => [ps.filter((_, j) => j !== i), ts.filter((_, j) => j !== i)]);
+    setWireStart(null);
+    setSobre(null);
+  };
+  const movePino = (nid, lado, i, passo) => {
+    const no = nodes.find(n => n.id === nid);
+    const j = i + passo;
+    if (!no || j < 0 || j >= ((lado === "L" ? no.pinsL : no.pinsR) || []).length) return;
+    memoriza();
+    // os cabos guardam o pino pela posição: acompanham o pino que muda de lugar
+    const vai = (node, side, idx) => node === nid && side === lado ? idx === i ? j : idx === j ? i : idx : idx;
+    setWires(ws => ws.map(w => {
+      const a = vai(w.srcNode, w.srcSide, w.srcIdx),
+        b = vai(w.dstNode, w.dstSide, w.dstIdx);
+      return a === w.srcIdx && b === w.dstIdx ? w : {
+        ...w,
+        srcIdx: a,
+        dstIdx: b
+      };
+    }));
+    mudaPinos(nid, lado, (ps, ts) => [trocaLugar(ps, i, j), trocaLugar(ps.map((_, k) => ts[k] || "other"), i, j)]);
     setWireStart(null);
     setSobre(null);
   };
@@ -4990,12 +6574,13 @@ function EsquemasApp() {
     showNotice("nota", "O esquema está vazio: adicione primeiro um componente.", 3500);
     return true;
   };
+  // Com a tela clara, a imagem sai com fundo branco e sem grelha, pronta para um relatório; com a escura, como no ecrã
   const desenhoExportado = () => desenhoEmTexto({
     nodes,
     wires,
     modo: wireMode,
-    tema: TEMAS[tela],
-    grelha: true,
+    tema: tela === "escura" ? TEMAS.escura : TEMAS.papel,
+    fundo: tela === "escura" ? "grelha" : "liso",
     letras: recursosDaPagina().letras
   });
   const exportSVG = () => {
@@ -5028,7 +6613,8 @@ function EsquemasApp() {
     descarrega(new Blob([geraFolha({
       nome: projectName,
       nodes,
-      wires
+      wires,
+      modo: wireMode
     })], {
       type: "text/html"
     }), `${nomeFicheiro(projectName)}_esquema.html`);
@@ -5038,7 +6624,8 @@ function EsquemasApp() {
     const folha = geraFolha({
       nome: projectName,
       nodes,
-      wires
+      wires,
+      modo: wireMode
     });
     const win = window.open("", "_blank");
     if (!win) {
@@ -5048,27 +6635,48 @@ function EsquemasApp() {
     win.document.write(folha);
     win.document.close();
   };
-  // Impressão pelo menu do navegador (ou Ctrl+P): o desenho inteiro, e não só a parte que está à vista
-  const papelRef = useRef(null);
+  // Impressão pelo menu do navegador: a mesma folha, montada na própria página enquanto ela se imprime
   useEffect(() => {
-    const prepara = () => {
-      const e = estadoRef.current;
-      const desenho = desenhoEmTexto({
-        nodes: e.nodes,
-        wires: e.wires,
-        modo: e.wireMode,
-        tema: TEMAS.papel
-      });
-      papelRef.current.innerHTML = `<h1>${esc(e.projectName || "Esquema de ligações")}</h1>${e.nodes.length ? desenho.texto : ""}` + `<p>Nexus ESECCinfãesCTE · Esquemas de Ligação v${VERSAO} · ES/3 Prof. Dr. Flávio F. Pinto Resende · Desenvolvido por Avelino A. Colaço</p>`;
-    };
+    // os banners ficam já carregados: entre o pedido de impressão e a folha não há tempo para esperar por eles
+    const {
+      cabecalho,
+      rodape
+    } = recursosDaPagina().imagens;
+    const banners = [cabecalho, rodape].filter(Boolean).map(src => Object.assign(new Image(), {
+      src
+    }));
+    let caixa = null;
     const limpa = () => {
-      papelRef.current.innerHTML = "";
+      if (caixa) caixa.remove();
+      caixa = null;
+    };
+    const prepara = () => {
+      limpa();
+      const e = estadoRef.current;
+      const {
+        orientacoes,
+        colunas,
+        html,
+        op
+      } = folhaNaPagina(e);
+      caixa = document.createElement("div");
+      caixa.className = "nx-impressao";
+      caixa.innerHTML = `<style>${ESTILO_FOLHA}@page{size:A4 ${orientacoes[op.vista] === "baixo" ? "landscape" : "portrait"};margin:0}</style><div class="nx-folhas">${html}</div>`;
+      document.body.appendChild(caixa);
+      montaFolha(caixa.lastChild, {
+        ...op,
+        papel: "a4",
+        orientacao: orientacoes[op.vista],
+        colunas
+      });
     };
     window.addEventListener("beforeprint", prepara);
     window.addEventListener("afterprint", limpa);
     return () => {
       window.removeEventListener("beforeprint", prepara);
       window.removeEventListener("afterprint", limpa);
+      limpa();
+      banners.length = 0;
     };
   }, []);
 
@@ -5218,6 +6826,7 @@ function EsquemasApp() {
       delete: apagaSelecao,
       backspace: apagaSelecao,
       f2: () => sel && sel.no && comecaNome(sel.no),
+      r: () => sel && sel.no && vira(sel.no),
       v: () => mudaFerramenta("select"),
       l: () => mudaFerramenta("wire"),
       e: () => mudaFerramenta("eraser"),
@@ -5552,6 +7161,23 @@ function EsquemasApp() {
   // Avisos: não dependem da posição dos componentes, por isso não se recalculam durante um arrasto
   const nosParaAvisos = useEstavel(nodes, iguaisSemPosicao);
   const avisos = useMemo(() => calculaAvisos(nosParaAvisos, wires), [nosParaAvisos, wires]);
+  const gruposDeAvisos = useMemo(() => agrupaAvisos(avisos), [avisos]);
+  // Clicar num aviso mostra o cabo ou o componente; se forem vários, cada clique passa ao seguinte
+  const mostraAlvo = alvos => {
+    const i = sel ? alvos.findIndex(a => a.fio ? a.fio === sel.fio : a.no === sel.no) : -1;
+    const a = alvos[(i + 1) % alvos.length];
+    const w = a.fio && wires.find(x => x.id === a.fio);
+    const ids = w ? [w.srcNode, w.dstNode] : [a.no];
+    const {
+      zoom: z,
+      pan: p
+    } = vistaRef.current;
+    const medida = medeTela();
+    const fora = nodes.some(n => ids.includes(n.id) && (n.x < -p.x || n.y < -p.y || n.x + getBlockWidth(n) > medida.w / z - p.x || n.y + getBlockHeight(n) > medida.h / z - p.y));
+    mudaFerramenta("select");
+    setSel(a);
+    if (fora) fitView();
+  };
   const noSel = sel && sel.no ? nodes.find(n => n.id === sel.no) : null;
   const fioSel = sel && sel.fio ? wires.find(w => w.id === sel.fio) : null;
   const nomeDe = id => (nodes.find(n => n.id === id) || {}).name || "?";
@@ -5571,7 +7197,7 @@ function EsquemasApp() {
     const pinoFim = sobre && sobre.pino && !mesmoPino(sobre.pino, wireStart) ? sobre.pino : null;
     const noFim = pinoFim && nodes.find(n => n.id === pinoFim.nodeId);
     const p2 = noFim ? getPinPos(noFim, pinoFim.side, pinoFim.idx) : cursor;
-    const cor = cabo.color ? ajustaCor(cabo.color, tema.fundo, 3) : tema.realce;
+    const cor = cabo.color ? ajustaCor(corNoTema(cabo.color, tema), tema.fundo, 3) : tema.realce;
     const lado2 = noFim ? pinoFim.side : p2 && p2.x > p1.x ? "L" : "R";
     return /*#__PURE__*/React.createElement("g", {
       pointerEvents: "none"
@@ -5707,9 +7333,13 @@ function EsquemasApp() {
     setCabo({
       ...cabo,
       color: cor,
+      escolhida: cor !== null,
       label: c ? c.label : cor === null ? "" : cabo.label
     })
-  }), /*#__PURE__*/React.createElement("details", null, /*#__PURE__*/React.createElement("summary", null, "Propriedades do cabo"), /*#__PURE__*/React.createElement("div", {
+  }), (cabo.label.trim() || cabo.color) && /*#__PURE__*/React.createElement("p", {
+    className: "nx-nota",
+    "data-nota": "proximo"
+  }, cabo.label.trim() ? "O nome vale só para o próximo cabo. " : "", cabo.color ? cabo.escolhida ? "A cor continua depois nos sinais simples." : "A cor continua nos sinais simples. A alimentação, o GND e os barramentos têm a da legenda." : ""), /*#__PURE__*/React.createElement("details", null, /*#__PURE__*/React.createElement("summary", null, "Propriedades do cabo"), /*#__PURE__*/React.createElement("div", {
     style: {
       marginTop: 8
     }
@@ -5735,7 +7365,7 @@ function EsquemasApp() {
     }, noSel.name), /*#__PURE__*/React.createElement("div", {
       className: "nx-nota"
     }, `${noSel.cat} · ${plural(nL + nR, "pino", "pinos")} · ${plural(ligacoes.length, "ligação", "ligações")}`)), /*#__PURE__*/React.createElement("div", {
-      className: "nx-par tres"
+      className: "nx-par"
     }, /*#__PURE__*/React.createElement("button", {
       type: "button",
       className: "nx-btn",
@@ -5752,6 +7382,12 @@ function EsquemasApp() {
         id: noSel.id
       })
     }, "Pinos"), /*#__PURE__*/React.createElement("button", {
+      type: "button",
+      className: "nx-btn",
+      title: "Trocar os pinos de lado, com os cabos (R)",
+      "data-acao": "virar",
+      onClick: () => vira(noSel.id)
+    }, "Virar"), /*#__PURE__*/React.createElement("button", {
       type: "button",
       className: "nx-btn",
       title: "Duplicar (Ctrl+D)",
@@ -5776,7 +7412,10 @@ function EsquemasApp() {
           background: w.color
         }
       }), /*#__PURE__*/React.createElement("b", null, w.label || "—"), /*#__PURE__*/React.createElement("span", null, "→ ", daqui ? `${nomeDe(w.dstNode)} · ${pinoDe(w.dstNode, w.dstSide, w.dstIdx)}` : `${nomeDe(w.srcNode)} · ${pinoDe(w.srcNode, w.srcSide, w.srcIdx)}`)));
-    }))));
+    })), avisos.filter(a => a.no === noSel.id && a.severity !== "info").map((a, i) => /*#__PURE__*/React.createElement("div", {
+      key: i,
+      className: "nx-recado " + a.severity
+    }, a.msg))));
   };
   const painelDoFio = () => {
     const deste = avisos.filter(a => a.fio === fioSel.id);
@@ -6158,21 +7797,26 @@ function EsquemasApp() {
     title: "Apagar tudo o que est\xE1 na tela",
     "data-acao": "limpar",
     onClick: limpaTudo
-  }, "Limpar tudo"))), avisos.length > 0 && /*#__PURE__*/React.createElement("section", {
+  }, "Limpar tudo"))), gruposDeAvisos.length > 0 && /*#__PURE__*/React.createElement("section", {
     "data-sec": "avisos"
   }, /*#__PURE__*/React.createElement("h2", null, "Avisos ", /*#__PURE__*/React.createElement("span", {
     className: "n"
-  }, avisos.length)), /*#__PURE__*/React.createElement("div", {
+  }, gruposDeAvisos.length)), /*#__PURE__*/React.createElement("div", {
     className: "nx-pilha",
     style: {
       gap: 6
     }
-  }, avisos.slice(0, 40).map((a, i) => /*#__PURE__*/React.createElement("div", {
-    key: i,
-    className: "nx-recado " + a.severity
-  }, /*#__PURE__*/React.createElement("b", null, a.titulo, ":"), " ", a.msg)), avisos.length > 40 && /*#__PURE__*/React.createElement("p", {
+  }, gruposDeAvisos.slice(0, 40).map(a => /*#__PURE__*/React.createElement("button", {
+    type: "button",
+    key: a.severity + a.msg,
+    className: "nx-recado " + a.severity,
+    title: a.alvos.length > 1 ? "Mostrar no esquema, um de cada vez" : "Mostrar no esquema",
+    onClick: () => mostraAlvo(a.alvos)
+  }, a.severity === "red" && /*#__PURE__*/React.createElement("b", {
+    className: "grave"
+  }, "Corrigir. "), /*#__PURE__*/React.createElement("b", null, a.titulos.join(", "), ":"), " ", a.msg)), gruposDeAvisos.length > 40 && /*#__PURE__*/React.createElement("p", {
     className: "nx-nota"
-  }, `Mais ${avisos.length - 40} na folha impressa.`))), /*#__PURE__*/React.createElement("details", {
+  }, `Mais ${gruposDeAvisos.length - 40} na folha impressa.`))), /*#__PURE__*/React.createElement("details", {
     className: "nx-detalhe"
   }, /*#__PURE__*/React.createElement("summary", null, "Legenda dos pinos"), /*#__PURE__*/React.createElement("div", {
     className: "nx-legenda"
@@ -6281,6 +7925,14 @@ function EsquemasApp() {
   })), /*#__PURE__*/React.createElement("button", {
     type: "button",
     className: "nx-ib",
+    "aria-label": "Virar",
+    "data-acao": "virar-rapido",
+    onClick: () => vira(noSel.id)
+  }, /*#__PURE__*/React.createElement(Icone, {
+    nome: "virar"
+  })), /*#__PURE__*/React.createElement("button", {
+    type: "button",
+    className: "nx-ib",
     "aria-label": "Duplicar",
     onClick: () => duplica(noSel.id)
   }, /*#__PURE__*/React.createElement(Icone, {
@@ -6353,9 +8005,6 @@ function EsquemasApp() {
   }, " (c\xF3pia autom\xE1tica \xE0s ", copiaAs, ")")), /*#__PURE__*/React.createElement("span", {
     className: "credito"
   }, "ES/3 Prof. Dr. Fl\xE1vio F. Pinto Resende, Avelino A. Cola\xE7o. Esquemas v", VERSAO)), /*#__PURE__*/React.createElement("div", {
-    className: "nx-papel",
-    ref: papelRef
-  }), /*#__PURE__*/React.createElement("div", {
     className: "nx-avisos",
     "aria-live": "assertive"
   }, aviso && /*#__PURE__*/React.createElement("div", {
@@ -6390,6 +8039,7 @@ function EsquemasApp() {
       mudaPinos(janela.id, l, (ps, ts) => [ps, ps.map((_, j) => j === i ? v : ts[j] || "other")]);
     },
     onTira: (l, i) => tiraPino(janela.id, l, i),
+    onMove: (l, i, passo) => movePino(janela.id, l, i, passo),
     onJunta: l => {
       memoriza();
       mudaPinos(janela.id, l, (ps, ts) => [[...ps, "Pino"], [...ps.map((_, j) => ts[j] || "other"), "digital"]]);
