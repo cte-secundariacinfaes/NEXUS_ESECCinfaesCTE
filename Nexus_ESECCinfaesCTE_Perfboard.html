@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="nexus-version" content="Perfboard v4.1 · Nexus ESECCinfãesCTE">
+<meta name="nexus-version" content="Perfboard v4.2 · Nexus ESECCinfãesCTE">
 <meta name="author" content="Avelino A. Colaço">
 <title>Perfboard Designer · Nexus ESECCinfãesCTE</title>
 <!-- Identidade institucional (CODEX 2026/2027 · v3.9.0): favicon embebido; ícones do ecrã principal e manifesto em assets/identidade/icones -->
@@ -375,7 +375,7 @@ const { useState, useRef, useCallback, useEffect, useMemo } = React;
 // ═══════════════════════════════════════════════════════════════════
 const HS = 22, HR = 3.2, PR = 5.5, BP = 22;
 // Versão do programa e do formato dos ficheiros de projeto (o formato 4 lê o 3)
-const VERSAO = "4.1";
+const VERSAO = "4.2";
 const VERSAO_FORMATO = 4;
 // Limites do zoom, iguais nos botões, na roda do rato e na pinça
 const ZOOM_MIN = 0.2, ZOOM_MAX = 3;
@@ -603,6 +603,7 @@ const TOOLS = [
 const ORDEM_MATERIAL = [
     "library",
     "ic",
+    "suporte",
     "resistor",
     "capacitor",
     "led",
@@ -661,7 +662,7 @@ const dip = (n, h, nome) => ({
     chanfro: true,
     pins: pinosDIP(n / 2, h),
 });
-const fila = (id, name, cat, pre, bodyColor, nomes) => ({
+const fila = (id, name, cat, pre, bodyColor, nomes, mais) => ({
     id,
     name,
     cat,
@@ -670,8 +671,20 @@ const fila = (id, name, cat, pre, bodyColor, nomes) => ({
     bodyColor,
     pre,
     pins: umaFila(nomes),
+    ...mais,
 });
 const lista = (texto) => texto.split(" ");
+// Componente de 2 pinos, com a distância entre eles à escolha («intervalo», em furos)
+const doisPinos = (id, name, cat, pre, bodyColor, entre, nomes, mais) => ({
+    ...fila(id, name, cat, pre, bodyColor, nomes, mais),
+    w: entre + 1,
+    pins: [
+        { r: 0, c: 0, n: nomes[0] },
+        { r: 0, c: entre, n: nomes[1] },
+    ],
+    intervalo: true,
+});
+const CONFIRME = "A ordem muda com o fabricante: confirme na folha de dados.";
 const PRESET_LIBRARY = [
     dip(8, 4),
     dip(14, 4),
@@ -719,8 +732,75 @@ const PRESET_LIBRARY = [
     fila("uno_digitais_0", "UNO: digitais 0 a 7", "Arduino UNO, por barras", "J", "#006d77", lista("D0 D1 D2 D3 D4 D5 D6 D7")),
     fila("uno_digitais_8", "UNO: digitais 8 a 13", "Arduino UNO, por barras", "J", "#006d77", lista("D8 D9 D10 D11 D12 D13 GND REF SDA SCL")),
     fila("rele_3", "Módulo de relé (3 pinos)", "Módulos", "K", "#2244aa", lista("VCC GND IN")),
-    fila("oled_4", "OLED I2C (4 pinos)", "Módulos", "U", "#111111", lista("GND VCC SCL SDA")),
+    fila("oled_4", "OLED I2C (4 pinos)", "Módulos", "U", "#111111", lista("GND VCC SCL SDA"), {
+        ordens: [
+            ["GND VCC SCL SDA", ""],
+            ["VCC GND SCL SDA", ""],
+        ],
+        nota: "Há ecrãs com a alimentação trocada: confirme os nomes impressos na placa.",
+    }),
+    fila("rc522_8", "Leitor RFID RC522 (8 pinos)", "Módulos", "J", "#1d3f8f", lista("SDA SCK MOSI MISO IRQ GND RST 3V3"), { nota: "Alimentação a 3,3 V, nunca a 5 V." }),
+    fila("hcsr04_4", "Sensor HC-SR04 (4 pinos)", "Módulos", "U", "#1b5e9b", lista("VCC TRIG ECHO GND")),
+    fila("lcd_i2c_4", "LCD com I2C (4 pinos)", "Módulos", "U", "#1b5e20", lista("GND VCC SDA SCL")),
+    fila("dht11_4", "Sensor DHT11 (4 pinos)", "Módulos", "U", "#1565a5", lista("VCC DATA NC GND")),
+    fila("dht11_3", "Módulo DHT11 (3 pinos)", "Módulos", "U", "#1565a5", lista("VCC DATA GND"), {
+        ordens: [
+            ["VCC DATA GND", ""],
+            ["GND DATA VCC", ""],
+            ["GND VCC DATA", ""],
+        ],
+        nota: "A ordem muda com o módulo: confirme os nomes impressos na placa.",
+    }),
+    fila("to92", "Transístor TO-92", "Potência", "Q", "#2b2b2b", lista("C B E"), {
+        forma: "to92",
+        mm: [5, 4.2],
+        exemplo: "Ex.: BC337",
+        ordens: [
+            ["C B E", "BC337, BC547"],
+            ["E B C", "PN2222A, 2N3904"],
+            ["S G D", "2N7000"],
+        ],
+        nota: `De frente para a face plana, da esquerda para a direita. ${CONFIRME}`,
+    }),
+    fila("to220", "TO-220 de 3 pinos", "Potência", "Q", "#333333", lista("G D S"), {
+        forma: "to220",
+        mm: [10.2, 4.5],
+        exemplo: "Ex.: IRLZ44N",
+        ordens: [
+            ["G D S", "IRLZ44N"],
+            ["B C E", "TIP120"],
+            ["ADJ OUT IN", "LM317"],
+        ],
+        nota: `De frente para as letras, com a aba por trás. ${CONFIRME}`,
+    }),
     fila("to220_7805", "Regulador 7805", "Potência", "U", "#333333", lista("IN GND OUT")),
+    doisPinos("buzzer_12", "Buzzer de 12 mm", "Interface", "BZ", "#3a3a3a", 3, lista("+ −"), {
+        forma: "redondo",
+        mm: [12, 12],
+        exemplo: "Ex.: passivo, 5 V",
+    }),
+    {
+        id: "display7_056",
+        name: "Display de 7 segmentos (14 mm)",
+        cat: "Interface",
+        w: 5,
+        h: 7,
+        bodyColor: "#3a3a3a",
+        pre: "DS",
+        forma: "caixa",
+        mm: [12.6, 19],
+        exemplo: "Ex.: cátodo comum",
+        nota: "Um algarismo de 0,56 polegadas. Os dois pinos COM são o mesmo comum.",
+        pins: duasFilas(lista("e d COM c dp"), lista("g f COM a b"), 7),
+    },
+    doisPinos("ldr", "Fotorresistência (LDR)", "Passivos", "R", "#b5651d", 2, lista("1 2"), {
+        exemplo: "Ex.: GL5528",
+    }),
+    doisPinos("ntc", "Termístor NTC", "Passivos", "R", "#1f6f5c", 2, lista("1 2"), { exemplo: "Ex.: 10 kΩ" }),
+    doisPinos("bobina", "Bobina", "Passivos", "L", "#5d4037", 4, lista("1 2"), { exemplo: "Ex.: 100 µH" }),
+    doisPinos("dois_pinos", "Componente de 2 pinos", "Genérico", "U", "#444444", 3, lista("1 2"), {
+        exemplo: "Ex.: fusível de 1 A",
+    }),
     {
         id: "trimmer",
         name: "Potenciómetro de ajuste",
@@ -1163,7 +1243,7 @@ const CHAVE_BIBLIOTECA = "perfboard_custom_library";
 const CHAVE_PLACAS = "perfboard_custom_boards";
 const CHAVE_AUTO_VISTA = "perfboard_auto_vista"; // data da cópia automática que já foi oferecida
 const CHAVE_BANCADA = "perfboard_bancada"; // "escura", se foi essa a escolha para a bancada
-const CHAVE_FOLHA = "perfboard_folha"; // opções da impressão: { verso, real }
+const CHAVE_FOLHA = "perfboard_folha"; // opções da impressão e identificação do aluno
 // Identificador desta abertura da página: distingue a cópia automática de outra sessão
 const SESSAO = `${Date.now().toString(36)}${Math.random().toString(36).slice(2, 8)}`;
 // Escreve a cópia automática e devolve a data com que ficou (null se o navegador recusar).
@@ -1405,7 +1485,45 @@ const pinoUm = (pinos) => pinos.find((p) => p.n === "1") || (pinos.some((p) => p
 // O que se escreve no corpo: a referência e o valor (ou, sem valor, o nome)
 const textoDoCorpo = (comp) => [comp.label, comp.valor || comp.nome].filter(Boolean).join(" ");
 // Nos LED e nos díodos, o primeiro terminal é o ânodo. Os da v3.x não tinham essa regra: não se inventa o polo
-const temPolos = (comp) => (comp.type === "led" || comp.type === "diode") && comp.valor !== undefined;
+// Um condensador só os tem se for marcado como polarizado (eletrolítico ou de tântalo): o primeiro terminal é o positivo
+const temPolos = (comp) => comp.type === "capacitor"
+    ? comp.polar === true
+    : (comp.type === "led" || comp.type === "diode") && comp.valor !== undefined;
+const nomesDosPolos = (comp) => !temPolos(comp) ? ["", ""] : comp.type === "capacitor" ? ["+", "−"] : ["ânodo", "cátodo"];
+const nomeDe2T = (comp) => comp.type === "capacitor" && comp.polar ? "Condensador eletrolítico" : NOMES[comp.type];
+// Integrado de duas filas iguais, ou módulo com duas filas de pinos: podem ir num suporte. Devolve o que se compra:
+// { nome, valor, n } (null se não se usa suporte)
+function suporteDe(comp) {
+    if ((comp.type !== "ic" && comp.type !== "library") || comp.rot === undefined || comp.mm)
+        return null;
+    const deitado = comp.rot % 180 === 0;
+    const filas = new Map();
+    pinosDe(comp).forEach((p) => {
+        const k = deitado ? p.r : p.c;
+        filas.set(k, (filas.get(k) || 0) + 1);
+    });
+    const [a, b] = [...filas.keys()].sort((x, y) => x - y);
+    if (filas.size !== 2 || filas.get(a) !== filas.get(b) || filas.get(a) < 3)
+        return null;
+    const n = filas.get(a);
+    return comp.type === "ic" || comp.chanfro
+        ? { nome: `Suporte DIP, ${2 * n} pinos`, valor: `${numeroPT((b - a) * 2.54, 2)} mm`, n: 1 }
+        : { nome: `Barra de pinos fêmea, ${n} pinos`, valor: "", n: 2 };
+}
+// Retângulo do corpo, nas unidades do desenho: serve para saber o que está por cima de quê
+function corpoReal(comp) {
+    if (comp.type === "terminal")
+        return corpoDoBloco(comp);
+    if (comp.type === "header") {
+        const cx = caixaDe(comp);
+        const a = hp(cx.r0, cx.c0), b = hp(cx.r1, cx.c1);
+        return { x: a.x - HS / 2, y: a.y - HS / 2, w: b.x - a.x + HS, h: b.y - a.y + HS };
+    }
+    const k = corpoDe(comp);
+    return { x: k.x0, y: k.y0, w: k.lw, h: k.lh };
+}
+// Os componentes cujo corpo é maior do que o retângulo dos pinos: tapam furos à volta e podem sair da placa
+const saiDosPinos = (comp) => comp.type === "terminal" || (comp.type === "library" && !!comp.mm);
 const textoDe2T = (comp) => [comp.label, comp.valor].filter(Boolean).join(" ");
 // Componentes com corpo retangular
 const TIPOS_AREA = ["ic", "library", "header", "terminal"];
@@ -1589,8 +1707,8 @@ function distCorpo(comp, x, y) {
         const meia = Math.max(8, String(comp.text || "").length * 2.8);
         return Math.min(Math.hypot(x - a.x, y - a.y), distRetangulo(x, y, a.x - meia, a.y - 18, a.x + meia, a.y - 6));
     }
-    if (comp.type === "terminal") {
-        const k = corpoDoBloco(comp);
+    if (saiDosPinos(comp)) {
+        const k = corpoReal(comp);
         return distRetangulo(x, y, k.x, k.y, k.x + k.w, k.y + k.h);
     }
     const m = comp.type === "library" ? 6 : comp.type === "header" ? 4 : 5;
@@ -1792,12 +1910,23 @@ function normalizaDefinicao(d) {
         pins,
     };
 }
+// Formas do corpo que não são o retângulo dos pinos, com as medidas do verdadeiro em milímetros
+const FORMAS = ["to92", "to220", "redondo", "caixa"];
+const medidasValidas = (mm) => Array.isArray(mm) && mm.length === 2 && mm.every((v) => Number.isFinite(v) && v >= 1 && v <= 100);
 // Rotação e valor de um componente, se os tiver
 function comExtras(n, c) {
     if (COM_VALOR.includes(n.type) && typeof c.valor === "string")
         n.valor = textoSeguro(c.valor, MAX_ETIQUETA);
     if ((n.type === "ic" || n.type === "library") && [0, 90, 180, 270].includes(c.rot))
         n.rot = c.rot;
+    if (n.type === "capacitor" && c.polar === true)
+        n.polar = true;
+    if (n.type === "library" && FORMAS.includes(c.forma) && medidasValidas(c.mm)) {
+        n.forma = c.forma;
+        n.mm = [c.mm[0], c.mm[1]];
+    }
+    if (c.suporte === true && suporteDe(n))
+        n.suporte = true;
     return n;
 }
 // Devolve o componente limpo ou o motivo por que não se abre: "fora", "incompleto", "tipo" ou "vazio".
@@ -2024,6 +2153,11 @@ function normalizaProjeto(d, opcoes) {
 }
 // Resumo do desenho, para saber se mudou desde que foi guardado
 const assinatura = (comps, cores, placa) => JSON.stringify([placa.id, placa.cols, placa.rows, comps, cores]);
+// Exemplos do menu «Ficheiro»: [o que mostra, projeto]. Validam-se ao abrir, como qualquer ficheiro
+// prettier-ignore
+const EXEMPLOS_DE_PROJETO = [["O primeiro projeto: um Arduino Nano, um botão e um LED com resistência.", { "_format": "perfboard-designer", "_version": 4, "projectName": "LED com botão", "board": { "id": "kit5x7", "label": "5×7 cm", "cols": 24, "rows": 18, "type": "perfboard" }, "components": [{ "type": "library", "libraryId": "nano_real", "origin": { "r": 6, "c": 3 }, "label": "U1", "valor": "", "nome": "Arduino Nano", "pins": [{ "r": 6, "c": 0, "n": "D13" }, { "r": 6, "c": 1, "n": "3V3" }, { "r": 6, "c": 2, "n": "REF" }, { "r": 6, "c": 3, "n": "A0" }, { "r": 6, "c": 4, "n": "A1" }, { "r": 6, "c": 5, "n": "A2" }, { "r": 6, "c": 6, "n": "A3" }, { "r": 6, "c": 7, "n": "A4" }, { "r": 6, "c": 8, "n": "A5" }, { "r": 6, "c": 9, "n": "A6" }, { "r": 6, "c": 10, "n": "A7" }, { "r": 6, "c": 11, "n": "5V" }, { "r": 6, "c": 12, "n": "RST" }, { "r": 6, "c": 13, "n": "GND" }, { "r": 6, "c": 14, "n": "VIN" }, { "r": 0, "c": 0, "n": "D12" }, { "r": 0, "c": 1, "n": "D11" }, { "r": 0, "c": 2, "n": "D10" }, { "r": 0, "c": 3, "n": "D9" }, { "r": 0, "c": 4, "n": "D8" }, { "r": 0, "c": 5, "n": "D7" }, { "r": 0, "c": 6, "n": "D6" }, { "r": 0, "c": 7, "n": "D5" }, { "r": 0, "c": 8, "n": "D4" }, { "r": 0, "c": 9, "n": "D3" }, { "r": 0, "c": 10, "n": "D2" }, { "r": 0, "c": 11, "n": "GND" }, { "r": 0, "c": 12, "n": "RST" }, { "r": 0, "c": 13, "n": "RX0" }, { "r": 0, "c": 14, "n": "TX1" }], "w": 15, "h": 7, "bodyColor": "#00607a", "rot": 0 }, { "type": "rail", "from": { "r": 0, "c": 1 }, "to": { "r": 0, "c": 22 }, "color": "#3498db", "label": "" }, { "type": "wire", "from": { "r": 6, "c": 14 }, "to": { "r": 0, "c": 14 }, "color": "#3498db", "label": "" }, { "type": "wire", "from": { "r": 6, "c": 3 }, "to": { "r": 4, "c": 3 }, "color": "#2ecc71", "label": "" }, { "type": "resistor", "from": { "r": 4, "c": 3 }, "to": { "r": 4, "c": 7 }, "color": "#2ecc71", "label": "R1", "valor": "220 Ω" }, { "type": "wire", "from": { "r": 4, "c": 7 }, "to": { "r": 3, "c": 7 }, "color": "#2ecc71", "label": "" }, { "type": "led", "from": { "r": 3, "c": 7 }, "to": { "r": 2, "c": 7 }, "color": "#e74c3c", "label": "LED1", "valor": "vermelho" }, { "type": "wire", "from": { "r": 2, "c": 7 }, "to": { "r": 0, "c": 7 }, "color": "#3498db", "label": "" }, { "type": "library", "libraryId": "botao_6x6", "origin": { "r": 1, "c": 11 }, "label": "S1", "valor": "", "nome": "Botão de 6×6 mm", "pins": [{ "r": 0, "c": 0, "n": "1" }, { "r": 3, "c": 0, "n": "2" }, { "r": 0, "c": 2, "n": "3" }, { "r": 3, "c": 2, "n": "4" }], "w": 3, "h": 4, "bodyColor": "#555555", "rot": 0 }, { "type": "wire", "from": { "r": 1, "c": 11 }, "to": { "r": 0, "c": 11 }, "color": "#3498db", "label": "" }, { "type": "wire", "from": { "r": 6, "c": 13 }, "to": { "r": 4, "c": 13 }, "color": "#f39c12", "label": "" }], "holeColors": { "6,3": "#2ecc71", "0,1": "#3498db", "0,2": "#3498db", "0,3": "#3498db", "0,4": "#3498db", "0,5": "#3498db", "0,6": "#3498db", "0,7": "#3498db", "0,8": "#3498db", "0,9": "#3498db", "0,10": "#3498db", "0,11": "#3498db", "0,12": "#3498db", "0,13": "#3498db", "0,14": "#3498db", "0,15": "#3498db", "0,16": "#3498db", "0,17": "#3498db", "0,18": "#3498db", "0,19": "#3498db", "0,20": "#3498db", "0,21": "#3498db", "0,22": "#3498db", "6,14": "#3498db", "4,3": "#2ecc71", "4,7": "#2ecc71", "3,7": "#e74c3c", "2,7": "#3498db", "1,11": "#3498db", "6,13": "#f39c12", "4,13": "#f39c12" } }], ["Um integrado em DIP-8, resistências e condensadores.", { "_format": "perfboard-designer", "_version": 4, "projectName": "Pisca com NE555", "board": { "id": "bb400", "label": "Breadboard de 400 pontos", "cols": 30, "rows": 18, "type": "breadboard", "modelo": "tiras" }, "components": [{ "type": "library", "libraryId": "dip8_4", "origin": { "r": 7, "c": 9 }, "label": "U1", "valor": "NE555", "nome": "DIP-8", "pins": [{ "r": 3, "c": 0, "n": "1" }, { "r": 3, "c": 1, "n": "2" }, { "r": 3, "c": 2, "n": "3" }, { "r": 3, "c": 3, "n": "4" }, { "r": 0, "c": 0, "n": "8" }, { "r": 0, "c": 1, "n": "7" }, { "r": 0, "c": 2, "n": "6" }, { "r": 0, "c": 3, "n": "5" }], "w": 4, "h": 4, "bodyColor": "#1a1a2e", "rot": 0, "chanfro": true }, { "type": "wire", "from": { "r": 3, "c": 9 }, "to": { "r": 0, "c": 9 }, "color": "#e74c3c", "label": "" }, { "type": "wire", "from": { "r": 14, "c": 12 }, "to": { "r": 16, "c": 12 }, "color": "#e74c3c", "label": "" }, { "type": "jumper", "from": { "r": 0, "c": 27 }, "to": { "r": 16, "c": 27 }, "color": "#e74c3c", "label": "" }, { "type": "wire", "from": { "r": 14, "c": 9 }, "to": { "r": 17, "c": 9 }, "color": "#3498db", "label": "" }, { "type": "jumper", "from": { "r": 1, "c": 28 }, "to": { "r": 17, "c": 28 }, "color": "#3498db", "label": "" }, { "type": "jumper", "from": { "r": 11, "c": 10 }, "to": { "r": 5, "c": 11 }, "color": "#f39c12", "label": "" }, { "type": "wire", "from": { "r": 6, "c": 16 }, "to": { "r": 6, "c": 11 }, "color": "#f39c12", "label": "" }, { "type": "resistor", "from": { "r": 0, "c": 10 }, "to": { "r": 4, "c": 10 }, "color": "#9b59b6", "label": "R1", "valor": "10 kΩ" }, { "type": "resistor", "from": { "r": 5, "c": 10 }, "to": { "r": 5, "c": 16 }, "color": "#9b59b6", "label": "R2", "valor": "100 kΩ" }, { "type": "capacitor", "from": { "r": 13, "c": 10 }, "to": { "r": 13, "c": 4 }, "color": "#1abc9c", "label": "C1", "valor": "10 µF", "polar": true }, { "type": "capacitor", "from": { "r": 4, "c": 12 }, "to": { "r": 4, "c": 18 }, "color": "#1abc9c", "label": "C2", "valor": "10 nF" }, { "type": "wire", "from": { "r": 14, "c": 4 }, "to": { "r": 17, "c": 4 }, "color": "#3498db", "label": "" }, { "type": "wire", "from": { "r": 3, "c": 18 }, "to": { "r": 1, "c": 18 }, "color": "#3498db", "label": "" }, { "type": "resistor", "from": { "r": 13, "c": 11 }, "to": { "r": 13, "c": 17 }, "color": "#9b59b6", "label": "R3", "valor": "330 Ω" }, { "type": "led", "from": { "r": 12, "c": 17 }, "to": { "r": 12, "c": 20 }, "color": "#2ecc71", "label": "LED1", "valor": "verde" }, { "type": "wire", "from": { "r": 14, "c": 20 }, "to": { "r": 17, "c": 20 }, "color": "#3498db", "label": "" }], "holeColors": { "7,9": "#e74c3c", "3,9": "#e74c3c", "0,9": "#e74c3c", "14,12": "#e74c3c", "16,12": "#e74c3c", "0,27": "#e74c3c", "16,27": "#e74c3c", "14,9": "#3498db", "17,9": "#3498db", "1,28": "#3498db", "17,28": "#3498db", "11,10": "#f39c12", "5,11": "#f39c12", "6,16": "#f39c12", "6,11": "#f39c12", "0,10": "#9b59b6", "4,10": "#9b59b6", "5,10": "#9b59b6", "5,16": "#9b59b6", "13,10": "#1abc9c", "13,4": "#1abc9c", "4,12": "#1abc9c", "4,18": "#1abc9c", "14,4": "#3498db", "17,4": "#3498db", "3,18": "#3498db", "1,18": "#3498db", "13,11": "#9b59b6", "13,17": "#9b59b6", "12,17": "#2ecc71", "12,20": "#2ecc71", "14,20": "#3498db", "17,20": "#3498db" } }], ["Arduino Nano, regulador 7805 e três LED, numa placa de 7×9 cm.", { "_format": "perfboard-designer", "_version": 4, "projectName": "Semáforo com Nano", "board": { "id": "kit7x9", "label": "7×9 cm", "cols": 31, "rows": 26, "type": "perfboard" }, "components": [{ "type": "library", "libraryId": "nano_real", "origin": { "r": 8, "c": 5 }, "label": "U1", "valor": "", "nome": "Arduino Nano", "pins": [{ "r": 6, "c": 0, "n": "D13" }, { "r": 6, "c": 1, "n": "3V3" }, { "r": 6, "c": 2, "n": "REF" }, { "r": 6, "c": 3, "n": "A0" }, { "r": 6, "c": 4, "n": "A1" }, { "r": 6, "c": 5, "n": "A2" }, { "r": 6, "c": 6, "n": "A3" }, { "r": 6, "c": 7, "n": "A4" }, { "r": 6, "c": 8, "n": "A5" }, { "r": 6, "c": 9, "n": "A6" }, { "r": 6, "c": 10, "n": "A7" }, { "r": 6, "c": 11, "n": "5V" }, { "r": 6, "c": 12, "n": "RST" }, { "r": 6, "c": 13, "n": "GND" }, { "r": 6, "c": 14, "n": "VIN" }, { "r": 0, "c": 0, "n": "D12" }, { "r": 0, "c": 1, "n": "D11" }, { "r": 0, "c": 2, "n": "D10" }, { "r": 0, "c": 3, "n": "D9" }, { "r": 0, "c": 4, "n": "D8" }, { "r": 0, "c": 5, "n": "D7" }, { "r": 0, "c": 6, "n": "D6" }, { "r": 0, "c": 7, "n": "D5" }, { "r": 0, "c": 8, "n": "D4" }, { "r": 0, "c": 9, "n": "D3" }, { "r": 0, "c": 10, "n": "D2" }, { "r": 0, "c": 11, "n": "GND" }, { "r": 0, "c": 12, "n": "RST" }, { "r": 0, "c": 13, "n": "RX0" }, { "r": 0, "c": 14, "n": "TX1" }], "w": 15, "h": 7, "bodyColor": "#00607a", "rot": 0 }, { "type": "library", "libraryId": "to220_7805", "origin": { "r": 20, "c": 26 }, "label": "U2", "valor": "", "nome": "Regulador 7805", "pins": [{ "r": 0, "c": 0, "n": "IN" }, { "r": 1, "c": 0, "n": "GND" }, { "r": 2, "c": 0, "n": "OUT" }], "w": 1, "h": 3, "bodyColor": "#333333", "rot": 90 }, { "type": "header", "origin": { "r": 12, "c": 2 }, "len": 2, "dir": "v", "color": "#f39c12", "label": "J1" }, { "type": "rail", "from": { "r": 1, "c": 2 }, "to": { "r": 1, "c": 29 }, "color": "#e74c3c", "label": "" }, { "type": "wire", "from": { "r": 12, "c": 2 }, "to": { "r": 1, "c": 2 }, "color": "#e74c3c", "label": "" }, { "type": "rail", "from": { "r": 24, "c": 2 }, "to": { "r": 24, "c": 30 }, "color": "#3498db", "label": "" }, { "type": "wire", "from": { "r": 13, "c": 2 }, "to": { "r": 24, "c": 2 }, "color": "#3498db", "label": "" }, { "type": "wire", "from": { "r": 8, "c": 8 }, "to": { "r": 3, "c": 8 }, "color": "#e74c3c", "label": "" }, { "type": "wire", "from": { "r": 3, "c": 8 }, "to": { "r": 3, "c": 20 }, "color": "#e74c3c", "label": "" }, { "type": "resistor", "from": { "r": 3, "c": 20 }, "to": { "r": 3, "c": 24 }, "color": "#e74c3c", "label": "R1", "valor": "220 Ω" }, { "type": "led", "from": { "r": 3, "c": 25 }, "to": { "r": 3, "c": 28 }, "color": "#e74c3c", "label": "LED1", "valor": "vermelho" }, { "type": "wire", "from": { "r": 3, "c": 24 }, "to": { "r": 3, "c": 25 }, "color": "#e74c3c", "label": "" }, { "type": "wire", "from": { "r": 3, "c": 28 }, "to": { "r": 3, "c": 30 }, "color": "#3498db", "label": "" }, { "type": "wire", "from": { "r": 8, "c": 9 }, "to": { "r": 5, "c": 9 }, "color": "#f39c12", "label": "" }, { "type": "wire", "from": { "r": 5, "c": 9 }, "to": { "r": 5, "c": 20 }, "color": "#f39c12", "label": "" }, { "type": "resistor", "from": { "r": 5, "c": 20 }, "to": { "r": 5, "c": 24 }, "color": "#f39c12", "label": "R2", "valor": "220 Ω" }, { "type": "led", "from": { "r": 5, "c": 25 }, "to": { "r": 5, "c": 28 }, "color": "#f39c12", "label": "LED2", "valor": "amarelo" }, { "type": "wire", "from": { "r": 5, "c": 24 }, "to": { "r": 5, "c": 25 }, "color": "#f39c12", "label": "" }, { "type": "wire", "from": { "r": 5, "c": 28 }, "to": { "r": 5, "c": 30 }, "color": "#3498db", "label": "" }, { "type": "wire", "from": { "r": 8, "c": 10 }, "to": { "r": 7, "c": 10 }, "color": "#2ecc71", "label": "" }, { "type": "wire", "from": { "r": 7, "c": 10 }, "to": { "r": 7, "c": 20 }, "color": "#2ecc71", "label": "" }, { "type": "resistor", "from": { "r": 7, "c": 20 }, "to": { "r": 7, "c": 24 }, "color": "#2ecc71", "label": "R3", "valor": "220 Ω" }, { "type": "led", "from": { "r": 7, "c": 25 }, "to": { "r": 7, "c": 28 }, "color": "#2ecc71", "label": "LED3", "valor": "verde" }, { "type": "wire", "from": { "r": 7, "c": 24 }, "to": { "r": 7, "c": 25 }, "color": "#2ecc71", "label": "" }, { "type": "wire", "from": { "r": 7, "c": 28 }, "to": { "r": 7, "c": 30 }, "color": "#3498db", "label": "" }, { "type": "rail", "from": { "r": 3, "c": 30 }, "to": { "r": 24, "c": 30 }, "color": "#3498db", "label": "" }, { "type": "wire", "from": { "r": 14, "c": 18 }, "to": { "r": 24, "c": 18 }, "color": "#3498db", "label": "" }, { "type": "wire", "from": { "r": 21, "c": 26 }, "to": { "r": 21, "c": 28 }, "color": "#3498db", "label": "" }, { "type": "wire", "from": { "r": 21, "c": 28 }, "to": { "r": 24, "c": 28 }, "color": "#3498db", "label": "" }, { "type": "wire", "from": { "r": 20, "c": 26 }, "to": { "r": 20, "c": 29 }, "color": "#e74c3c", "label": "" }, { "type": "jumper", "from": { "r": 20, "c": 29 }, "to": { "r": 1, "c": 29 }, "color": "#e74c3c", "label": "" }, { "type": "wire", "from": { "r": 22, "c": 26 }, "to": { "r": 22, "c": 23 }, "color": "#e74c3c", "label": "" }, { "type": "wire", "from": { "r": 22, "c": 23 }, "to": { "r": 18, "c": 23 }, "color": "#e74c3c", "label": "" }, { "type": "wire", "from": { "r": 18, "c": 23 }, "to": { "r": 18, "c": 16 }, "color": "#e74c3c", "label": "" }, { "type": "wire", "from": { "r": 18, "c": 16 }, "to": { "r": 14, "c": 16 }, "color": "#e74c3c", "label": "" }, { "type": "capacitor", "from": { "r": 22, "c": 23 }, "to": { "r": 24, "c": 23 }, "color": "#9b59b6", "label": "C1", "valor": "100 nF" }], "holeColors": { "8,5": "#e74c3c", "20,26": "#e74c3c", "12,2": "#e74c3c", "1,2": "#e74c3c", "1,3": "#e74c3c", "1,4": "#e74c3c", "1,5": "#e74c3c", "1,6": "#e74c3c", "1,7": "#e74c3c", "1,8": "#e74c3c", "1,9": "#e74c3c", "1,10": "#e74c3c", "1,11": "#e74c3c", "1,12": "#e74c3c", "1,13": "#e74c3c", "1,14": "#e74c3c", "1,15": "#e74c3c", "1,16": "#e74c3c", "1,17": "#e74c3c", "1,18": "#e74c3c", "1,19": "#e74c3c", "1,20": "#e74c3c", "1,21": "#e74c3c", "1,22": "#e74c3c", "1,23": "#e74c3c", "1,24": "#e74c3c", "1,25": "#e74c3c", "1,26": "#e74c3c", "1,27": "#e74c3c", "1,28": "#e74c3c", "1,29": "#e74c3c", "24,2": "#3498db", "24,3": "#3498db", "24,4": "#3498db", "24,5": "#3498db", "24,6": "#3498db", "24,7": "#3498db", "24,8": "#3498db", "24,9": "#3498db", "24,10": "#3498db", "24,11": "#3498db", "24,12": "#3498db", "24,13": "#3498db", "24,14": "#3498db", "24,15": "#3498db", "24,16": "#3498db", "24,17": "#3498db", "24,18": "#3498db", "24,19": "#3498db", "24,20": "#3498db", "24,21": "#3498db", "24,22": "#3498db", "24,23": "#9b59b6", "24,24": "#3498db", "24,25": "#3498db", "24,26": "#3498db", "24,27": "#3498db", "24,28": "#3498db", "24,29": "#3498db", "24,30": "#3498db", "13,2": "#3498db", "8,8": "#e74c3c", "3,8": "#e74c3c", "3,20": "#e74c3c", "3,24": "#e74c3c", "3,28": "#3498db", "3,30": "#3498db", "8,9": "#f39c12", "5,9": "#f39c12", "5,20": "#f39c12", "5,24": "#f39c12", "5,28": "#3498db", "5,30": "#3498db", "8,10": "#2ecc71", "7,10": "#2ecc71", "7,20": "#2ecc71", "7,24": "#2ecc71", "7,28": "#3498db", "7,30": "#3498db", "14,18": "#3498db", "21,26": "#3498db", "21,28": "#3498db", "20,29": "#e74c3c", "22,26": "#e74c3c", "22,23": "#9b59b6", "18,23": "#e74c3c", "18,16": "#e74c3c", "14,16": "#e74c3c", "3,25": "#e74c3c", "5,25": "#f39c12", "7,25": "#2ecc71" } }], ["Blocos de terminais de parafuso e um regulador 7805.", { "_format": "perfboard-designer", "_version": 4, "projectName": "Terminais e regulador 7805", "board": { "id": "kit5x7", "label": "5×7 cm", "cols": 24, "rows": 18, "type": "perfboard" }, "components": [{ "type": "terminal", "origin": { "r": 3, "c": 0 }, "len": 2, "passo": 2, "rot": 90, "label": "X1" }, { "type": "terminal", "origin": { "r": 17, "c": 13 }, "len": 2, "passo": 2, "rot": 0, "label": "X2" }, { "type": "terminal", "origin": { "r": 0, "c": 15 }, "len": 2, "passo": 1, "rot": 180, "label": "X3" }, { "type": "library", "libraryId": "to220_7805", "origin": { "r": 3, "c": 8 }, "label": "U1", "valor": "", "nome": "Regulador 7805", "pins": [{ "r": 0, "c": 0, "n": "IN" }, { "r": 0, "c": 1, "n": "GND" }, { "r": 0, "c": 2, "n": "OUT" }], "w": 3, "h": 1, "bodyColor": "#333333", "rot": 0 }, { "type": "rail", "from": { "r": 7, "c": 5 }, "to": { "r": 7, "c": 13 }, "color": "#3498db", "label": "" }, { "type": "wire", "from": { "r": 5, "c": 0 }, "to": { "r": 5, "c": 5 }, "color": "#3498db", "label": "" }, { "type": "wire", "from": { "r": 5, "c": 5 }, "to": { "r": 7, "c": 5 }, "color": "#3498db", "label": "" }, { "type": "wire", "from": { "r": 3, "c": 9 }, "to": { "r": 7, "c": 9 }, "color": "#3498db", "label": "" }, { "type": "wire", "from": { "r": 7, "c": 13 }, "to": { "r": 17, "c": 13 }, "color": "#3498db", "label": "" }, { "type": "wire", "from": { "r": 0, "c": 16 }, "to": { "r": 7, "c": 16 }, "color": "#3498db", "label": "" }, { "type": "jumper", "from": { "r": 7, "c": 13 }, "to": { "r": 7, "c": 16 }, "color": "#3498db", "label": "" }, { "type": "wire", "from": { "r": 3, "c": 0 }, "to": { "r": 3, "c": 6 }, "color": "#e74c3c", "label": "" }, { "type": "wire", "from": { "r": 3, "c": 6 }, "to": { "r": 3, "c": 8 }, "color": "#e74c3c", "label": "" }, { "type": "wire", "from": { "r": 3, "c": 10 }, "to": { "r": 3, "c": 12 }, "color": "#e67e22", "label": "" }, { "type": "wire", "from": { "r": 3, "c": 12 }, "to": { "r": 3, "c": 15 }, "color": "#e67e22", "label": "" }, { "type": "wire", "from": { "r": 3, "c": 15 }, "to": { "r": 17, "c": 15 }, "color": "#e67e22", "label": "" }, { "type": "wire", "from": { "r": 3, "c": 15 }, "to": { "r": 0, "c": 15 }, "color": "#e67e22", "label": "" }, { "type": "capacitor", "from": { "r": 3, "c": 6 }, "to": { "r": 7, "c": 6 }, "color": "#2ecc71", "label": "C1", "valor": "330 nF" }, { "type": "capacitor", "from": { "r": 3, "c": 12 }, "to": { "r": 7, "c": 12 }, "color": "#2ecc71", "label": "C2", "valor": "100 nF" }, { "type": "label", "pos": { "r": 3, "c": 4 }, "text": "12 V", "color": "#e74c3c" }, { "type": "label", "pos": { "r": 5, "c": 3 }, "text": "GND", "color": "#3498db" }, { "type": "label", "pos": { "r": 15, "c": 11 }, "text": "GND", "color": "#3498db" }, { "type": "label", "pos": { "r": 15, "c": 17 }, "text": "5 V", "color": "#e67e22" }], "holeColors": { "3,8": "#e74c3c", "7,5": "#3498db", "7,6": "#2ecc71", "7,7": "#3498db", "7,8": "#3498db", "7,9": "#3498db", "7,10": "#3498db", "7,11": "#3498db", "7,12": "#2ecc71", "7,13": "#3498db", "5,0": "#3498db", "5,5": "#3498db", "3,9": "#3498db", "17,13": "#3498db", "0,16": "#3498db", "7,16": "#3498db", "3,0": "#e74c3c", "3,6": "#2ecc71", "3,10": "#e67e22", "3,12": "#2ecc71", "3,15": "#e67e22", "17,15": "#e67e22", "0,15": "#e67e22" } }], ["Um transístor a comandar um buzzer, com díodo de proteção e condensador eletrolítico.", { "_format": "perfboard-designer", "_version": 4, "projectName": "Buzzer com transístor", "board": { "id": "kit5x7", "label": "5×7 cm", "cols": 24, "rows": 18, "type": "perfboard" }, "holeColors": { "1,1": "#e74c3c", "1,21": "#e74c3c", "12,1": "#3498db", "12,21": "#3498db", "5,1": "#e74c3c", "7,1": "#3498db", "6,1": "#f39c12", "6,3": "#f39c12", "6,7": "#f39c12", "6,10": "#f39c12", "8,10": "#f39c12", "8,7": "#f39c12", "12,7": "#f39c12", "8,9": "#3498db", "12,9": "#3498db", "8,11": "#9b59b6", "8,12": "#9b59b6", "8,17": "#9b59b6", "5,12": "#9b59b6", "5,15": "#e74c3c", "1,15": "#e74c3c", "4,17": "#e74c3c", "1,17": "#e74c3c", "5,21": "#3498db", "8,21": "#3498db" }, "components": [{ "type": "header", "origin": { "r": 5, "c": 1 }, "len": 3, "dir": "v", "color": "#f39c12", "label": "J1" }, { "type": "rail", "from": { "r": 1, "c": 1 }, "to": { "r": 1, "c": 21 }, "color": "#e74c3c", "label": "" }, { "type": "rail", "from": { "r": 12, "c": 1 }, "to": { "r": 12, "c": 21 }, "color": "#3498db", "label": "" }, { "type": "wire", "from": { "r": 5, "c": 1 }, "to": { "r": 1, "c": 1 }, "color": "#e74c3c", "label": "" }, { "type": "wire", "from": { "r": 7, "c": 1 }, "to": { "r": 12, "c": 1 }, "color": "#3498db", "label": "" }, { "type": "wire", "from": { "r": 6, "c": 1 }, "to": { "r": 6, "c": 3 }, "color": "#f39c12", "label": "" }, { "type": "resistor", "from": { "r": 6, "c": 3 }, "to": { "r": 6, "c": 7 }, "color": "#f39c12", "label": "R1", "valor": "1 kΩ" }, { "type": "wire", "from": { "r": 6, "c": 7 }, "to": { "r": 6, "c": 10 }, "color": "#f39c12", "label": "" }, { "type": "wire", "from": { "r": 6, "c": 10 }, "to": { "r": 8, "c": 10 }, "color": "#f39c12", "label": "" }, { "type": "wire", "from": { "r": 6, "c": 7 }, "to": { "r": 8, "c": 7 }, "color": "#f39c12", "label": "" }, { "type": "resistor", "from": { "r": 8, "c": 7 }, "to": { "r": 12, "c": 7 }, "color": "#f39c12", "label": "R2", "valor": "10 kΩ" }, { "type": "library", "libraryId": "to92", "origin": { "r": 8, "c": 9 }, "label": "Q1", "valor": "BC337", "nome": "Transístor TO-92", "pins": [{ "r": 0, "c": 2, "n": "C" }, { "r": 0, "c": 1, "n": "B" }, { "r": 0, "c": 0, "n": "E" }], "w": 3, "h": 1, "bodyColor": "#2b2b2b", "rot": 180, "forma": "to92", "mm": [5, 4.2] }, { "type": "wire", "from": { "r": 8, "c": 9 }, "to": { "r": 12, "c": 9 }, "color": "#3498db", "label": "" }, { "type": "wire", "from": { "r": 8, "c": 11 }, "to": { "r": 8, "c": 12 }, "color": "#9b59b6", "label": "" }, { "type": "wire", "from": { "r": 8, "c": 12 }, "to": { "r": 8, "c": 17 }, "color": "#9b59b6", "label": "" }, { "type": "wire", "from": { "r": 8, "c": 12 }, "to": { "r": 5, "c": 12 }, "color": "#9b59b6", "label": "" }, { "type": "library", "libraryId": "buzzer_12", "origin": { "r": 5, "c": 12 }, "label": "BZ1", "valor": "passivo, 5 V", "nome": "Buzzer de 12 mm", "pins": [{ "r": 0, "c": 3, "n": "+" }, { "r": 0, "c": 0, "n": "−" }], "w": 4, "h": 1, "bodyColor": "#3a3a3a", "rot": 180, "forma": "redondo", "mm": [12, 12] }, { "type": "wire", "from": { "r": 5, "c": 15 }, "to": { "r": 1, "c": 15 }, "color": "#e74c3c", "label": "" }, { "type": "diode", "from": { "r": 8, "c": 17 }, "to": { "r": 4, "c": 17 }, "color": "#9b59b6", "label": "D1", "valor": "1N4148" }, { "type": "wire", "from": { "r": 4, "c": 17 }, "to": { "r": 1, "c": 17 }, "color": "#e74c3c", "label": "" }, { "type": "wire", "from": { "r": 1, "c": 21 }, "to": { "r": 5, "c": 21 }, "color": "#e74c3c", "label": "" }, { "type": "capacitor", "from": { "r": 5, "c": 21 }, "to": { "r": 8, "c": 21 }, "color": "#3498db", "label": "C1", "valor": "10 µF", "polar": true }, { "type": "wire", "from": { "r": 8, "c": 21 }, "to": { "r": 12, "c": 21 }, "color": "#3498db", "label": "" }, { "type": "label", "pos": { "r": 1, "c": 4 }, "text": "5 V", "color": "#e74c3c" }, { "type": "label", "pos": { "r": 12, "c": 4 }, "text": "GND", "color": "#3498db" }, { "type": "label", "pos": { "r": 6, "c": 2 }, "text": "SINAL", "color": "#f39c12" }] }]];
+// Ficheiro com todos os projetos guardados num navegador
+const FORMATO_COPIA = "perfboard-designer-copia";
 // ─── União de conjuntos (union-find), para detetar as redes ───
 class UnionFind {
     constructor() {
@@ -2161,6 +2295,148 @@ function detectConflicts(components, board) {
     });
     return alertas;
 }
+// Avisos de montagem: o que está desenhado mas não se consegue montar assim, ou ficou por ligar. Não impedem nada.
+// Devolve [{ tipo, texto, idx, furos }]: «furo» (dois terminais no mesmo furo), «sitio» (dois corpos no mesmo sítio) e
+// «solto» (um terminal ou uma ponta que não liga a nada).
+function avisosDeMontagem(comps, placa) {
+    const avisos = [];
+    const bb = placa.type === "breadboard";
+    const onde = (k) => coord(placa, ...k.split(",").map(Number));
+    let n = 0;
+    const nomes = comps.map((c) => {
+        if (c.from && c.to)
+            n++;
+        return c.label && !CONDUTORES.includes(c.type)
+            ? c.label
+            : c.from
+                ? `${NOMES[c.type]} ${n}`
+                : c.nome || NOMES[c.type];
+    });
+    // o que entra mesmo no furo: as pernas dos componentes e das pontes; numa breadboard, também os fios
+    const entra = (c) => c.type !== "label" && c.type !== "rail" && (bb || c.type !== "wire");
+    const porFuro = new Map();
+    comps.forEach((c, i) => {
+        if (entra(c))
+            new Set(furosDe(c).map((f) => hk(f.r, f.c))).forEach((k) => porFuro.set(k, [...(porFuro.get(k) || []), i]));
+    });
+    const grupos = new Map();
+    const pares = new Set();
+    porFuro.forEach((quem, k) => {
+        if (quem.length < 2)
+            return;
+        const chave = quem.join("+");
+        grupos.set(chave, { quem, furos: [...(grupos.get(chave)?.furos || []), k] });
+        quem.forEach((a) => quem.forEach((b) => pares.add(`${a}+${b}`)));
+    });
+    const junta = (l) => (l.length < 2 ? l.join("") : `${l.slice(0, -1).join(", ")} e ${l[l.length - 1]}`);
+    grupos.forEach(({ quem, furos }) => avisos.push({
+        tipo: "furo",
+        idx: quem[quem.length - 1],
+        furos,
+        texto: `${furos.length > 6 ? `${furos.slice(0, 3).map(onde).join(", ")} e mais ${furos.length - 3} furos` : junta(furos.map(onde))}: ${junta(quem.map((i) => nomes[i]))} no mesmo furo.`,
+    }));
+    // corpos no mesmo sítio. Os encostados não contam; numa resistência deitada conta o corpo e cada perna
+    if (comps.length <= 1500) {
+        const areas = [], deitados = [];
+        comps.forEach((c, i) => {
+            if (TIPOS_AREA.includes(c.type)) {
+                const k = corpoReal(c);
+                areas.push({ i, x0: k.x + 3, y0: k.y + 3, x1: k.x + k.w - 3, y1: k.y + k.h - 3 });
+            }
+            else if (TIPOS_2T.includes(c.type) && !CONDUTORES.includes(c.type)) {
+                const a = hp(c.from.r, c.from.c), b = hp(c.to.r, c.to.c);
+                const m = { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 }, comp = Math.hypot(b.x - a.x, b.y - a.y);
+                const meio = Math.min(comp * 0.25, 10) / comp;
+                const ponto = (t) => ({ x: m.x + (b.x - a.x) * t, y: m.y + (b.y - a.y) * t });
+                deitados.push({ i, a, b, p: ponto(-meio), q: ponto(meio), m });
+            }
+        });
+        const sobre = (a, b, furosDoAviso) => {
+            if (pares.has(`${a}+${b}`))
+                return;
+            pares.add(`${a}+${b}`);
+            pares.add(`${b}+${a}`);
+            avisos.push({
+                tipo: "sitio",
+                idx: b,
+                furos: furosDoAviso.map((f) => hk(f.r, f.c)),
+                texto: `${nomes[a]} e ${nomes[b]} ocupam o mesmo sítio.`,
+            });
+        };
+        const menor = (a, b) => [comps[a], comps[b]].map(furosDe).sort((x, y) => x.length - y.length)[0];
+        areas.forEach((a, k) => areas.slice(k + 1).forEach((b) => {
+            if (a.x0 < b.x1 && b.x0 < a.x1 && a.y0 < b.y1 && b.y0 < a.y1)
+                sobre(a.i, b.i, menor(a.i, b.i));
+        }));
+        deitados.forEach((d, k) => {
+            const dentro = (s, z) => z.x > s.x0 && z.x < s.x1 && z.y > s.y0 && z.y < s.y1;
+            areas.forEach((s) => {
+                if ([d.a, d.b, d.p, d.q, d.m].some((z) => dentro(s, z)))
+                    sobre(Math.min(s.i, d.i), Math.max(s.i, d.i), furosDe(comps[d.i]));
+            });
+            deitados.slice(k + 1).forEach((e) => {
+                const perto = (z, f) => distSegmento(z.x, z.y, f.p.x, f.p.y, f.q.x, f.q.y) < 7;
+                if ([d.p, d.q, d.m].some((z) => perto(z, e)) || [e.p, e.q, e.m].some((z) => perto(z, d)))
+                    sobre(d.i, e.i, furosDe(comps[e.i]));
+            });
+        });
+    }
+    // o que não liga a nada. As calhas de uma breadboard contam como ligadas: é por elas que entra a alimentação
+    const calha = (k) => {
+        if (!bb)
+            return false;
+        const r = +k.split(",")[0];
+        return placa.modelo === "tiras" ? ["+", "−"].includes(LINHAS_BB[r]) : (placa.powerRows || []).includes(r);
+    };
+    const daPlaca = ligacoesDaPlaca(placa);
+    const noMesmoPonto = new Map(); // furo (ou tira) → componentes que lá tocam
+    comps.forEach((c, i) => {
+        if (c.type !== "label")
+            furosDe(c).forEach((f) => {
+                const k = daPlaca.find(hk(f.r, f.c));
+                if (!noMesmoPonto.has(k))
+                    noMesmoPonto.set(k, new Set());
+                noMesmoPonto.get(k).add(i);
+            });
+    });
+    const solto = (f) => {
+        const k = hk(f.r, f.c);
+        return !calha(k) && noMesmoPonto.get(daPlaca.find(k)).size < 2;
+    };
+    // um fio só liga nas pontas: um terminal a meio dele parece ligado, mas não está
+    const porCima = (i, f) => {
+        const { x, y } = hp(f.r, f.c);
+        return comps.findIndex((c, j) => {
+            if (j === i || c.type !== "wire")
+                return false;
+            const a = hp(c.from.r, c.from.c), b = hp(c.to.r, c.to.c);
+            return distSegmento(x, y, a.x, a.y, b.x, b.y) < 1;
+        });
+    };
+    comps.forEach((c, i) => {
+        if (c.type === "label")
+            return;
+        const poe = (furos, texto) => avisos.push({ tipo: "solto", idx: i, furos: furos.map((f) => hk(f.r, f.c)), texto });
+        const fs = furosDe(c);
+        if (c.type !== "rail" && c.from) {
+            const soltos = fs.filter(solto);
+            const ponta = c.type === "wire" || c.type === "jumper" ? "a ponta" : "o terminal";
+            const meio = soltos.map((f) => porCima(i, f));
+            const m = meio.findIndex((j) => j >= 0);
+            if (m >= 0) {
+                poe([soltos[m]], `${nomes[i]}: ${ponta} em ${onde(hk(soltos[m].r, soltos[m].c))} cai a meio de ${nomes[meio[m]]}, que só liga nas pontas. Divida esse fio ou use um barramento.`);
+                return;
+            }
+            if (soltos.length === 2)
+                poe(soltos, `${nomes[i]} não liga a nada.`);
+            else if (soltos.length)
+                poe(soltos, `${nomes[i]}: ${ponta} em ${onde(hk(soltos[0].r, soltos[0].c))} não liga a nada.`);
+        }
+        else if (fs.every(solto))
+            poe(fs, `${nomes[i]} não liga a nada.`);
+    });
+    return avisos;
+}
 // Furo → o que lá está: «U1 D13», «R1, LED1 ânodo»
 function mapaDosPinos(components) {
     const mapa = {};
@@ -2173,9 +2449,9 @@ function mapaDosPinos(components) {
         if (c.origin)
             pinosDe(c).forEach((p) => junta(p, [c.label || c.nome, p.n].filter(Boolean).join(" ")));
         else if (c.from && !CONDUTORES.includes(c.type) && c.label) {
-            const polos = temPolos(c) ? [" ânodo", " cátodo"] : ["", ""];
-            junta(c.from, c.label + polos[0]);
-            junta(c.to, c.label + polos[1]);
+            const polos = nomesDosPolos(c);
+            junta(c.from, `${c.label} ${polos[0]}`.trim());
+            junta(c.to, `${c.label} ${polos[1]}`.trim());
         }
     });
     return mapa;
@@ -2313,6 +2589,14 @@ const ESTILOS = `
 .pb-campo { display: block; font-size: 13px; font-weight: 600; color: var(--texto); }
 .pb-campo input { display: block; width: 100%; height: 36px; margin-top: 4px; padding: 0 10px; border: 1px solid var(--contorno); border-radius: 8px; background: #fff; font-size: 14px; font-weight: 500; }
 .pb-campo input[type=color] { padding: 3px; cursor: pointer; }
+.pb-campo .pb-select { display: block; width: 100%; max-width: none; margin-top: 4px; }
+.pb-avisos { list-style: none; display: grid; gap: 4px; }
+.pb-avisos button { width: 100%; padding: 7px 10px; text-align: left; font-size: 13px; line-height: 1.35; border: 1px solid var(--ambar-linha); border-radius: 8px; background: var(--ambar-claro); color: var(--ambar-escuro); }
+.pb-avisos .solto button { border-color: var(--linha); background: #fff; color: var(--texto); }
+.pb-avisos button:hover { border-color: var(--contorno); }
+.pb-quem { display: grid; grid-template-columns: 1.3fr 1fr 96px; gap: 10px 12px; margin-bottom: 8px; }
+.pb-quem .aluno { grid-column: span 2; }
+.pb-quem .disciplina { grid-column: span 2; }
 .pb-campo small { font-size: 12px; font-weight: 400; color: var(--cinzento); }
 .pb-campo .pb-seg { margin-top: 4px; }
 .pb-campo .pb-seg button { min-height: 33px; }
@@ -2334,7 +2618,7 @@ const ESTILOS = `
 .pb-mesa figure { position: absolute; margin: 0; }
 .pb-mesa figcaption { height: ${TITULO_PLACA}px; display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 600; white-space: nowrap; color: var(--cinzento); }
 .pb-tela.escura figcaption { color: #CFE3D4; }
-.pb-placa { display: block; border-radius: 8px; box-shadow: 0 1px 2px rgba(21,60,34,.25), 0 14px 34px rgba(21,60,34,.2); cursor: crosshair; }
+.pb-placa { display: block; overflow: visible; border-radius: 8px; box-shadow: 0 1px 2px rgba(21,60,34,.25), 0 14px 34px rgba(21,60,34,.2); cursor: crosshair; }
 .pb-tela.escura .pb-placa { box-shadow: 0 1px 2px rgba(0,0,0,.5), 0 14px 34px rgba(0,0,0,.45); }
 .pb-tela.select .pb-placa, .pb-placa.verso { cursor: default; }
 .pb-tela.eraser .pb-placa:not(.verso) { cursor: pointer; }
@@ -2475,7 +2759,7 @@ const ESTILOS = `
   .pb-ferr { height: 62px; padding-top: 0; }
   .pb-ferr kbd { display: none; }
   .pb-cor { height: 44px; }
-  .pb-campo input { height: 44px; }
+  .pb-campo input, .pb-campo .pb-select, .pb-avisos button { min-height: 44px; }
   .pb-nome, .pb-select, .pb-campo input, .pb-editor { font-size: 16px; }
   .pb-detalhe summary { padding: 13px 0; }
   .pb-peca .pb-tira { min-height: 44px; min-width: 44px; top: 0; right: 0; background: none; }
@@ -2484,8 +2768,11 @@ const ESTILOS = `
 @media (prefers-reduced-motion: reduce) {
   .pb-pulso { animation: none; }
 }
-/* Impressão pelo menu do navegador: só a placa (a folha institucional é a do botão «Imprimir esquema») */
+/* Impressão pelo menu do navegador: a mesma folha do botão «Imprimir esquema», posta aqui ao imprimir. Se o navegador
+   não avisar que vai imprimir, sai só a placa */
+#pb-folha-do-navegador { display: none; }
 @media print {
+  #pb-folha-do-navegador { display: block; }
   .pb-topo, .pb-filete, .pb-faixa, .pb-lado, .pb-cortina, .pb-aviso, .pb-veu, .pb-dica, .pb-coord, .pb-gravacao { display: none !important; }
   .pb-app, .pb-meio, .pb-tela { display: block; height: auto; overflow: visible; background: none; }
   .pb-mesa { position: static; transform: none !important; width: auto !important; height: auto !important; }
@@ -2496,8 +2783,9 @@ const ESTILOS = `
 `;
 // ═══════════════════════════════════════════════════════════════════
 // FOLHA DE IMPRESSÃO (HTML)
-// Folha A4 institucional, no formato do «Documento para assinar» do Professor: banners da escola, margens de
-// 12 mm dentro da folha (com @page a 0, o navegador não imprime os seus cabeçalhos) e linha de identificação.
+// Folhas A4 institucionais, no formato do «Documento para assinar» do Professor: margens de 12 mm dentro da folha
+// (com @page a 0, o navegador não imprime os seus cabeçalhos) e linha de identificação. Cada página é composta aqui,
+// com as alturas medidas antes: todas levam os banners da escola em cima e em baixo e o número da página.
 // A folha é HTML escrito à mão, por isso nada do projeto entra nela tal como está: o texto passa por esc(),
 // as cores por corSegura() e os componentes pela validação. Leva ainda uma política de segurança que impede
 // a execução de código que não seja o seu.
@@ -2505,57 +2793,309 @@ const ESTILOS = `
 const ESTILOS_FOLHA = `
 @page{size:A4;margin:0}
 *{box-sizing:border-box;margin:0;padding:0;-webkit-print-color-adjust:exact;print-color-adjust:exact}
-body{font-family:"DM Sans","Segoe UI",system-ui,sans-serif;color:#1F2A22;font-size:10pt;line-height:1.35;background:#E9EDF2}
-.barra{position:sticky;top:0;z-index:5;display:flex;flex-wrap:wrap;align-items:center;gap:12px;padding:10px 16px;background:#153C22;color:#fff;font-size:13px}
-.barra button{font:700 13px "DM Sans","Segoe UI",system-ui,sans-serif;border:1.5px solid #fff;border-radius:8px;padding:8px 14px;background:#fff;color:#153C22;cursor:pointer}
+body{background:#E9EDF2}
+.folhas{font-family:"DM Sans","Segoe UI",system-ui,sans-serif;color:#1F2A22;font-size:10pt;line-height:1.35;-webkit-text-size-adjust:100%;text-size-adjust:100%}
+.barra{position:sticky;top:0;z-index:5;display:flex;flex-wrap:wrap;align-items:center;gap:12px;padding:10px 16px;background:#153C22;color:#fff;font:400 14px/1.4 "DM Sans","Segoe UI",system-ui,sans-serif}
+.barra button{font:700 14px "DM Sans","Segoe UI",system-ui,sans-serif;min-height:44px;border:1.5px solid #fff;border-radius:8px;padding:8px 14px;background:#fff;color:#153C22;cursor:pointer}
 .barra button.leve{background:transparent;color:#fff}
 .barra button:focus-visible{outline:3px solid #fff;outline-offset:2px}
-.folha{width:210mm;min-height:297mm;margin:10mm auto;padding:12mm;display:flex;flex-direction:column;background:#fff;box-shadow:0 4px 18px rgba(0,0,0,.12)}
+.folha{width:210mm;min-height:297mm;margin:10mm auto;padding:12mm;display:flex;flex-direction:column;background:#fff;box-shadow:0 4px 18px rgba(0,0,0,.12);zoom:var(--ampliacao,1)}
+.b{display:flow-root;flex:none}
 .cab{margin-bottom:3mm}.cab img,footer img{display:block;width:172mm;max-width:100%;height:auto;margin:0 auto}
 .cab p{text-align:center;font-weight:700;color:#153C22;border-bottom:.5mm solid #1E5631;padding-bottom:2mm}
 h1{font-size:15pt;font-weight:800;line-height:1.2;text-align:center;color:#153C22}
 .sub{font-size:12pt;font-weight:700;text-align:center;color:#1E5631;margin:.5mm 0 3mm;overflow-wrap:anywhere}
-table{width:100%;border-collapse:collapse}
-.id{font-size:9pt}.id th{width:17mm;padding:1mm 2mm;text-align:left;font-weight:700;white-space:nowrap;background:#EAF2EC;color:#1E5631;border:.3mm solid #B9CDBF}.id td{height:8mm;border:.3mm solid #B9CDBF}
+table{width:100%;border-collapse:collapse;table-layout:fixed}
+.id{font-size:9pt}.id th{padding:1mm 2mm;text-align:left;font-weight:700;white-space:nowrap;background:#EAF2EC;color:#1E5631;border:.3mm solid #B9CDBF}.id td{height:8mm;padding:.5mm 2mm;border:.3mm solid #B9CDBF;overflow-wrap:anywhere}
 .dados{font-size:9pt;text-align:center;margin:2.5mm 0 0;color:#454F48}
-figure{margin:2.5mm 0 0;text-align:center;break-inside:avoid}figure svg{max-width:100%;max-height:126mm;width:auto;height:auto}.duas figure svg{width:100%;max-height:142mm}
-.sec{margin-top:4mm}.junta{break-inside:avoid}h2{font-size:11pt;font-weight:700;color:#1E5631;margin-bottom:1.5mm;break-after:avoid}
-.lista{font-size:8.5pt}.lista thead{display:table-header-group}.lista tr{break-inside:avoid}
+figure{margin:2.5mm 0 0;text-align:center;break-inside:avoid}figure svg{display:block;margin:0 auto}
+figcaption{font-size:9pt;font-weight:600;color:#1E5631;margin-bottom:1mm}
+.legenda{display:flex;flex-wrap:wrap;justify-content:center;gap:1mm 5mm;margin-top:2mm;font-size:8.5pt;color:#454F48}.legenda span{display:inline-flex;align-items:center;gap:1.5mm}.legenda svg{flex:none;display:block}
+.sec{margin-top:4mm}h2{font-size:11pt;font-weight:700;color:#1E5631;margin-bottom:1.5mm;break-after:avoid}
+.lista{font-size:8.5pt}.lista tr{break-inside:avoid}
 .lista th{background:#1E5631;color:#fff;font-weight:700;text-align:left;padding:1.1mm 2mm;border:.3mm solid #1E5631}
 .lista td{padding:.7mm 2mm;border:.3mm solid #B9CDBF;overflow-wrap:anywhere;vertical-align:baseline}.lista tbody tr:nth-child(even) td{background:#F4F9F5}
-.lista .n{width:11mm;text-align:right;font-variant-numeric:tabular-nums}.lista .f{width:36mm;font-family:"JetBrains Mono",Consolas,monospace;font-weight:600}.lista .f small{margin-left:2mm;font:500 8pt "DM Sans","Segoe UI",system-ui,sans-serif;color:#454F48}
+.lista .n{text-align:right;font-variant-numeric:tabular-nums}.lista .f{font-family:"JetBrains Mono",Consolas,monospace;font-weight:600}.lista .f small{margin-left:2mm;font:500 8pt "DM Sans","Segoe UI",system-ui,sans-serif;color:#454F48}
+.lista .cores{display:block;font-size:7.5pt;color:#454F48}.avisos{font-size:9pt;padding-left:5mm}.avisos li{margin-top:.6mm}.lista .v{text-align:center;padding-left:0;padding-right:0}.lista .v i{display:inline-block;width:3mm;height:3mm;border:.3mm solid #66756B;border-radius:.4mm;background:#fff;vertical-align:-.5mm}
 .cor{display:inline-block;width:3mm;height:3mm;border-radius:50%;border:.25mm solid #66756B;vertical-align:-.4mm;margin-right:1.5mm}
-.verso figure svg{max-height:190mm}
-.real figure{margin-top:3mm}.real figure svg{display:block;max-width:none;max-height:none;margin:0 auto}.real figcaption{font-size:9pt;font-weight:600;color:#1E5631;margin-bottom:1mm}
 .regua{margin-top:4mm;text-align:center;font-size:8.5pt}.regua svg{display:block;margin:0 auto 1mm}
-.notas{break-inside:avoid;flex:1 1 auto;display:flex;flex-direction:column}.pauta{flex:1 1 0;min-height:16mm;max-height:72mm;overflow:hidden;contain:size}.pauta i{display:block;height:8mm;border-bottom:.3mm solid #9DB5A3}
-footer{margin-top:auto;padding-top:5mm;text-align:center;font-size:7.5pt;color:#595959;break-inside:avoid;break-before:avoid}footer p{margin-top:1mm}
-@media print{body{background:#fff}.barra{display:none}.folha{width:auto;min-height:292mm;margin:0;box-shadow:none;-webkit-box-decoration-break:clone;box-decoration-break:clone}.folha+.folha{break-before:page}}
+.notas{flex:1 1 auto;display:flex;flex-direction:column}.pauta{flex:1 1 0;min-height:16mm;max-height:72mm;overflow:hidden;contain:size}.pauta i{display:block;height:8mm;border-bottom:.3mm solid #9DB5A3}
+footer{margin-top:auto;padding-top:5mm;text-align:center;font-size:7.5pt;color:#595959;break-inside:avoid;break-before:avoid}footer p{position:relative;margin-top:1mm}footer strong{position:absolute;right:0;bottom:0;font-size:8.5pt;color:#1E5631}
+@media print{body{background:#fff}.barra{display:none}.folha{width:210mm;min-height:292mm;margin:0;box-shadow:none;zoom:1}.folha+.folha{break-before:page}}
 `;
-function generatePrintHTML(name, board, components, holeColors, { verso = false, real = false } = {}) {
+// Medidas da folha, em milímetros: o que se pode usar dentro das margens, com 5 mm de folga na altura
+const FOLHA_LARGURA = 186, FOLHA_ALTURA = 266, NOTAS_MIN = 25;
+const MM_POR_PONTO = 25.4 / 72;
+const LETRA_MINIMA = 6.02; // pontos, no papel (6, com folga para os arredondamentos)
+const BANNERS_PRONTOS = [IDENTIDADE.cabecalho, IDENTIDADE.rodape].filter(Boolean).map((src) => {
+    // já descodificados, para estarem prontos quando se imprime pelo menu do navegador
+    const i = new Image();
+    i.src = src;
+    return i;
+});
+// O que a identificação leva, pela ordem em que se escreve
+const IDENTIFICACAO = [
+    ["aluno", "Aluno", 60],
+    ["numero", "N.º", 8],
+    ["turma", "Turma", 30],
+    ["disciplina", "Disciplina ou UFCD", 60],
+];
+const OPCOES_DA_FOLHA = { verso: false, real: false, numeros: true, avisos: true };
+function leOpcoesDaFolha(o) {
+    const r = { ...OPCOES_DA_FOLHA };
+    Object.keys(OPCOES_DA_FOLHA).forEach((k) => {
+        if (typeof o?.[k] === "boolean")
+            r[k] = o[k];
+    });
+    IDENTIFICACAO.forEach(([k, , max]) => (r[k] = textoSeguro(o?.[k], max)));
+    return r;
+}
+// O retângulo que mostra o desenho inteiro: a placa e o que os blocos de terminais têm para fora dela
+function janelaDoDesenho(lista, placa, verso) {
+    const w = BP * 2 + (placa.cols - 1) * HS, h = BP * 2 + (placa.rows - 1) * HS;
+    let [x0, y0, x1, y1] = [0, 0, w, h];
+    lista.forEach((c) => {
+        if (!saiDosPinos(c))
+            return;
+        const k = corpoReal(c);
+        const x = verso ? w - k.x - k.w : k.x;
+        if (x < 0)
+            x0 = Math.min(x0, x - 1);
+        if (k.y < 0)
+            y0 = Math.min(y0, k.y - 1);
+        if (x + k.w > w)
+            x1 = Math.max(x1, x + k.w + 1);
+        if (k.y + k.h > h)
+            y1 = Math.max(y1, k.y + k.h + 1);
+    });
+    return { x: x0, y: y0, w: x1 - x0, h: y1 - y0 };
+}
+// A placa em papel, em SVG: as mesmas camadas do ecrã, com as cores do papel
+const desenhoEmPapel = (lista, placa, cores, verso) => paraSVG(React.createElement(React.Fragment, null,
+    React.createElement(CamadaDaPlaca, { placa: placa, verso: verso, papel: true }),
+    React.createElement(CamadaDosFuros, { placa: placa, verso: verso, papel: true, cores: cores, redes: {}, alertas: {} }),
+    verso ? (React.createElement(CamadaDoVerso, { lista: lista, placa: placa, papel: true })) : (React.createElement(CamadaDosComponentes, { lista: lista, placa: placa, selecionado: null, arrasto: null, claro: true, papel: true }))));
+// Onde está cada texto do desenho: [x0, y0, x1, y1]
+function caixasDosTextos(svg) {
+    const caixas = [];
+    const exp = /<text([^>]*)>([^<]*)<\/text>/g;
+    for (let m = exp.exec(svg); m; m = exp.exec(svg)) {
+        const a = (nome) => (m[1].match(new RegExp(` ${nome}="([^"]*)"`)) || [])[1];
+        const x = +a("x"), y = +a("y") - (a("dy") ? 0 : 3), t = +a("font-size"), larg = m[2].replace(/&[^;]+;/g, "-").length * t * 0.6;
+        const ini = { start: 0, end: -larg }[a("text-anchor")] ?? -larg / 2;
+        const giro = +((a("transform") || "").match(/rotate\((-?\d+)/) || [0, 0])[1];
+        const [p, q] = [
+            [ini, -t / 2],
+            [ini + larg, t / 2],
+        ].map(([u, v]) => (giro === 90 ? [x - v, y + u] : giro === -90 ? [x + v, y - u] : [x + u, y + v]));
+        caixas.push([Math.min(p[0], q[0]), Math.min(p[1], q[1]), Math.max(p[0], q[0]), Math.max(p[1], q[1])]);
+    }
+    return caixas;
+}
+// O número de cada ligação, o mesmo da tabela, escrito em cima do fio. Os componentes com referência não o levam: a
+// referência já os identifica. O sítio é, de entre os intervalos entre furos, o que menos tapa. Num desenho em partes,
+// cada parte («zona») leva os números dos fios que lá passam.
+function numerosDasLigacoes(lista, placa, desenho, verso, tamanho, zona) {
+    const larguraDaPlaca = BP * 2 + (placa.cols - 1) * HS;
+    const em = (f) => {
+        const { x, y } = hp(f.r, f.c);
+        return { x: verso ? larguraDaPlaca - x : x, y };
+    };
+    const ligacoes = lista
+        .filter((c) => c.from && c.to)
+        .map((c, i) => ({ c, n: i + 1, a: em(c.from), b: em(c.to) }));
+    const aNumerar = ligacoes.filter(({ c }) => CONDUTORES.includes(c.type) || !c.label);
+    const muitas = ligacoes.length > 300; // num desenho enorme, não se procura o melhor sítio: vai ao meio
+    const textos = muitas ? [] : caixasDosTextos(desenho);
+    const pinos = muitas ? [] : lista.flatMap((c) => (c.type === "label" ? [] : furosDe(c).map(em)));
+    const corpos = lista
+        .filter((c) => ["terminal", "ic", "library"].includes(c.type))
+        .map((c) => {
+        const k = corpoReal(c);
+        return [verso ? larguraDaPlaca - k.x - k.w : k.x, k.y, k.w, k.h];
+    })
+        .map(([x, y, w, h]) => [x, y, x + w, y + h]);
+    const cruza = (p, q) => p[0] < q[2] && p[2] > q[0] && p[1] < q[3] && p[3] > q[1];
+    // distância de um ponto a uma ligação
+    const longe = (p, { a, b }) => {
+        const dx = b.x - a.x, dy = b.y - a.y;
+        const t = limita(((p.x - a.x) * dx + (p.y - a.y) * dy) / (dx * dx + dy * dy || 1), 0, 1);
+        return Math.hypot(p.x - a.x - t * dx, p.y - a.y - t * dy);
+    };
+    const postos = [];
+    return aNumerar
+        .map((l) => {
+        const { c, n, a, b } = l;
+        const h = tamanho + 2, w = Math.max(h, String(n).length * tamanho * 0.6 + 4);
+        const passos = Math.max(1, Math.abs(c.to.r - c.from.r), Math.abs(c.to.c - c.from.c));
+        const curva = c.type === "jumper" && !verso;
+        const topo = Math.min(a.y, b.y) - 14;
+        const ponto = (t) => ({
+            x: a.x + (b.x - a.x) * t,
+            y: curva ? (1 - t) ** 2 * a.y + 2 * t * (1 - t) * topo + t * t * b.y : a.y + (b.y - a.y) * t,
+        });
+        let melhor = null;
+        const sitios = Array.from({ length: passos }, (_, i) => (i + 0.5) / passos);
+        for (const t of muitas && !zona ? [0.5] : zona ? [...sitios, 0.2, 0.8] : sitios) {
+            const p = ponto(t);
+            if (zona &&
+                (Math.abs(p.x - zona.x - zona.w / 2) > (zona.w - w) / 2 ||
+                    Math.abs(p.y - zona.y - zona.h / 2) > (zona.h - h) / 2))
+                continue;
+            const caixa = [p.x - w / 2 - 1, p.y - h / 2 - 1, p.x + w / 2 + 1, p.y + h / 2 + 1];
+            const conta = (l2) => l2.filter((q) => cruza(caixa, q)).length;
+            const custo = 12 * conta(postos) +
+                8 * conta(textos) +
+                3 * conta(corpos) +
+                4 * pinos.filter((q) => Math.abs(q.x - p.x) < w / 2 + 2 && Math.abs(q.y - p.y) < h / 2 + 2).length +
+                (muitas ? 0 : 5 * ligacoes.filter((o) => o !== l && longe(p, o) < h / 2 + 1).length) +
+                Math.abs(t - 0.5);
+            if (!melhor || custo < melhor.custo)
+                melhor = { custo, p, caixa };
+        }
+        if (!melhor)
+            return ""; // este fio não passa nesta parte
+        postos.push(melhor.caixa);
+        const v = (x) => x.toFixed(1);
+        const { p } = melhor;
+        return `<g class="num"><rect x="${v(p.x - w / 2)}" y="${v(p.y - h / 2)}" width="${v(w)}" height="${v(h)}" rx="3" fill="#FFFFFF" stroke="${corNoPapel(c.color)}" stroke-width="1"/><text x="${v(p.x)}" y="${v(p.y)}" dy="0.36em" text-anchor="middle" font-size="${tamanho.toFixed(2)}" font-family="${LETRA_MONO}" font-weight="700" fill="#1F2A22">${n}</text></g>`;
+    })
+        .join("");
+}
+// Divide uma placa grande em partes, para a letra se ler no papel. Devolve os milímetros por unidade do desenho e o
+// retângulo de cada parte. Os cortes passam entre dois furos.
+function partesDoDesenho(placa, janela, verso, alturaMax) {
+    const inteira = Math.min(FOLHA_LARGURA / janela.w, alturaMax / janela.h);
+    const minimo = 5 / HS; // 5 mm por furo
+    const nc = Math.ceil((janela.w * minimo) / FOLHA_LARGURA), nr = Math.ceil((janela.h * minimo) / alturaMax);
+    if (nc * nr === 1 || nc * nr > 9)
+        return { escala: inteira, partes: [{ ...janela, mx: 0, my: 0, nome: "" }] };
+    // primeiro furo de cada parte; no verso, as colunas cortam-se no mesmo sítio que na frente
+    const furo = (i, n, total, aoContrario) => aoContrario ? total - Math.round(((n - i) * total) / n) : Math.round((i * total) / n);
+    const corte = (i, n, total, ini, tam, aoContrario) => i === 0 ? ini : i === n ? ini + tam : BP + furo(i, n, total, aoContrario) * HS - HS / 2;
+    const partes = [];
+    for (let r = 0; r < nr; r++)
+        for (let c = 0; c < nc; c++) {
+            const [x0, x1] = [c, c + 1].map((i) => corte(i, nc, placa.cols, janela.x, janela.w, verso));
+            const [y0, y1] = [r, r + 1].map((i) => corte(i, nr, placa.rows, janela.y, janela.h));
+            const [a, b] = [furo(c, nc, placa.cols, verso), furo(c + 1, nc, placa.cols, verso) - 1];
+            const [l, m] = [furo(r, nr, placa.rows), furo(r + 1, nr, placa.rows) - 1];
+            const coluna = (k) => (verso ? placa.cols - k : k + 1);
+            const nome = [
+                nc > 1 ? `colunas ${coluna(a)} a ${coluna(b)}` : "",
+                nr > 1 ? `linhas ${letraDaLinha(l)} a ${letraDaLinha(m)}` : "",
+            ]
+                .filter(Boolean)
+                .join(", ");
+            // as partes que não estão no bordo levam as coordenadas repetidas ao lado
+            partes.push({
+                x: x0,
+                y: y0,
+                w: x1 - x0,
+                h: y1 - y0,
+                mx: c ? 16 : 0,
+                my: r ? 14 : 0,
+                nome: nome[0].toUpperCase() + nome.slice(1),
+            });
+        }
+    const maior = (campo, margem) => Math.max(...partes.map((p) => p[campo] + p[margem]));
+    return { escala: Math.min(FOLHA_LARGURA / maior("w", "mx"), alturaMax / maior("h", "my")), partes };
+}
+// Mede as alturas, em milímetros, com os estilos da folha e fora da vista. «linhas» são as das tabelas.
+function medeNaFolha(htmls) {
+    const casa = document.createElement("div");
+    casa.style.cssText = "all:initial;position:absolute;left:-400mm;top:0;width:210mm;visibility:hidden";
+    document.body.appendChild(casa);
+    try {
+        const raiz = casa.attachShadow({ mode: "open" });
+        raiz.innerHTML = `<style>${ESTILOS_FOLHA}</style><div class="folhas">${htmls.map((h) => `<section class="folha" style="min-height:0;padding-top:0;padding-bottom:0;margin:0"><div class="b">${h}</div></section>`).join("")}</div>`;
+        const mm = (px) => (px * 25.4) / 96;
+        return [...raiz.querySelectorAll(".b")].map((b) => ({
+            h: mm(b.getBoundingClientRect().height),
+            linhas: [...b.querySelectorAll("tbody tr")].map((l) => mm(l.getBoundingClientRect().height)),
+        }));
+    }
+    finally {
+        casa.remove();
+    }
+}
+// As três primeiras faixas de uma resistência de 4 faixas, a partir do valor escrito: «4,7 kΩ» → amarelo, roxo,
+// vermelho. As de 5 faixas (em regra, de 1 %) têm três algarismos e outro multiplicador: a folha diz a que se refere.
+// Devolve null se o valor não se perceber ou não tiver só dois algarismos significativos
+const FAIXAS = lista("preto castanho vermelho laranja amarelo verde azul roxo cinzento branco");
+function coresDaResistencia(valor) {
+    const m = /^\s*(\d+(?:[.,]\d+)?)\s*([kKM]?)\s*(\d?)\s*(?:Ω|Ω|[oO]hms?|R)?\s*$/.exec(String(valor || ""));
+    if (!m || (m[3] && (!m[2] || /[.,]/.test(m[1]))))
+        return null;
+    const ohms = Number(`${m[1].replace(",", ".")}${m[3] ? `.${m[3]}` : ""}`) * ({ k: 1e3, K: 1e3, M: 1e6 }[m[2]] || 1);
+    if (!(ohms >= 1 && ohms < 1e9))
+        return null;
+    const exp = Math.floor(Math.log10(ohms) + 1e-9) - 1;
+    const dois = ohms / 10 ** exp;
+    if (Math.abs(dois - Math.round(dois)) > 1e-6)
+        return null;
+    const d = Math.round(dois);
+    return [FAIXAS[Math.floor(d / 10)], FAIXAS[d % 10], exp === -1 ? "dourado" : FAIXAS[exp]];
+}
+// As folhas do projeto, em HTML
+function folhasDoProjeto(name, board, components, holeColors, opcoes) {
+    const { verso, real, numeros, avisos, ...quem } = leOpcoesDaFolha(opcoes);
     const placa = normalizaPlaca(board) || PLACAS_V3[3];
     const lista = components
         .map((c) => normalizaComponente(c, placa, [...BIBLIOTECA_V3, ...PRESET_LIBRARY]))
         .filter((c) => typeof c !== "string");
     const cores = normalizaCores(holeColors, placa);
-    const svgW = BP * 2 + (placa.cols - 1) * HS, svgH = BP * 2 + (placa.rows - 1) * HS;
-    // as mesmas camadas do ecrã, com as cores do papel
-    const desenha = (doVerso) => paraSVG(React.createElement(React.Fragment, null,
-        React.createElement(CamadaDaPlaca, { placa: placa, verso: doVerso, papel: true }),
-        React.createElement(CamadaDosFuros, { placa: placa, verso: doVerso, papel: true, cores: cores, redes: {}, alertas: {} }),
-        doVerso ? (React.createElement(CamadaDoVerso, { lista: lista, placa: placa, papel: true })) : (React.createElement(CamadaDosComponentes, { lista: lista, placa: placa, selecionado: null, arrasto: null, claro: true, papel: true }))));
-    const figura = (doVerso) => `<figure><svg viewBox="0 0 ${svgW} ${svgH}" width="${svgW}" height="${svgH}" role="img" aria-label="${doVerso ? "Verso" : "Desenho"} da placa">${desenha(doVerso)}</svg></figure>`;
+    const base = [false, true].map((v) => (v && !verso ? "" : desenhoEmPapel(lista, placa, cores, v)));
+    const mm = (v) => v.toFixed(2);
+    // O desenho à escala pedida (milímetros por unidade), com a letra a 6 pontos ou mais e os números das ligações
+    const desenha = (doVerso, escala, comNumeros, zona) => {
+        const minimo = Math.min(9.5, (LETRA_MINIMA * MM_POR_PONTO) / escala);
+        const svg = base[+doVerso].replace(/ font-size="([\d.]+)"/g, (t, v) => +v < minimo ? ` font-size="${minimo.toFixed(2)}"` : t);
+        return (svg + (comNumeros ? numerosDasLigacoes(lista, placa, svg, doVerso, Math.max(7.5, minimo), zona) : ""));
+    };
+    const nomeDoDesenho = (doVerso) => (doVerso ? "Verso da placa" : "Desenho da placa");
+    // Uma figura por parte do desenho
+    const figuras = (doVerso, { escala, partes }) => {
+        return partes.map((p) => {
+            const svg = desenha(doVerso, escala, numeros, p.nome ? p : null);
+            const medidas = `style="width:${mm((p.w + p.mx) * escala)}mm;height:${mm((p.h + p.my) * escala)}mm" role="img" aria-label="${nomeDoDesenho(doVerso)}${p.nome ? `, ${p.nome.toLowerCase()}` : ""}"`;
+            if (!p.nome)
+                return `<figure><svg viewBox="${p.x} ${p.y} ${p.w} ${p.h}" ${medidas}>${svg}</svg></figure>`;
+            const escreve = (x, y, t) => `<text x="${x}" y="${y}" dy="0.36em" text-anchor="middle" font-size="8.5" font-family="${LETRA_MONO}" font-weight="500" fill="#333">${t}</text>`;
+            const vistas = new Set();
+            const margem = coordenadasDe(placa, doVerso)
+                .map((c) => {
+                const ehLinha = c.chave[0] !== "c";
+                const chave = (ehLinha ? "r" : "c") + c.texto;
+                if (vistas.has(chave))
+                    return "";
+                if (ehLinha && p.mx && c.y > p.y && c.y < p.y + p.h) {
+                    vistas.add(chave);
+                    return escreve(7, p.my + c.y - p.y, c.texto);
+                }
+                if (!ehLinha && p.my && c.x > p.x && c.x < p.x + p.w) {
+                    vistas.add(chave);
+                    return escreve(p.mx + c.x - p.x, 7, c.texto);
+                }
+                return "";
+            })
+                .join("");
+            return `<figure><figcaption>${p.nome}</figcaption><svg viewBox="0 0 ${p.w + p.mx} ${p.h + p.my}" ${medidas}>${margem}<svg x="${p.mx}" y="${p.my}" width="${p.w}" height="${p.h}" viewBox="${p.x} ${p.y} ${p.w} ${p.h}">${svg}</svg></svg></figure>`;
+        });
+    };
+    // ─── Tabelas ───
     const pinos = (n) => `${n} ${n === 1 ? "pino" : "pinos"}`;
     // furo, com o que lá está: «I6 U1 D13»
     const mapa = mapaDosPinos(lista);
     const furo = (f, nota) => `<td class="f">${esc(coord(placa, f.r, f.c))}${nota ? `<small>${esc(nota)}</small>` : ""}</td>`;
     const referencia = (c) => esc([c.label, c.valor].filter(Boolean).join(", ") || "—");
+    const FEITO = '<td class="v"><i></i></td>'; // quadrado para marcar na bancada
     const ligacoes = lista
         .filter((c) => c.from && c.to)
         .map((c, i) => {
         // num componente, a nota diz o polo; num fio, o pino a que vai dar
-        const nota = (f, k) => CONDUTORES.includes(c.type) ? mapa[hk(f.r, f.c)] : temPolos(c) ? ["ânodo", "cátodo"][k] : "";
-        return `<tr><td class="n">${i + 1}</td><td>${esc(NOMES[c.type])}</td><td>${referencia(c)}</td>${furo(c.from, nota(c.from, 0))}${furo(c.to, nota(c.to, 1))}<td><span class="cor" style="background:${c.color}"></span>${esc(nomeDaCor(c.color))}</td></tr>`;
+        const nota = (f, k) => (CONDUTORES.includes(c.type) ? mapa[hk(f.r, f.c)] : nomesDosPolos(c)[k]);
+        return `<td class="n">${i + 1}</td><td>${esc(nomeDe2T(c))}</td><td>${referencia(c)}</td>${furo(c.from, nota(c.from, 0))}${furo(c.to, nota(c.to, 1))}<td><span class="cor" style="background:${c.color}"></span>${esc(nomeDaCor(c.color))}</td>${FEITO}`;
     });
     // a barra de pinos e o integrado levam as medidas; o componente da biblioteca leva o seu nome
     const tipoColocado = (c) => c.type === "library"
@@ -2565,6 +3105,7 @@ function generatePrintHTML(name, board, components, holeColors, { verso = false,
             : c.type === "terminal"
                 ? `${nomeDoBloco(c)}, entrada ${ENTRADAS[c.rot]}`
                 : `${NOMES[c.type]}, ${pinos(pinosDe(c).length)}`;
+    const comSuporte = (c) => tipoColocado(c) + (c.suporte ? ", com suporte" : "");
     const colocados = lista
         .filter((c) => c.origin)
         .map((c, i) => {
@@ -2575,7 +3116,7 @@ function generatePrintHTML(name, board, components, holeColors, { verso = false,
             : c.rot === undefined
                 ? furo(c.origin, "canto")
                 : furo(p, "1.º pino");
-        return `<tr><td class="n">${i + 1}</td><td>${esc(tipoColocado(c))}</td><td>${referencia(c)}</td>${posicao}</tr>`;
+        return `<td class="n">${i + 1}</td><td>${esc(comSuporte(c))}</td><td>${referencia(c)}</td>${posicao}${FEITO}`;
     });
     // Lista de material: o que é igual fica numa só linha, com a quantidade e as referências. As etiquetas de texto são
     // anotações, não entram; nos fios conta também o comprimento.
@@ -2590,7 +3131,7 @@ function generatePrintHTML(name, board, components, holeColors, { verso = false,
                     ? nomeDoBloco(c)
                     : c.type === "ic"
                         ? `${NOMES.ic}, ${pinos(pinosDe(c).length)}`
-                        : NOMES[c.type];
+                        : nomeDe2T(c);
         const liga = CONDUTORES.includes(c.type);
         const valor = liga || (c.type === "led" && !c.valor) ? nomeDaCor(c.color) : c.valor || "";
         const chave = `${c.type}|${nome}|${valor}`;
@@ -2608,85 +3149,258 @@ function generatePrintHTML(name, board, components, holeColors, { verso = false,
         else if (c.label && c.label !== c.nome && !g.refs.includes(c.label))
             g.refs.push(c.label);
         grupos.set(chave, g);
+        const s = c.suporte && suporteDe(c);
+        if (!s)
+            return;
+        const chaveS = `suporte|${s.nome}|${s.valor}`;
+        const gs = grupos.get(chaveS) || {
+            ordem: ORDEM_MATERIAL.indexOf("suporte"),
+            nome: s.nome,
+            valor: s.valor,
+            n: 0,
+            refs: [],
+            mm: 0,
+        };
+        gs.n += s.n;
+        if (c.label && !gs.refs.includes(c.label))
+            gs.refs.push(c.label);
+        grupos.set(chaveS, gs);
     });
     const porNumero = (a, b) => a.localeCompare(b, "pt-PT", { numeric: true });
+    const faixas = (valor) => {
+        const c = coresDaResistencia(valor);
+        return c ? `<small class="cores">4 faixas: ${c.join(", ")}</small>` : "";
+    };
     const linhasDeMaterial = [...grupos.values()]
         .sort((a, b) => a.ordem - b.ordem || porNumero(a.nome, b.nome) || porNumero(a.valor, b.valor))
-        .map((g) => `<tr><td class="n">${g.n}</td><td>${esc(g.nome)}</td><td>${esc(g.valor || "—")}</td><td>${esc(g.mm ? `${numeroPT(g.mm / 10, 1)} cm no total` : g.refs.sort(porNumero).join(", ") || "—")}</td></tr>`);
-    const agora = dataEHora(new Date());
-    const tabela = (titulo, cabecalho, linhas) => linhas.length
-        ? `<div class="sec${linhas.length > 12 ? "" : " junta"}"><h2>${titulo}</h2><table class="lista"><thead><tr>${cabecalho}</tr></thead><tbody>${linhas.join("")}</tbody></table></div>`
-        : "";
-    const ligacoesEMaterial = `${tabela("Ligações", "<th>N.º</th><th>Tipo</th><th>Referência</th><th>De</th><th>Para</th><th>Cor</th>", ligacoes)}
-${tabela("Componentes colocados", "<th>N.º</th><th>Componente</th><th>Referência</th><th>Posição</th>", colocados)}
-${tabela("Lista de material", "<th>Qtd.</th><th>Componente</th><th>Valor</th><th>Referências</th>", linhasDeMaterial)}`;
-    const contagem = contaPecas(material) || "Ainda sem componentes";
+        .map((g) => `<td class="n">${g.n}</td><td>${esc(g.nome)}</td><td>${esc(g.valor || "—")}${g.ordem === ORDEM_MATERIAL.indexOf("resistor") ? faixas(g.valor) : ""}</td><td>${esc(g.mm ? `${numeroPT(g.mm / 10, 1)} cm no total` : g.refs.sort(porNumero).join(", ") || "—")}</td>`);
+    // colunas: [título, largura em milímetros, classe]
+    const COLUNAS = {
+        Ligações: [
+            ["N.º", 11],
+            ["Tipo", 25],
+            ["Referência", 31],
+            ["De", 37],
+            ["Para", 37],
+            ["Cor", 32],
+            ["Feito", 13, "v"],
+        ],
+        "Componentes colocados": [
+            ["N.º", 11],
+            ["Componente", 90],
+            ["Referência", 36],
+            ["Posição", 36],
+            ["Feito", 13, "v"],
+        ],
+        "Lista de material": [
+            ["Qtd.", 11],
+            ["Componente", 68],
+            ["Valor", 54],
+            ["Referências", 53],
+        ],
+    };
+    const tabela = (titulo, linhas, desde = 0) => `<div class="sec"><h2>${titulo}${desde ? " (continuação)" : ""}</h2><table class="lista"><colgroup>${COLUNAS[titulo].map(([, l]) => `<col style="width:${l}mm">`).join("")}</colgroup><thead><tr>${COLUNAS[titulo].map(([t, , classe]) => `<th${classe ? ` class="${classe}"` : ""}>${t}</th>`).join("")}</tr></thead><tbody>${linhas.map((l) => `<tr>${l}</tr>`).join("")}</tbody></table></div>`;
+    const tabelas = [
+        ["Ligações", ligacoes],
+        ["Componentes colocados", colocados],
+        ["Lista de material", linhasDeMaterial],
+    ]
+        .filter(([, linhas]) => linhas.length)
+        .map(([titulo, linhas]) => ({ titulo, linhas, html: tabela(titulo, linhas) }));
+    // ─── Peças da folha ───
     const nomeDaPlaca = `${/^\d/.test(placa.label) ? "Placa " : ""}${esc(placa.label)}, com ${medidasDaPlaca(placa)}`;
-    const desenho = `<table class="id"><tbody><tr><th scope="row">Aluno</th><td colspan="3"></td><th scope="row">N.º</th><td></td></tr><tr><th scope="row">Turma</th><td></td><th scope="row">Data</th><td></td><th scope="row">Visto</th><td></td></tr></tbody></table>
-<p class="dados">${nomeDaPlaca}. ${contagem}. Vista da frente, o lado dos componentes.</p>
-${figura(false)}`;
-    const notas = `<div class="sec notas"><h2>Notas</h2><div class="pauta">${"<i></i>".repeat(9)}</div></div>`;
-    const folha = (classe, titulo, conteudo) => `<section class="folha${classe}">
-<header class="cab">${IDENTIDADE.cabecalho ? `<img src="${IDENTIDADE.cabecalho}" alt="República Portuguesa, Educação, Ciência e Inovação. Escola Secundária/3 Prof. Dr. Flávio F. Pinto Resende, Cinfães">` : `<p>${esc(ESCOLA)}, Cinfães</p>`}</header>
-<h1>${titulo}</h1>
-<p class="sub">${esc(name)}</p>
-${conteudo}
-<footer>${IDENTIDADE.rodape ? `<img src="${IDENTIDADE.rodape}" alt="Pessoas 2030, Portugal 2030, cofinanciado pela União Europeia, selo de conformidade EQAVET">` : ""}<p>${esc(ESCOLA)}. Desenvolvido por ${AUTOR}.<br>Nexus ESECCinfãesCTE, Perfboard Designer v${VERSAO}. Gerado em ${esc(agora)}.</p></footer>
-</section>`;
-    // Se couber tudo numa folha A4, é uma só; se não, o desenho fica na primeira, maior, e as tabelas na segunda.
-    // Alturas em milímetros, medidas na folha: as partes fixas (margens, banners, títulos, identificação e notas)
-    // somam 150; uma tabela leva 18 e mais 5,8 por linha; o material, 11 e mais 6 por linha.
-    const alturaDaTabela = (n) => (n ? 18 + 5.8 * n : 0);
-    const altura = 150 +
-        Math.min(126, (Math.min(186, svgW * 0.2646) * svgH) / svgW) +
-        alturaDaTabela(ligacoes.length) +
-        alturaDaTabela(colocados.length) +
-        alturaDaTabela(linhasDeMaterial.length);
-    // Verso: uma folha só para ele, com o desenho tão grande quanto couber
-    const folhaDoVerso = verso
-        ? folha(" duas verso", "Verso da placa", `<p class="dados">${nomeDaPlaca}. ${placa.type === "breadboard" ? "Vista por trás, espelhada, com as tiras que ligam os furos por dentro." : "Vista do lado do cobre, espelhada, tal como se vê ao soldar."} A tracejado, o contorno dos componentes que estão do outro lado.</p>
-${figura(true)}
-<div class="sec notas"><h2>Notas</h2><div class="pauta">${"<i></i>".repeat(9)}</div></div>`)
+    const celula = (nome, valor) => `<th scope="row">${nome}</th><td>${esc(valor || "")}</td>`;
+    const identificacao = `<table class="id"><colgroup>${[30, 60, 13, 21, 15, 47].map((l) => `<col style="width:${l}mm">`).join("")}</colgroup><tbody><tr>${celula("Aluno", quem.aluno)}${celula("N.º", quem.numero)}${celula("Turma", quem.turma)}</tr><tr>${celula("Disciplina/UFCD", quem.disciplina)}${celula("Data")}${celula("Visto")}</tr></tbody></table>
+<p class="dados">${nomeDaPlaca}. ${contaPecas(material) || "Ainda sem componentes"}. Vista da frente, o lado dos componentes.</p>`;
+    const ha = (...tipos) => lista.some((c) => tipos.includes(c.type));
+    const simbolo = (conteudo, largura = 9) => `<svg viewBox="0 0 ${largura} 4" style="width:${largura}mm;height:4mm" aria-hidden="true">${conteudo}</svg>`;
+    const itens = [
+        ha("wire") &&
+            `${simbolo('<path d="M1 2H8" stroke="#3A4A40" stroke-width=".6"/><circle cx="1" cy="2" r=".7" fill="#3A4A40"/><circle cx="8" cy="2" r=".7" fill="#3A4A40"/>')}Fio`,
+        ha("rail") &&
+            `${simbolo('<path d="M1 2H8" stroke="#3A4A40" stroke-width="1.2" stroke-linecap="round"/>')}Barramento`,
+        ha("jumper") &&
+            `${simbolo('<path d="M1 3Q4.5 0 8 3" fill="none" stroke="#3A4A40" stroke-width=".6" stroke-dasharray="1.1,.8"/>')}Ponte`,
+        numeros &&
+            ha(...CONDUTORES) &&
+            `${simbolo('<rect x=".3" y=".4" width="4.4" height="3.2" rx=".8" fill="#fff" stroke="#3A4A40" stroke-width=".3"/><text x="2.5" y="2" dy=".36em" text-anchor="middle" font-size="2.4" font-weight="700" fill="#1F2A22">1</text>', 5)}N.º da ligação`,
+        base[0].includes('stroke="#8A5A00"') && // só se algum componente o tiver assinalado
+            `${simbolo('<circle cx="2" cy="2" r="1.5" fill="none" stroke="#8A5A00" stroke-width=".4"/><circle cx="2" cy="2" r=".5" fill="#555"/>', 4)}Pino 1`,
+        ha("led", "diode") &&
+            `${simbolo('<path d="M.3 2H4.7" stroke="#888" stroke-width=".4"/><circle cx="2.3" cy="2" r="1.1" fill="#ddd" stroke="#555" stroke-width=".25"/><path d="M3.8 .7V3.3" stroke="#222" stroke-width=".5"/>', 5)}Cátodo (−)`,
+        lista.some((c) => c.type === "capacitor" && c.polar) &&
+            `${simbolo('<path d="M.6 2H3.4M2 .6V3.4" stroke="#9E1B14" stroke-width=".5"/>', 4)}Positivo do condensador`,
+    ].filter(Boolean);
+    const legenda = itens.length
+        ? `<div class="legenda">${itens.map((t) => `<span>${t}</span>`).join("")}</div>`
         : "";
-    // Tamanho real: 2,54 mm por furo, sem os banners (para caber) e com uma linha de 50 mm para conferir a escala. Uma
-    // placa mais larga do que a folha fica ao alto.
-    const mmW = (svgW * 2.54) / HS, mmH = (svgH * 2.54) / HS;
-    const deLado = mmW > 186;
-    const mm = (v) => v.toFixed(2);
-    const figuraReal = (doVerso) => `<figure><figcaption>${doVerso ? "Verso, espelhado" : "Frente"}</figcaption>${deLado
-        ? `<svg viewBox="0 0 ${svgH} ${svgW}" style="width:${mm(mmH)}mm;height:${mm(mmW)}mm" role="img" aria-label="${doVerso ? "Verso" : "Frente"} em tamanho real"><g transform="translate(${svgH},0) rotate(90)">${desenha(doVerso)}</g></svg>`
-        : `<svg viewBox="0 0 ${svgW} ${svgH}" style="width:${mm(mmW)}mm;height:${mm(mmH)}mm" role="img" aria-label="${doVerso ? "Verso" : "Frente"} em tamanho real">${desenha(doVerso)}</svg>`}</figure>`;
-    const folhaReal = (figuras) => `<section class="folha real">
-<h1>Tamanho real (1:1)</h1>
-<p class="sub">${esc(name)}</p>
-<p class="dados">${nomeDaPlaca}. Imprima a 100 %, sem ajustar à página.</p>
-${figuras}
-<div class="regua"><svg viewBox="0 0 52 5" style="width:52mm;height:5mm" role="img" aria-label="Linha de 50 mm"><path d="M1 2.5H51M1 .5V4.5M51 .5V4.5M11 1.5V3.5M21 1.5V3.5M31 1.5V3.5M41 1.5V3.5" stroke="#1F2A22" stroke-width=".25" fill="none"/></svg><p>Esta linha tem de medir 50 mm no papel. Se não medir, a escala da impressão não está a 100 %.</p></div>
-<footer><p>${esc(ESCOLA)}. Desenvolvido por ${AUTOR}.<br>Nexus ESECCinfãesCTE, Perfboard Designer v${VERSAO}. Gerado em ${esc(agora)}.</p></footer>
-</section>`;
-    const alturaReal = deLado ? mmW : mmH;
-    const folhasReais = !real
-        ? ""
-        : !verso
-            ? folhaReal(figuraReal(false))
-            : 2 * alturaReal + 16 <= 205
-                ? folhaReal(figuraReal(false) + figuraReal(true))
-                : folhaReal(figuraReal(false)) + folhaReal(figuraReal(true));
-    const corpo = (altura <= 294
-        ? folha("", "Esquema de montagem em placa", `${desenho}\n${ligacoesEMaterial}\n${notas}`)
-        : folha(" duas", "Esquema de montagem em placa", `${desenho}\n${notas}`) +
-            folha(" duas", "Ligações e material", ligacoesEMaterial)) +
-        folhaDoVerso +
-        folhasReais;
-    // só corre o código marcado com este número, criado agora: o dos dois botões da folha
+    const notas = `<div class="sec notas"><h2>Notas</h2><div class="pauta">${"<i></i>".repeat(9)}</div></div>`;
+    const agora = dataEHora(new Date());
+    const LOGOS = {
+        cima: IDENTIDADE.cabecalho
+            ? `<img src="${IDENTIDADE.cabecalho}" width="1568" height="196" alt="República Portuguesa, Educação, Ciência e Inovação. Escola Secundária/3 Prof. Dr. Flávio F. Pinto Resende, Cinfães">`
+            : `<p>${esc(ESCOLA)}, Cinfães</p>`,
+        baixo: IDENTIDADE.rodape
+            ? `<img src="${IDENTIDADE.rodape}" width="1568" height="112" alt="Pessoas 2030, Portugal 2030, cofinanciado pela União Europeia, selo de conformidade EQAVET">`
+            : "",
+    };
+    const cabeca = (titulo, banners = true) => `${banners ? `<header class="cab">${LOGOS.cima}</header>` : ""}<h1>${titulo}</h1><p class="sub">${esc(name)}</p>`;
+    const pe = (pagina, banners = true) => `<footer>${banners ? LOGOS.baixo : ""}<p>${esc(ESCOLA)}. Desenvolvido por ${AUTOR}.<br>Nexus ESECCinfãesCTE, Perfboard Designer v${VERSAO}. Gerado em ${esc(agora)}.<strong>${pagina}</strong></p></footer>`;
+    // ─── Composição das páginas ───
+    const folhas = []; // { titulo, conteudo, classe, banners }
+    const [moldura, mSemBanners, mId, mLegenda, mLegendaDaParte, ...mTabelas] = medeNaFolha([
+        cabeca("Esquema") + pe("Página 1 de 1"),
+        cabeca("Esquema", false) + pe("Página 1 de 1", false),
+        identificacao,
+        legenda,
+        "<figcaption>Colunas</figcaption>",
+        ...tabelas.map((t) => t.html),
+    ]);
+    const livreTotal = FOLHA_ALTURA - moldura.h;
+    const FIGURA = 2.6; // margem de cima de uma figura
+    // Põe os blocos { html, h } uns a seguir aos outros e abre uma página nova quando um não cabe; as tabelas
+    // { titulo, linhas, medida } partem-se entre duas linhas. «comNotas» acrescenta a pauta, se sobrar espaço
+    const compoe = (titulo, classe, blocos, comNotas) => {
+        let atual = [], livre = livreTotal;
+        const fecha = (fim = "") => {
+            folhas.push({ titulo, classe, conteudo: atual.join("") + fim });
+            atual = [];
+            livre = livreTotal;
+        };
+        blocos.forEach((b) => {
+            if (!b.linhas) {
+                if (b.h > livre && atual.length)
+                    fecha();
+                atual.push(`<div class="b">${b.html}</div>`);
+                livre -= b.h;
+                return;
+            }
+            const topo = b.medida.h - b.medida.linhas.reduce((s, v) => s + v, 0); // título e cabeçalho
+            // uma tabela curta não se parte: passa inteira para a página seguinte
+            if (b.linhas.length <= 12 && b.medida.h > livre && atual.length)
+                fecha();
+            let i = 0;
+            while (i < b.linhas.length) {
+                let n = 0, h = topo;
+                while (i + n < b.linhas.length && h + b.medida.linhas[i + n] <= livre)
+                    h += b.medida.linhas[i + n++];
+                const resto = b.linhas.length - i - n;
+                if (resto === 1 && n > 3)
+                    n--; // não deixa uma linha sozinha na página seguinte
+                if (n < Math.min(3, b.linhas.length - i) && atual.length) {
+                    fecha();
+                    continue;
+                }
+                n = Math.max(1, n);
+                atual.push(`<div class="b">${tabela(b.titulo, b.linhas.slice(i, i + n), i)}</div>`);
+                i += n;
+                livre -= h;
+                if (i < b.linhas.length)
+                    fecha();
+            }
+        });
+        if (atual.length)
+            fecha(comNotas && livre >= NOTAS_MIN ? notas : "");
+    };
+    const emBlocos = (figs, { escala, partes }) => figs.map((html, i) => ({
+        html,
+        h: (partes[i].h + partes[i].my) * escala + FIGURA + (partes[i].nome ? mLegendaDaParte.h : 0),
+    }));
+    const daTabela = tabelas.map((t, i) => ({ ...t, medida: mTabelas[i] }));
+    const montagem = avisos ? avisosDeMontagem(lista, placa) : [];
+    if (montagem.length) {
+        const MAX = 14;
+        const itensDoAviso = montagem.slice(0, MAX).map((a) => a.texto);
+        if (montagem.length > MAX)
+            itensDoAviso.push(`Mais ${montagem.length - MAX}, que se veem no programa.`);
+        const html = `<div class="sec"><h2>Avisos de montagem</h2><ul class="avisos">${itensDoAviso.map((a) => `<li>${esc(a)}</li>`).join("")}</ul></div>`;
+        daTabela.push({ html, h: medeNaFolha([html])[0].h });
+    }
+    // Frente. Se couber tudo numa página, é uma só; se não, o desenho fica na primeira, maior, e as tabelas a seguir.
+    const daFrente = janelaDoDesenho(lista, placa, false);
+    const alturaLivre = livreTotal - mId.h - mLegenda.h - FIGURA - 0.5;
+    let plano = partesDoDesenho(placa, daFrente, false, Math.min(146, alturaLivre - NOTAS_MIN));
+    if (plano.partes.length > 1)
+        plano = partesDoDesenho(placa, daFrente, false, 150);
+    const comTabelas = Math.min(plano.escala, (alturaLivre - NOTAS_MIN - daTabela.reduce((s, m) => s + (m.medida || m).h, 0)) / daFrente.h);
+    const esquema = "Esquema de montagem em placa";
+    // identificação, desenho e legenda, que fica por baixo da primeira parte
+    const desenhoCompleto = () => {
+        const [primeira, ...outras] = emBlocos(figuras(false, plano), plano);
+        return [{ html: identificacao, h: mId.h }, primeira, { html: legenda, h: mLegenda.h }, ...outras];
+    };
+    if (plano.partes.length === 1 && comTabelas * HS >= Math.min(5.5, plano.escala * HS)) {
+        plano.escala = comTabelas;
+        compoe(esquema, "", [...desenhoCompleto(), ...daTabela], true);
+    }
+    else {
+        compoe(esquema, "", desenhoCompleto(), true);
+        compoe("Ligações e material", "", daTabela);
+    }
+    // Verso: o desenho tão grande quanto couber
+    if (verso) {
+        const texto = `<p class="dados">${nomeDaPlaca}. ${placa.type === "breadboard" ? "Vista por trás, espelhada, com as tiras que ligam os furos por dentro." : "Vista do lado do cobre, espelhada, tal como se vê ao soldar."} A tracejado, o contorno dos componentes que estão do outro lado.</p>`;
+        const h = medeNaFolha([texto])[0].h;
+        const p = partesDoDesenho(placa, janelaDoDesenho(lista, placa, true), true, Math.min(190, livreTotal - h - FIGURA - NOTAS_MIN - 0.5));
+        compoe("Verso da placa", " verso", [{ html: texto, h }, ...emBlocos(figuras(true, p), p)], true);
+    }
+    // Tamanho real: 2,54 mm por furo, com uma linha de 50 mm para conferir a escala. Uma placa mais larga do que a folha
+    // fica ao alto. Se com os banners não couber (só numa placa pessoal muito grande), a página vai sem eles.
+    if (real) {
+        const escala = 2.54 / HS;
+        const texto = `<p class="dados">${nomeDaPlaca}. Imprima a 100 %, sem ajustar à página.</p>`;
+        const regua = `<div class="regua"><svg viewBox="0 0 52 5" style="width:52mm;height:5mm" role="img" aria-label="Linha de 50 mm"><path d="M1 2.5H51M1 .5V4.5M51 .5V4.5M11 1.5V3.5M21 1.5V3.5M31 1.5V3.5M41 1.5V3.5" stroke="#1F2A22" stroke-width=".25" fill="none"/></svg><p>Esta linha tem de medir 50 mm no papel. Se não medir, a escala da impressão não está a 100 %.</p></div>`;
+        const faces = (verso ? [false, true] : [false]).map((doVerso) => {
+            const j = janelaDoDesenho(lista, placa, doVerso);
+            const deLado = j.w * escala > FOLHA_LARGURA;
+            const [w, h] = deLado ? [j.h, j.w] : [j.w, j.h];
+            const nome = `${doVerso ? "Verso" : "Frente"} em tamanho real`;
+            const medidas = `style="width:${mm(w * escala)}mm;height:${mm(h * escala)}mm" role="img" aria-label="${nome}"`;
+            const svg = deLado
+                ? `<svg viewBox="0 0 ${w} ${h}" ${medidas}><g transform="translate(${j.h + j.y},${-j.x}) rotate(90)">${base[+doVerso]}</g></svg>`
+                : `<svg viewBox="${j.x} ${j.y} ${w} ${h}" ${medidas}>${base[+doVerso]}</svg>`;
+            return `<figure><figcaption>${doVerso ? "Verso, espelhado" : "Frente"}</figcaption>${svg}</figure>`;
+        });
+        const [mTexto, mRegua, ...mFaces] = medeNaFolha([texto, regua, ...faces]);
+        const pagina = (quais) => {
+            const h = mTexto.h + mRegua.h + quais.reduce((s, i) => s + mFaces[i].h, 0);
+            folhas.push({
+                titulo: "Tamanho real (1:1)",
+                classe: " real",
+                banners: h <= livreTotal,
+                conteudo: [texto, ...quais.map((i) => faces[i]), regua]
+                    .map((t) => `<div class="b">${t}</div>`)
+                    .join(""),
+            });
+        };
+        const juntas = mTexto.h + mRegua.h + mFaces.reduce((s, m) => s + m.h, 0) <= livreTotal;
+        if (juntas)
+            pagina(faces.map((_, i) => i));
+        else
+            faces.forEach((_, i) => pagina([i]));
+    }
+    return folhas
+        .map(({ titulo, classe, conteudo, banners = true }, i) => `<section class="folha${classe}">
+${cabeca(titulo, banners)}
+${conteudo}
+${pe(`Página ${i + 1} de ${folhas.length}`, banners)}
+</section>`)
+        .join("\n");
+}
+// O documento completo, para a janela de impressão e para «Esquema em HTML»
+function generatePrintHTML(name, board, components, holeColors, opcoes = {}) {
+    const corpo = folhasDoProjeto(name, board, components, holeColors, opcoes);
+    // só corre o código marcado com este número, criado agora: o dos dois botões e o que ajusta a folha ao ecrã
     const nonce = Array.from(crypto.getRandomValues(new Uint8Array(12)), (b) => b.toString(16).padStart(2, "0")).join("");
     return `<!DOCTYPE html><html lang="pt-PT"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src data:; font-src data:; script-src 'nonce-${nonce}'; base-uri 'none'; form-action 'none'">
 <title>Esquema — ${esc(name)}</title>
 <style>${LETRAS_CSS}${ESTILOS_FOLHA}</style></head>
-<body><div class="barra"><button type="button" id="bImprimir">Imprimir ou guardar em PDF</button><button type="button" id="bFechar" class="leve">Fechar</button><span>Na janela de impressão escolha papel A4 e deixe as margens em «Predefinição»${real ? " e a escala a 100 %" : ""}.</span></div>
+<body><div class="barra"><button type="button" id="bImprimir">Imprimir ou guardar em PDF</button><button type="button" id="bFechar" class="leve">Fechar</button><span>Na janela de impressão escolha papel A4 e deixe as margens em «Predefinição»${opcoes.real ? " e a escala a 100 %" : ""}.</span></div>
+<main class="folhas">
 ${corpo}
-<script nonce="${nonce}">document.getElementById("bImprimir").addEventListener("click",function(){window.print()});document.getElementById("bFechar").addEventListener("click",function(){window.close()});<\/script></body></html>`;
+</main>
+<script nonce="${nonce}">document.getElementById("bImprimir").addEventListener("click",function(){window.print()});document.getElementById("bFechar").addEventListener("click",function(){window.close()});function ajusta(){document.documentElement.style.setProperty("--ampliacao",Math.min(1,document.documentElement.clientWidth/810).toFixed(3))}ajusta();window.addEventListener("resize",ajusta);<\/script></body></html>`;
 }
 // ─── Ícones (traço de 24×24; os dos componentes seguem os símbolos de esquema) ───
 const ICONES = {
@@ -2890,7 +3604,7 @@ function Janela({ titulo, aoFechar, largura = 460, papel = "dialog", semX, rodap
 function Pegada({ def }) {
     const P = 10;
     return (React.createElement("svg", { className: "pb-pegada", viewBox: `0 0 ${def.w * P + 2} ${def.h * P + 2}`, preserveAspectRatio: "xMinYMid meet", "aria-hidden": "true" },
-        React.createElement("rect", { x: "1", y: "1", width: def.w * P, height: def.h * P, rx: "2.5", fill: def.bodyColor || "#333" }),
+        React.createElement("rect", { x: "1", y: "1", width: def.w * P, height: def.h * P, rx: def.forma === "redondo" ? P / 2 : 2.5, fill: def.bodyColor || "#333" }),
         def.pins.map((p, i) => (React.createElement("circle", { key: i, cx: 1 + (p.c + 0.5) * P, cy: 1 + (p.r + 0.5) * P, r: "2.4", fill: "#e6e6e6" })))));
 }
 // ═══════════════════════════════════════════════════════════════════
@@ -3199,11 +3913,12 @@ function nomesDosPinos(comp, cor, claro) {
         // lado do corpo para onde se escreve
         const sentido = (emPe ? p.c === c : p.r === r) ? 1 : -1;
         const d = uma ? -11 : 6 * sentido;
+        const direito = uma && !emPe && p.n.length === 1;
         const [tx, ty] = emPe ? [x + d, y] : [x, y + d];
         const fundo = uma
             ? { paintOrder: "stroke", stroke: claro ? "#FFFFFF" : "#0C2416", strokeWidth: 1.6 }
             : {};
-        return (React.createElement("text", { key: `n${i}`, x: tx, y: ty, dy: "0.36em", ...letraDaPlaca(7), ...fundo, fontFamily: LETRA_MONO, fontWeight: 600, textAnchor: uma || sentido < 0 ? "end" : "start", fill: uma ? (claro ? "#222" : "#fff") : cor, transform: emPe ? undefined : `rotate(90,${tx},${ty})` }, p.n));
+        return (React.createElement("text", { key: `n${i}`, x: tx, y: ty, dy: "0.36em", ...letraDaPlaca(7), ...fundo, fontFamily: LETRA_MONO, fontWeight: 600, textAnchor: direito ? "middle" : uma || sentido < 0 ? "end" : "start", fill: uma ? (claro ? "#222" : "#fff") : cor, transform: emPe || direito ? undefined : `rotate(90,${tx},${ty})` }, p.n));
     });
 }
 // Medidas e cores do corpo de um integrado ou de um componente da biblioteca. No papel, o corpo é claro, para gastar
@@ -3213,14 +3928,23 @@ function corpoDe(comp, papel) {
     const { x: ox, y: oy } = hp(comp.origin.r, comp.origin.c);
     const w = ((comp.w || 1) - 1) * HS, h = ((comp.h || 1) - 1) * HS;
     const tinta = modulo ? comp.bodyColor || "#333" : "#1a1a2e";
+    const m = modulo ? 6 : 5;
+    // com medidas próprias, o corpo fica ao centro dos pinos
+    const [lw, lh] = comp.mm
+        ? ((comp.rot || 0) % 180 === 0 ? comp.mm : [comp.mm[1], comp.mm[0]]).map((v) => (v * HS) / 2.54)
+        : [w + 2 * m, h + 2 * m];
     return {
+        lw,
+        lh,
+        x0: ox + w / 2 - lw / 2,
+        y0: oy + h / 2 - lh / 2,
         modulo,
         antigo: comp.rot === undefined,
         ox,
         oy,
         w,
         h,
-        m: modulo ? 6 : 5,
+        m,
         cx: ox + w / 2,
         cy: oy + h / 2,
         tinta,
@@ -3262,6 +3986,7 @@ function desenhaComponente(comp, claro, papel) {
             comp.type === "capacitor" && (React.createElement(React.Fragment, null,
                 React.createElement("line", { x1: mx - 3, y1: my - 5, x2: mx - 3, y2: my + 5, stroke: "#4a90d9", strokeWidth: 2.5 }),
                 React.createElement("line", { x1: mx + 3, y1: my - 5, x2: mx + 3, y2: my + 5, stroke: "#4a90d9", strokeWidth: 2.5 }))),
+            comp.type === "capacitor" && temPolos(comp) && (React.createElement("path", { d: "M-3,0H3M0,-3V3", transform: `translate(${mx - (dx / len) * 11 - (dy / len) * 8},${my - (dy / len) * 11 - (dx / len) * 8})`, stroke: papel || claro ? "#9E1B14" : "#FF8A7A", strokeWidth: 1.8, strokeLinecap: "round" })),
             comp.type === "led" && (React.createElement(React.Fragment, null,
                 React.createElement("circle", { cx: mx, cy: my, r: 5, fill: comp.color, opacity: 0.7, stroke: comp.color }),
                 React.createElement("circle", { cx: mx - 1, cy: my - 1, r: 1.8, fill: "#fff", opacity: 0.5 }))),
@@ -3292,7 +4017,7 @@ function desenhaComponente(comp, claro, papel) {
     if (comp.type !== "ic" && comp.type !== "library")
         return null;
     // integrado ou componente da biblioteca: corpo, marca do pino 1, pinos e etiqueta
-    const { modulo, antigo, ox, oy, w, h, m, cx, cy, tinta, corpo } = corpoDe(comp, papel);
+    const { modulo, antigo, ox, oy, w, h, m, cx, cy, tinta, corpo, x0, y0, lw, lh } = corpoDe(comp, papel);
     const pinos = pinosDe(comp);
     const chanfro = !antigo && (comp.chanfro || !modulo);
     const um = pinoUm(pinos);
@@ -3302,8 +4027,24 @@ function desenhaComponente(comp, claro, papel) {
         180: [ox + w + m, cy],
         270: [cx, oy + h + m],
     }[comp.rot || 0];
+    const pintura = {
+        fill: corpo,
+        stroke: papel ? corNoPapel(tinta) : modulo ? "#666" : "#555",
+        strokeWidth: modulo && !papel ? 1 : 1.2,
+    };
+    // as formas desenham-se com a face plana (ou as letras) para baixo e rodam-se à volta do centro
+    const feitio = {
+        redondo: () => React.createElement("circle", { cx: cx, cy: cy, r: lw / 2, ...pintura }),
+        to92: () => (React.createElement("path", { d: `M${cx - 15.9},${cy + 18.2}A21.65,21.65 0 1 1 ${cx + 15.9},${cy + 18.2}Z`, transform: `rotate(${comp.rot || 0},${cx},${cy})`, ...pintura })),
+        to220: () => {
+            const [a, b] = comp.mm.map((v) => (v * HS) / 2.54);
+            return (React.createElement("g", { transform: `rotate(${comp.rot || 0},${cx},${cy})` },
+                React.createElement("rect", { x: cx - a / 2, y: cy - b / 2, width: a, height: b, rx: 1.5, ...pintura }),
+                React.createElement("rect", { x: cx - a / 2, y: cy - b / 2, width: a, height: 11, rx: 1.5, fill: papel ? "#C4C9C5" : "#9AA39D" })));
+        },
+    }[comp.forma];
     return (React.createElement(React.Fragment, null,
-        React.createElement("rect", { x: ox - m, y: oy - m, width: w + 2 * m, height: h + 2 * m, rx: modulo ? 3 : 2, fill: corpo, stroke: papel ? corNoPapel(tinta) : modulo ? "#666" : "#555", strokeWidth: modulo && !papel ? 1 : 1.2 }),
+        feitio ? feitio() : React.createElement("rect", { x: x0, y: y0, width: lw, height: lh, rx: modulo ? 3 : 2, ...pintura }),
         chanfro && (React.createElement("circle", { cx: meioDoChanfro[0], cy: meioDoChanfro[1], r: 5, fill: papel ? "#999" : "#5a5a72", opacity: 0.9 })),
         antigo && (React.createElement("circle", { cx: ox + 3, cy: oy + 3, r: modulo ? 2 : 2.5, fill: "none", stroke: modulo ? "#aaa" : "#888", strokeWidth: modulo ? 0.6 : 0.8 })),
         pinos.map((p, i) => {
@@ -3343,7 +4084,7 @@ function lugarDaReferencia(comp, placa) {
 function CoordenadasTapadas({ blocos, placa, papel, verso }) {
     const w = BP * 2 + (placa.cols - 1) * HS;
     const tiras = placa.modelo === "tiras";
-    const corpos = blocos.map(corpoDoBloco).map((k) => (verso ? { ...k, x: w - k.x - k.w } : k));
+    const corpos = blocos.map(corpoReal).map((k) => (verso ? { ...k, x: w - k.x - k.w } : k));
     const [cor, orla] = !verso
         ? papel
             ? ["#333333", "#FFFFFF"]
@@ -3387,7 +4128,9 @@ function escreveComponente(comp, placa, claro, papel) {
     }
     if (comp.type !== "ic" && comp.type !== "library")
         return null;
-    const { modulo, antigo, oy, w, h, cx, cy, corpo } = corpoDe(comp, papel);
+    const { modulo, antigo, oy, w, h, cx, cy, corpo, lw, lh } = corpoDe(comp, papel);
+    // com corpo próprio, a referência fica dentro dele, se for grande, ou logo a seguir
+    const aoLadoDoCorpo = (v) => (v > 70 ? 24 : v / 2 + 10);
     const cor = luminancia(corpo) > 0.35 ? "#111" : "#f2f2f2";
     const umaFila = !antigo && (!w || !h);
     // o texto inteiro, se couber (ao alto, num corpo mais alto do que largo); se não, só a referência
@@ -3397,7 +4140,7 @@ function escreveComponente(comp, placa, claro, papel) {
     const texto = antigo || aoAlto || cabe(umaFila ? w + 40 : w - 4) ? inteiro : comp.label || comp.nome || "";
     return (React.createElement(React.Fragment, null,
         nomesDosPinos(comp, cor, claro),
-        umaFila ? (React.createElement(Etiqueta, { x: cx + (h > w ? 14 : 0), y: h > w ? cy + 3 : oy + h + 15, tamanho: 8, cor: claro ? "#333333" : "#f2f2f2", papel: noClaro, ancora: h > w ? "start" : "middle" }, texto)) : (React.createElement("text", { x: cx, y: aoAlto ? cy : cy + 3, dy: aoAlto ? "0.36em" : undefined, textAnchor: "middle", ...letraDaPlaca(modulo ? 8.5 : 9), fontFamily: LETRA_MONO, fontWeight: 700, fill: cor, transform: aoAlto ? `rotate(-90,${cx},${cy})` : undefined }, texto))));
+        umaFila ? (React.createElement(Etiqueta, { x: cx + (h > w ? (comp.mm ? (lw > 70 ? 0 : lw / 2 + 5) : 14) : 0), y: comp.mm ? (h > w ? cy + 3 : cy + aoLadoDoCorpo(lh) + 3) : h > w ? cy + 3 : oy + h + 15, tamanho: 8, cor: claro ? "#333333" : "#f2f2f2", papel: noClaro, ancora: h > w && !(comp.mm && lw > 70) ? "start" : "middle" }, texto)) : (React.createElement("text", { x: cx, y: aoAlto ? cy : cy + 3, dy: aoAlto ? "0.36em" : undefined, textAnchor: "middle", ...letraDaPlaca(modulo ? 8.5 : 9), fontFamily: LETRA_MONO, fontWeight: 700, fill: cor, transform: aoAlto ? `rotate(-90,${cx},${cy})` : undefined }, texto))));
 }
 // Moldura de uma etiqueta de texto selecionada. A largura acompanha a da letra (--letra)
 function MolduraDaEtiqueta({ comp, cor }) {
@@ -3416,8 +4159,8 @@ const CamadaDosComponentes = React.memo(function CamadaDosComponentes({ lista, p
     const vai = (idx) => !!arrasto && arrasto.idx === idx && !!(arrasto.dr || arrasto.dc);
     const grupo = (idx, conteudo, estilo, chave = idx) => (React.createElement("g", { key: chave, style: estilo, transform: vai(idx) ? `translate(${arrasto.dc * HS},${arrasto.dr * HS})` : undefined, opacity: vai(idx) ? 0.75 : undefined }, conteudo));
     const blocos = lista
-        .map((c, idx) => (c.type === "terminal" && vai(idx) ? deslocaComp(c, arrasto.dr, arrasto.dc) : c))
-        .filter((c) => c.type === "terminal");
+        .map((c, idx) => (saiDosPinos(c) && vai(idx) ? deslocaComp(c, arrasto.dr, arrasto.dc) : c))
+        .filter(saiDosPinos);
     // primeiro as formas de todos e só depois os textos: um fio nunca tapa uma referência nem o nome de um pino
     return (React.createElement(React.Fragment, null,
         lista.map((comp, idx) => comp.type === "label"
@@ -3445,7 +4188,7 @@ const CamadaDoVerso = React.memo(function CamadaDoVerso({ lista, placa, papel })
     };
     const clara = papel || placa.modelo === "tiras";
     const tinta = clara ? "#3A4A40" : "#E9F3EC";
-    const blocos = lista.filter((c) => c.type === "terminal");
+    const blocos = lista.filter(saiDosPinos);
     return (React.createElement(React.Fragment, null,
         lista.map((comp, idx) => {
             if (comp.type === "label")
@@ -3467,11 +4210,11 @@ const CamadaDoVerso = React.memo(function CamadaDoVerso({ lista, placa, papel })
             const a = e({ r: cx.r0, c: cx.c1 }), b = e({ r: cx.r1, c: cx.c0 });
             const um = comp.type === "header" ? undefined : pinoUm(pinosDe(comp));
             // o contorno é o dos pinos, com folga; num bloco de terminais é o do corpo, que é muito maior
-            const k = comp.type === "terminal"
-                ? corpoDoBloco(comp)
+            const k = saiDosPinos(comp)
+                ? corpoReal(comp)
                 : { x: w - b.x - 7, y: a.y - 7, w: b.x - a.x + 14, h: b.y - a.y + 14 };
             return (React.createElement("g", { key: idx },
-                React.createElement("rect", { x: w - k.x - k.w, y: k.y, width: k.w, height: k.h, rx: 3, fill: "none", stroke: tinta, strokeWidth: 1, strokeDasharray: "3,3", opacity: 0.75 }),
+                React.createElement("rect", { x: w - k.x - k.w, y: k.y, width: k.w, height: k.h, rx: comp.forma === "redondo" ? k.w / 2 : 3, fill: "none", stroke: tinta, strokeWidth: 1, strokeDasharray: "3,3", opacity: 0.75 }),
                 solda,
                 um && (React.createElement("circle", { cx: e(um).x, cy: e(um).y, r: 6.4, fill: "none", stroke: clara ? "#8A5A00" : "#F2B632", strokeWidth: 1.2 }))));
         }),
@@ -3560,6 +4303,11 @@ function PerfboardApp({ arranque, memoria }) {
     const [icHeight, setIcHeight] = useState(4); // 7,62 mm entre filas, o normal
     const [rotacoes, setRotacoes] = useState({ ic: 0, terminal: 0, library: 0 }); // do próximo componente de cada ferramenta
     const [entreFilas, setEntreFilas] = useState({}); // distância escolhida para cada componente com duas filas
+    const [ordens, setOrdens] = useState({}); // ordem dos pinos escolhida para cada componente que tem mais do que uma
+    const [comPolos, setComPolos] = useState(false); // o próximo condensador tem polaridade
+    const [comSuporte, setComSuporte] = useState(false); // o próximo integrado ou módulo vai num suporte
+    const [showExemplos, setShowExemplos] = useState(false);
+    const [todosOsAvisos, setTodosOsAvisos] = useState(false);
     const [valores, setValores] = useState({}); // valor dos próximos componentes, por ferramenta
     const [headerLen, setHeaderLen] = useState(4);
     const [headerDir, setHeaderDir] = useState("h");
@@ -3606,11 +4354,10 @@ function PerfboardApp({ arranque, memoria }) {
     const [showPrint, setShowPrint] = useState(false);
     const [folha, setFolha] = useState(() => {
         try {
-            const o = JSON.parse(store.get(CHAVE_FOLHA)) || {};
-            return { verso: o.verso === true, real: o.real === true };
+            return leOpcoesDaFolha(JSON.parse(store.get(CHAVE_FOLHA)));
         }
         catch {
-            return { verso: false, real: false };
+            return leOpcoesDaFolha();
         }
     });
     // Biblioteca e componentes personalizados
@@ -3662,6 +4409,7 @@ function PerfboardApp({ arranque, memoria }) {
         setShowCreator(false);
         setShowBoardCreator(false);
         setShowAjuda(false);
+        setShowExemplos(false);
         setShowPrint(false);
         setConfirmDelete(null);
     };
@@ -4165,7 +4913,18 @@ function PerfboardApp({ arranque, memoria }) {
     };
     // ─── Redes e alertas (só se recalculam quando o desenho muda) ───
     const redes = useMemo(() => (showNets ? detectNets(components, board) : {}), [components, board, showNets]);
-    const alertas = useMemo(() => (showConflicts ? detectConflicts(components, board) : {}), [components, board, showConflicts]);
+    const avisosDaPlaca = useMemo(() => (showConflicts ? avisosDeMontagem(components, board) : []), [components, board, showConflicts]);
+    const alertas = useMemo(() => {
+        if (!showConflicts)
+            return {};
+        const a = detectConflicts(components, board);
+        // o que ficou por ligar só vai para a lista: a meio de um desenho é normal
+        avisosDaPlaca.forEach((x) => {
+            if (x.tipo !== "solto")
+                x.furos.forEach((k) => (a[k] = true));
+        });
+        return a;
+    }, [components, board, showConflicts, avisosDaPlaca]);
     const mapaPinos = useMemo(() => mapaDosPinos(components), [components]);
     // ─── Guardar e abrir ───
     // Lista dos projetos guardados, do mais recente para o mais antigo
@@ -4331,6 +5090,120 @@ function PerfboardApp({ arranque, memoria }) {
         marcaGravacao("Descarregado");
         avisa("ok", "Ficheiro descarregado");
     };
+    // Todos os projetos guardados neste navegador, num só ficheiro
+    const guardadosDaqui = () => leProjetos()
+        .filter((p) => !p.copia)
+        .map((p) => JSON.parse(store.get(p.key)));
+    const exportaTodos = () => {
+        const projetos = guardadosDaqui();
+        if (!projetos.length) {
+            avisa("nota", "Não há projetos guardados neste navegador.");
+            return;
+        }
+        const v = vivo.current;
+        const quando = new Date();
+        const dia = [quando.getFullYear(), quando.getMonth() + 1, quando.getDate()].map((n) => String(n).padStart(2, "0"));
+        descarrega(new Blob([
+            JSON.stringify({
+                _format: FORMATO_COPIA,
+                _version: 1,
+                _programa: `Perfboard Designer ${VERSAO}`,
+                savedAt: quando.toISOString(),
+                projetos,
+                customLibrary: v.customLibrary,
+                customBoards: v.customBoards,
+            }),
+        ], { type: "application/json" }), `Perfboard_todos_os_projetos_${dia.join("-")}.json`);
+        avisa("ok", projetos.length === 1 ? "1 projeto descarregado" : `${projetos.length} projetos descarregados`);
+    };
+    // Junta os projetos de um desses ficheiros aos que cá estão. Nenhum se substitui: o que tiver o nome de outro
+    // diferente entra com outro nome, e o que já cá estiver igual não se repete
+    const repoeTodos = async (d, ficheiro) => {
+        const validos = (Array.isArray(d.projetos) ? d.projetos : []).filter((p) => !normalizaProjeto(p, {}).erro);
+        if (!validos.length) {
+            informa("Ficheiro inválido", [`«${ficheiro}» não tem nenhum projeto que se possa abrir.`]);
+            return;
+        }
+        const sim = await confirma(validos.length === 1
+            ? "Juntar 1 projeto aos deste navegador?"
+            : `Juntar ${validos.length} projetos aos deste navegador?`, ["Os que já cá estão não se alteram. Um projeto com o nome de outro entra com um número à frente."], { ok: "Juntar" });
+        if (!sim)
+            return;
+        const conteudo = (p) => JSON.stringify([p.board, p.components, p.holeColors]);
+        const nomes = new Map(guardadosDaqui().map((p) => [p.projectName, conteudo(p)]));
+        let juntos = 0, iguais = 0, falhas = 0;
+        validos.forEach((p) => {
+            const base = textoSeguro(p.projectName, MAX_NOME).trim() || "Sem título";
+            let nome = base;
+            for (let n = 2; nomes.has(nome) && nomes.get(nome) !== conteudo(p); n++) {
+                const s = ` (${n})`;
+                nome = base.slice(0, MAX_NOME - s.length) + s;
+            }
+            if (nomes.has(nome)) {
+                iguais++;
+                return;
+            }
+            if (store.set(CHAVE_PROJETO_NOVA + encodeURIComponent(nome), JSON.stringify({ ...p, projectName: nome }))) {
+                nomes.set(nome, conteudo(p));
+                juntos++;
+            }
+            else
+                falhas++;
+        });
+        const v = vivo.current;
+        const pecas = (Array.isArray(d.customLibrary) ? d.customLibrary : [])
+            .map(normalizaDefinicao)
+            .filter((x) => x && !ehDoPrograma(x.id) && !v.customLibrary.some((e) => e.id === x.id));
+        if (pecas.length)
+            guardaBiblioteca([...v.customLibrary, ...pecas]);
+        const placas = (Array.isArray(d.customBoards) ? d.customBoards : []).map(normalizaPlaca).filter(Boolean);
+        const comPlacas = placas.reduce((l, p) => resolvePlaca(p, l).personalizadas, v.customBoards);
+        if (comPlacas !== v.customBoards)
+            guardaPlacas(comPlacas);
+        abreListaDeProjetos();
+        const linhas = [juntos === 1 ? "Entrou 1 projeto." : `Entraram ${juntos} projetos.`];
+        if (iguais)
+            linhas.push(iguais === 1 ? "1 já cá estava, igual." : `${iguais} já cá estavam, iguais.`);
+        if (falhas)
+            linhas.push(`${falhas} não couberam: o armazenamento deste navegador está cheio ou bloqueado.`);
+        informa("Projetos juntos", linhas);
+    };
+    // Para deixar limpo um computador que outros usam
+    const apagaTodos = async () => {
+        const n = guardadosDaqui().length;
+        const sim = await confirma("Apagar todos os projetos deste navegador?", [
+            `Apaga ${n === 1 ? "1 projeto" : `${n} projetos`}, as cópias automáticas, a identificação da folha e o desenho que está aberto. Não se pode anular.`,
+            "Se ainda os quiser, cancele e use primeiro «Descarregar todos». O desenho aberto só vai nesse ficheiro se estiver guardado.",
+            "As placas e os componentes que criou ficam.",
+        ], { ok: "Apagar tudo", perigo: true });
+        if (!sim)
+            return;
+        store.list(CHAVE_PROJETO).forEach((k) => store.del(k));
+        chaveAtual.current = null;
+        guardado.current = null;
+        copiaEscrita.current = null;
+        // se o desenho ficasse aberto, a cópia automática voltava a escrevê-lo
+        vivo.current.projectName = "Sem título";
+        setProjectName("Sem título");
+        poeDesenho([], {});
+        limpaHistorico();
+        setSelectedComp(null);
+        setWireStart(null);
+        setGravacao(null);
+        mudaFolha(Object.fromEntries(IDENTIFICACAO.map(([campo]) => [campo, ""])));
+        setSavedProjects(leProjetos());
+        setShowLoadModal(false);
+        avisa("ok", "Projetos apagados deste navegador");
+    };
+    const abreExemplo = async (projeto) => {
+        if (!(await podeSubstituir()))
+            return;
+        const p = abreDados(projeto, { emFicheiro: true });
+        if (p.erro)
+            return;
+        closeAllModals();
+        avisa("ok", "Exemplo aberto");
+    };
     const importFile = (e) => {
         const file = e.target.files?.[0];
         if (!file)
@@ -4339,10 +5212,10 @@ function PerfboardApp({ arranque, memoria }) {
             if (fileInputRef.current)
                 fileInputRef.current.value = "";
         };
-        if (file.size > 5 * 1024 * 1024) {
+        if (file.size > 12 * 1024 * 1024) {
             limpa();
             informa("Ficheiro demasiado grande", [
-                `«${file.name}» tem ${numeroPT(file.size / 1048576, 1)} MB. Um projeto do Perfboard Designer não chega a 5 MB.`,
+                `«${file.name}» tem ${numeroPT(file.size / 1048576, 1)} MB. Um ficheiro do Perfboard Designer não chega a 12 MB.`,
             ]);
             return;
         }
@@ -4358,6 +5231,10 @@ function PerfboardApp({ arranque, memoria }) {
                     `«${file.name}» não é um projeto do Perfboard Designer: não está em formato JSON.`,
                     "Os projetos são os ficheiros «.perfboard.json» criados com «Descarregar projeto», no menu «Ficheiro».",
                 ]);
+                return;
+            }
+            if (d && d._format === FORMATO_COPIA) {
+                repoeTodos(d, file.name);
                 return;
             }
             // valida-se antes de perguntar seja o que for: um ficheiro inválido não toca no desenho atual
@@ -4395,8 +5272,8 @@ function PerfboardApp({ arranque, memoria }) {
             bgInputRef.current.value = "";
     };
     // ─── Impressão e exportações ───
-    const mudaFolha = (campo, v) => {
-        const nova = { ...folha, [campo]: v };
+    const mudaFolha = (mudancas) => {
+        const nova = { ...folha, ...mudancas };
         setFolha(nova);
         store.set(CHAVE_FOLHA, JSON.stringify(nova));
     };
@@ -4436,6 +5313,34 @@ function PerfboardApp({ arranque, memoria }) {
             catch { }
         }, 300));
     };
+    // Pelo menu do navegador, a página imprime-se com as mesmas folhas, com as escolhas que estiverem feitas
+    const folhaAtual = useRef(folha);
+    folhaAtual.current = folha;
+    useEffect(() => {
+        const ID = "pb-folha-do-navegador";
+        const tira = () => document.querySelectorAll(`#${ID}, #${ID}-pagina`).forEach((n) => n.remove());
+        const poe = () => {
+            tira();
+            const v = vivo.current;
+            const casa = document.createElement("div");
+            casa.id = ID;
+            const raiz = casa.attachShadow({ mode: "open" });
+            raiz.innerHTML = `<style>${ESTILOS_FOLHA}</style><div class="folhas">${folhasDoProjeto(v.projectName, v.board, v.components, v.holeColors, folhaAtual.current)}</div>`;
+            const pagina = document.createElement("style");
+            pagina.id = `${ID}-pagina`;
+            pagina.textContent =
+                "@page{size:A4;margin:0}@media print{html,body{height:auto!important;overflow:visible!important}#root{display:none!important}}";
+            document.head.appendChild(pagina);
+            document.body.appendChild(casa);
+        };
+        window.addEventListener("beforeprint", poe);
+        window.addEventListener("afterprint", tira);
+        return () => {
+            window.removeEventListener("beforeprint", poe);
+            window.removeEventListener("afterprint", tira);
+            tira();
+        };
+    }, []);
     const exportaHTML = () => {
         const v = vivo.current;
         descarrega(new Blob([generatePrintHTML(v.projectName, v.board, v.components, v.holeColors, folha)], {
@@ -4444,24 +5349,38 @@ function PerfboardApp({ arranque, memoria }) {
     };
     // O desenho tal como está na placa, com as medidas do próprio desenho (não as do zoom) e sem o que é
     // só do momento: seleção, pré-visualização e realce do furo debaixo do cursor.
-    const svgDoDesenho = () => {
+    // «claro»: com as cores do papel, para um documento ou uma ficha.
+    const letrasDoDesenho = () => LETRAS_CSS.split("@font-face")
+        .filter((t) => t.includes("JetBrains Mono"))
+        .map((t) => "@font-face" + t.trim())
+        .join("");
+    const svgDoDesenho = (claro) => {
         const svg = svgRef.current;
         if (!svg)
             return null;
+        const v = vivo.current;
+        const j = janelaDoDesenho(v.components, v.board, false);
+        const janela = `${j.x} ${j.y} ${j.w} ${j.h}`;
+        if (claro)
+            return {
+                ...j,
+                xml: `<svg xmlns="http://www.w3.org/2000/svg" width="${j.w}" height="${j.h}" viewBox="${janela}"><style>${letrasDoDesenho()}</style>${desenhoEmPapel(v.components, v.board, v.holeColors, false)}</svg>`,
+            };
         const copia = svg.cloneNode(true);
         copia.querySelectorAll("[data-efemero]").forEach((n) => n.remove());
         copia.querySelectorAll("[style]").forEach((n) => n.removeAttribute("style"));
         ["style", "class", "role", "aria-label"].forEach((a) => copia.removeAttribute(a));
         // a letra das coordenadas e das etiquetas vai dentro do ficheiro, para se ver igual em qualquer lado
-        const letras = LETRAS_CSS.split("@font-face").filter((t) => t.includes("JetBrains Mono"));
-        if (letras.length) {
+        const letras = letrasDoDesenho();
+        if (letras) {
             const estilo = document.createElementNS("http://www.w3.org/2000/svg", "style");
-            estilo.textContent = letras.map((t) => "@font-face" + t.trim()).join("");
+            estilo.textContent = letras;
             copia.insertBefore(estilo, copia.firstChild);
         }
-        copia.setAttribute("width", String(svgW));
-        copia.setAttribute("height", String(svgH));
-        return new XMLSerializer().serializeToString(copia);
+        copia.setAttribute("width", String(j.w));
+        copia.setAttribute("height", String(j.h));
+        copia.setAttribute("viewBox", janela); // com os blocos de terminais inteiros, mesmo os que saem da placa
+        return { ...j, xml: new XMLSerializer().serializeToString(copia) };
     };
     // Tira primeiro a seleção e as pré-visualizações, e só depois exporta
     const comDesenhoLimpo = (exporta) => {
@@ -4470,31 +5389,32 @@ function PerfboardApp({ arranque, memoria }) {
         setHoverHole(null);
         setTimeout(exporta, 50);
     };
-    const exportaSVG = () => comDesenhoLimpo(() => {
-        const xml = svgDoDesenho();
-        if (!xml)
+    const nomeDaImagem = (claro) => `${nomeDeFicheiro(vivo.current.projectName)}_pcb${claro ? "_claro" : ""}`;
+    const exportaSVG = (claro) => comDesenhoLimpo(() => {
+        const d = svgDoDesenho(claro);
+        if (!d)
             return;
-        descarrega(new Blob(['<?xml version="1.0" encoding="UTF-8"?>\n', xml], { type: "image/svg+xml" }), `${nomeDeFicheiro(vivo.current.projectName)}_pcb.svg`);
+        descarrega(new Blob(['<?xml version="1.0" encoding="UTF-8"?>\n', d.xml], { type: "image/svg+xml" }), `${nomeDaImagem(claro)}.svg`);
     });
     // PNG com o dobro das medidas do desenho, seja qual for o zoom do ecrã
-    const exportaPNG = () => comDesenhoLimpo(() => {
-        const xml = svgDoDesenho();
-        if (!xml)
+    const exportaPNG = (claro) => comDesenhoLimpo(() => {
+        const d = svgDoDesenho(claro);
+        if (!d)
             return;
         const falhou = () => avisa("error", "Não foi possível criar a imagem PNG.");
         const img = new Image();
         img.onerror = falhou;
         img.onload = () => {
             const canvas = document.createElement("canvas");
-            canvas.width = svgW * 2;
-            canvas.height = svgH * 2;
+            canvas.width = Math.round(d.w * 2);
+            canvas.height = Math.round(d.h * 2);
             const ctx = canvas.getContext("2d");
             ctx.scale(2, 2);
-            ctx.drawImage(img, 0, 0, svgW, svgH);
+            ctx.drawImage(img, 0, 0, d.w, d.h);
             try {
                 canvas.toBlob((blob) => {
                     if (blob)
-                        descarrega(blob, `${nomeDeFicheiro(vivo.current.projectName)}_pcb.png`);
+                        descarrega(blob, `${nomeDaImagem(claro)}.png`);
                     else
                         falhou();
                 }, "image/png");
@@ -4503,7 +5423,7 @@ function PerfboardApp({ arranque, memoria }) {
                 falhou();
             }
         };
-        img.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(xml);
+        img.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(d.xml);
     });
     // ─── Interação com a placa ───
     // Posição do rato ou do dedo na janela
@@ -4568,6 +5488,7 @@ function PerfboardApp({ arranque, memoria }) {
                 label: proximaRef(comps, PREFIXOS.ic),
                 valor,
                 rot: 0,
+                ...(comSuporte && { suporte: true }),
             };
         else if (tool === "library") {
             const def = [...PRESET_LIBRARY, ...vivo.current.customLibrary].find((l) => l.id === selectedLibComp);
@@ -4575,6 +5496,8 @@ function PerfboardApp({ arranque, memoria }) {
                 return null;
             // com duas filas, a distância entre elas pode ser outra (há placas ESP32 mais estreitas, por exemplo)
             const alto = (def.filas && entreFilas[def.id]) || def.h;
+            const nomes = def.ordens && lista(def.ordens[ordens[def.id] || 0][0]);
+            const largo = (def.intervalo && entreFilas[def.id]) || def.w;
             // o componente leva as medidas, os pinos e a cor: não depende de a definição continuar na biblioteca
             novo = {
                 type: "library",
@@ -4583,14 +5506,23 @@ function PerfboardApp({ arranque, memoria }) {
                 label: proximaRef(comps, def.pre || "U"),
                 valor,
                 nome: def.name,
-                pins: alto === def.h ? def.pins : def.pins.map((p) => (p.r === def.h - 1 ? { ...p, r: alto - 1 } : p)),
-                w: def.w,
+                pins: def.pins.map((p, i) => ({
+                    ...p,
+                    ...(alto !== def.h && p.r === def.h - 1 && { r: alto - 1 }),
+                    ...(largo !== def.w && p.c === def.w - 1 && { c: largo - 1 }),
+                    ...(nomes && { n: nomes[i] }),
+                })),
+                w: largo,
                 h: alto,
                 bodyColor: def.bodyColor || "#333",
                 rot: 0,
             };
             if (def.chanfro)
                 novo.chanfro = true;
+            if (def.forma)
+                Object.assign(novo, { forma: def.forma, mm: def.mm });
+            if (comSuporte && suporteDe(novo))
+                novo.suporte = true;
         }
         for (let v = 0; novo && v < rotacoes[tool]; v += 90)
             novo = rodaComp(novo);
@@ -4665,6 +5597,8 @@ function PerfboardApp({ arranque, memoria }) {
             if (PREFIXOS[tool]) {
                 novo.label = proximaRef(v.components, PREFIXOS[tool]);
                 novo.valor = textoSeguro(valores[tool], MAX_ETIQUETA).trim();
+                if (tool === "capacitor" && comPolos)
+                    novo.polar = true;
             }
             acrescenta([novo], [wireStart, h]);
         }
@@ -4676,8 +5610,8 @@ function PerfboardApp({ arranque, memoria }) {
                 naoCabe();
             else {
                 const pinos = furosDe(novo);
-                // o corpo de um bloco de terminais tapa os furos: não há nenhum para pintar
-                acrescenta([novo], tool === "terminal" ? [] : [pinos.find((f) => f.r === h.r && f.c === h.c) || pinos[0]]);
+                // um corpo maior do que os pinos tapa os furos: não há nenhum para pintar
+                acrescenta([novo], saiDosPinos(novo) ? [] : [pinos.find((f) => f.r === h.r && f.c === h.c) || pinos[0]]);
             }
         }
         else if (tool === "label") {
@@ -4775,6 +5709,17 @@ function PerfboardApp({ arranque, memoria }) {
             }
         }
         avisa("nota", "Não há espaço para rodar este componente aqui.");
+    };
+    // Liga ou desliga uma característica de um componente já posto: «polar» ou «suporte»
+    const mudaMarca = (idx, campo, v) => {
+        const c = vivo.current.components[idx];
+        if (!c)
+            return;
+        const novo = { ...c, [campo]: true };
+        if (!v)
+            delete novo[campo];
+        pushHistory();
+        poeDesenho(vivo.current.components.map((x, i) => (i === idx ? novo : x)), vivo.current.holeColors);
     };
     // Troca o ânodo com o cátodo de um LED ou de um díodo, sem o tirar do sítio
     const inverte = (idx) => {
@@ -5206,6 +6151,7 @@ function PerfboardApp({ arranque, memoria }) {
             showCreator ||
             showBoardCreator ||
             showAjuda ||
+            showExemplos ||
             showPrint;
         // Ctrl+S e Ctrl+P são sempre do programa: o navegador não abre as suas janelas de guardar e imprimir
         const guardarOuImprimir = ctrl && (k === "s" || k === "p");
@@ -5454,7 +6400,7 @@ function PerfboardApp({ arranque, memoria }) {
         ] }));
     const interruptores = (React.createElement(React.Fragment, null,
         React.createElement(Interruptor, { ligado: showNets, aoMudar: setShowNets, title: "Pinta com a mesma cor os furos que est\u00E3o ligados entre si" }, "Redes"),
-        React.createElement(Interruptor, { ligado: showConflicts, aoMudar: setShowConflicts, title: "Assinala os furos onde se encontram liga\u00E7\u00F5es de cores diferentes" }, "Alertas")));
+        React.createElement(Interruptor, { ligado: showConflicts, aoMudar: setShowConflicts, title: "Assinala liga\u00E7\u00F5es de cores diferentes e mostra os avisos de montagem" }, "Alertas")));
     const mudaBancada = (v) => {
         setEscura(v);
         store.set(CHAVE_BANCADA, v ? "escura" : "clara");
@@ -5467,11 +6413,13 @@ function PerfboardApp({ arranque, memoria }) {
     const campoDoValor = (React.createElement("label", { className: "pb-campo" },
         "Valor ",
         React.createElement("small", null, "(opcional)"),
-        React.createElement("input", { value: valores[tool] || "", maxLength: MAX_ETIQUETA, placeholder: EXEMPLOS[tool], onChange: (e) => setValores({ ...valores, [tool]: e.target.value }) })));
+        React.createElement("input", { value: valores[tool] || "", maxLength: MAX_ETIQUETA, placeholder: (tool === "library" && daBiblioteca?.exemplo) || EXEMPLOS[tool], onChange: (e) => setValores({ ...valores, [tool]: e.target.value }) })));
     const opcoesDoDoisTerminais = (React.createElement(React.Fragment, null,
         React.createElement("h2", null, NOMES[tool]),
         campoDoValor,
-        React.createElement("p", { className: "pb-nota" }, `O próximo é ${proximaRef(components, PREFIXOS[tool] || "")}.`)));
+        tool === "capacitor" && (React.createElement(Interruptor, { ligado: comPolos, aoMudar: setComPolos }, "Com polaridade")),
+        React.createElement("p", { className: "pb-nota" }, `O próximo é ${proximaRef(components, PREFIXOS[tool] || "")}.${tool === "capacitor" && comPolos ? " Comece pelo furo do positivo (+)." : ""}`)));
+    const escolhaDoSuporte = (React.createElement(Interruptor, { ligado: comSuporte, aoMudar: setComSuporte }, "Com suporte"));
     const campoEntreFilas = (valor, aoMudar) => (React.createElement("label", { className: "pb-campo" },
         "Entre filas",
         React.createElement(CampoNumero, { min: 1, max: 12, minimo: 1, maximo: 12, valor: valor - 1, aoMudar: (n) => aoMudar(n + 1) })));
@@ -5497,7 +6445,9 @@ function PerfboardApp({ arranque, memoria }) {
                 React.createElement("button", { type: "button", className: "pb-bt", title: "Duplicar o componente (Ctrl+D)", onClick: () => duplica(selectedComp) },
                     React.createElement(Icone, { nome: "duplicar" }),
                     "Duplicar")),
-            (selecionado.type === "led" || selecionado.type === "diode") && (React.createElement("button", { type: "button", className: "pb-bt", title: "Trocar o \u00E2nodo com o c\u00E1todo", onClick: () => inverte(selectedComp) },
+            selecionado.type === "capacitor" && (React.createElement(Interruptor, { ligado: !!selecionado.polar, aoMudar: (v) => mudaMarca(selectedComp, "polar", v) }, "Com polaridade")),
+            suporteDe(selecionado) && (React.createElement(Interruptor, { ligado: !!selecionado.suporte, aoMudar: (v) => mudaMarca(selectedComp, "suporte", v) }, "Com suporte")),
+            (selecionado.type === "led" || selecionado.type === "diode" || selecionado.polar) && (React.createElement("button", { type: "button", className: "pb-bt", title: selecionado.polar ? "Trocar o positivo com o negativo" : "Trocar o ânodo com o cátodo", onClick: () => inverte(selectedComp) },
                 React.createElement(Icone, { nome: "inverter" }),
                 "Inverter polos")))),
         resistor: opcoesDoDoisTerminais,
@@ -5513,6 +6463,7 @@ function PerfboardApp({ arranque, memoria }) {
                 campoEntreFilas(icHeight, setIcHeight)),
             notaEntreFilas(icHeight),
             campoDoValor,
+            escolhaDoSuporte,
             botaoRodar(rodaAtual))),
         header: (React.createElement(React.Fragment, null,
             React.createElement("h2", null, "Barra de pinos"),
@@ -5559,7 +6510,17 @@ function PerfboardApp({ arranque, memoria }) {
             daBiblioteca && daBiblioteca.filas && (React.createElement(React.Fragment, null,
                 campoEntreFilas(alturaDaBiblioteca, (n) => setEntreFilas({ ...entreFilas, [daBiblioteca.id]: n })),
                 notaEntreFilas(alturaDaBiblioteca))),
+            daBiblioteca && daBiblioteca.intervalo && (React.createElement("label", { className: "pb-campo" },
+                "Furos entre pinos",
+                " ",
+                React.createElement("small", null, `(${numeroPT(((entreFilas[daBiblioteca.id] || daBiblioteca.w) - 1) * 2.54, 2)} mm)`),
+                React.createElement(CampoNumero, { min: 1, max: 12, minimo: 1, maximo: 12, valor: (entreFilas[daBiblioteca.id] || daBiblioteca.w) - 1, aoMudar: (n) => setEntreFilas({ ...entreFilas, [daBiblioteca.id]: n + 1 }) }))),
+            daBiblioteca && daBiblioteca.ordens && (React.createElement("label", { className: "pb-campo" },
+                "Ordem dos pinos",
+                React.createElement("select", { className: "pb-select", value: ordens[daBiblioteca.id] || 0, onChange: (e) => setOrdens({ ...ordens, [daBiblioteca.id]: Number(e.target.value) }) }, daBiblioteca.ordens.map(([nomes, quais], i) => (React.createElement("option", { key: nomes, value: i }, nomes.split(" ").join(", ") + (quais ? ` (${quais})` : ""))))))),
+            daBiblioteca && daBiblioteca.nota && React.createElement("p", { className: "pb-nota" }, daBiblioteca.nota),
             daBiblioteca && campoDoValor,
+            amostra && suporteDe(amostra) && escolhaDoSuporte,
             React.createElement("div", { className: daBiblioteca ? "pb-par" : undefined },
                 daBiblioteca && botaoRodar(rodaAtual),
                 React.createElement("button", { type: "button", className: "pb-bt", title: "Escolher um componente na biblioteca", onClick: () => setShowLibrary(true) },
@@ -5603,10 +6564,21 @@ function PerfboardApp({ arranque, memoria }) {
                         icone: "carregar",
                         accao: () => fileInputRef.current?.click(),
                     },
+                    { texto: "Descarregar todos os projetos", icone: "descarregar", accao: exportaTodos },
+                    {
+                        texto: "Exemplos…",
+                        icone: "library",
+                        accao: () => {
+                            closeAllModals();
+                            setShowExemplos(true);
+                        },
+                    },
                     "-",
                     { texto: "Esquema em HTML", icone: "codigo", accao: exportaHTML },
-                    { texto: "Imagem SVG", icone: "imagem", accao: exportaSVG },
-                    { texto: "Imagem PNG", icone: "imagem", accao: exportaPNG },
+                    { texto: "Imagem SVG", icone: "imagem", accao: () => exportaSVG(false) },
+                    { texto: "Imagem PNG", icone: "imagem", accao: () => exportaPNG(false) },
+                    { texto: "Imagem SVG, cores claras", icone: "imagem", accao: () => exportaSVG(true) },
+                    { texto: "Imagem PNG, cores claras", icone: "imagem", accao: () => exportaPNG(true) },
                     ...LIGACOES.map((l) => ({ ...l, classe: "pb-so-estreito" })),
                 ] }),
             React.createElement("span", { className: "pb-espaco" }),
@@ -5676,6 +6648,15 @@ function PerfboardApp({ arranque, memoria }) {
                     React.createElement("div", { className: "pb-par" },
                         React.createElement("button", { type: "button", className: "pb-bt apagar", title: "Apagar o componente selecionado (Delete)", disabled: selectedComp === null, onClick: () => deleteCompWithHoles(selectedComp) }, "Apagar sele\u00E7\u00E3o"),
                         React.createElement("button", { type: "button", className: "pb-bt apagar", title: "Apagar tudo o que est\u00E1 na placa", disabled: !components.length && !Object.keys(holeColors).length, onClick: limpaTudo }, "Limpar placa"))),
+                avisosDaPlaca.length > 0 && (React.createElement("section", null,
+                    React.createElement("h2", null, `Avisos de montagem (${avisosDaPlaca.length})`),
+                    React.createElement("ul", { className: "pb-avisos" }, avisosDaPlaca.slice(0, todosOsAvisos ? undefined : 4).map((a, i) => (React.createElement("li", { key: i, className: a.tipo },
+                        React.createElement("button", { type: "button", title: "Selecionar o componente", onClick: () => {
+                                setTool("select");
+                                setWireStart(null);
+                                setSelectedComp(a.idx);
+                            } }, a.texto))))),
+                    avisosDaPlaca.length > 4 && (React.createElement("button", { type: "button", className: "pb-bt", onClick: () => setTodosOsAvisos(!todosOsAvisos) }, todosOsAvisos ? "Ver menos" : `Ver os ${avisosDaPlaca.length}`)))),
                 estreito && (React.createElement("section", null,
                     React.createElement("h2", null, "Vista"),
                     escolhaDaVista,
@@ -5739,15 +6720,29 @@ function PerfboardApp({ arranque, memoria }) {
         aviso && (React.createElement("div", { role: aviso.tipo === "error" ? "alert" : "status", className: `pb-aviso ${aviso.tipo}` },
             aviso.tipo === "ok" && React.createElement(Icone, { nome: "certo" }),
             aviso.texto)),
-        showPrint && (React.createElement(Janela, { titulo: "Imprimir esquema", largura: 480, aoFechar: () => setShowPrint(false), rodape: React.createElement(React.Fragment, null,
+        showPrint && (React.createElement(Janela, { titulo: "Imprimir esquema", largura: 520, aoFechar: () => setShowPrint(false), rodape: React.createElement(React.Fragment, null,
                 React.createElement("button", { type: "button", className: "pb-bt", onClick: () => setShowPrint(false) }, "Cancelar"),
                 React.createElement("button", { type: "button", className: "pb-bt cheio", "data-foco": true, onClick: handlePrint }, "Imprimir")) },
-            React.createElement("p", null, "A folha leva o desenho da frente, as liga\u00E7\u00F5es e a lista de material. Pode juntar:"),
+            React.createElement("p", null, "A folha leva o desenho da frente, as liga\u00E7\u00F5es e a lista de material, com o timbre da escola."),
             React.createElement("section", null,
-                React.createElement(Interruptor, { ligado: folha.verso, aoMudar: (v) => mudaFolha("verso", v) }, "Verso da placa"),
+                React.createElement("h3", null, "Identifica\u00E7\u00E3o"),
+                React.createElement("div", { className: "pb-quem" }, IDENTIFICACAO.map(([campo, nome, max]) => (React.createElement("label", { key: campo, className: `pb-campo ${campo}` },
+                    nome,
+                    React.createElement("input", { value: folha[campo], maxLength: max, autoComplete: "off", inputMode: campo === "numero" ? "numeric" : undefined, onChange: (e) => mudaFolha({ [campo]: e.target.value }) }))))),
+                React.createElement("p", { className: "pb-nota" }, "\u00C9 opcional: o que ficar vazio preenche-se \u00E0 m\u00E3o. Fica lembrada neste navegador e n\u00E3o vai no ficheiro do projeto."),
+                IDENTIFICACAO.some(([campo]) => folha[campo]) && (React.createElement("button", { type: "button", className: "pb-bt", onClick: () => mudaFolha(Object.fromEntries(IDENTIFICACAO.map(([campo]) => [campo, ""]))) }, "Apagar identifica\u00E7\u00E3o"))),
+            React.createElement("h3", null, "Na folha"),
+            React.createElement("section", null,
+                React.createElement(Interruptor, { ligado: folha.numeros, aoMudar: (v) => mudaFolha({ numeros: v }) }, "N\u00FAmeros das liga\u00E7\u00F5es"),
+                React.createElement("p", { className: "pb-nota" }, "Cada fio leva no desenho o n\u00FAmero que tem na tabela. Ajuda quando se imprime a preto e branco.")),
+            React.createElement("section", null,
+                React.createElement(Interruptor, { ligado: folha.avisos, aoMudar: (v) => mudaFolha({ avisos: v }) }, "Avisos de montagem"),
+                React.createElement("p", { className: "pb-nota" }, "No fim das tabelas, se houver: furos com dois terminais, componentes no mesmo s\u00EDtio e o que ficou por ligar.")),
+            React.createElement("section", null,
+                React.createElement(Interruptor, { ligado: folha.verso, aoMudar: (v) => mudaFolha({ verso: v }) }, "Verso da placa"),
                 React.createElement("p", { className: "pb-nota" }, "O lado das soldaduras, espelhado, com as liga\u00E7\u00F5es e o contorno dos componentes.")),
             React.createElement("section", null,
-                React.createElement(Interruptor, { ligado: folha.real, aoMudar: (v) => mudaFolha("real", v) }, "Tamanho real"),
+                React.createElement(Interruptor, { ligado: folha.real, aoMudar: (v) => mudaFolha({ real: v }) }, "Tamanho real"),
                 React.createElement("p", { className: "pb-nota" }, "\u00C0 escala 1:1, para comparar com a placa ou marcar os furos. Imprima a 100 %, sem ajustar \u00E0 p\u00E1gina.")),
             React.createElement("p", { className: "pb-nota" }, "Estas escolhas valem tamb\u00E9m para \u00ABEsquema em HTML\u00BB, no menu \u00ABFicheiro\u00BB."))),
         showSaveModal && (React.createElement(Janela, { titulo: "Guardar como", largura: 440, aoFechar: () => setShowSaveModal(false), rodape: React.createElement(React.Fragment, null,
@@ -5760,10 +6755,18 @@ function PerfboardApp({ arranque, memoria }) {
                             guardaProjeto(nomeGuardarComo);
                     } })),
             React.createElement("p", { className: "pb-nota" }, "Fica guardado neste navegador, neste computador. Para o levar para outro, use \u00ABDescarregar projeto\u00BB, no menu \u00ABFicheiro\u00BB."))),
+        showExemplos && (React.createElement(Janela, { titulo: "Exemplos", largura: 560, aoFechar: () => setShowExemplos(false) },
+            React.createElement("p", { className: "pb-nota" }, "Abrem-se na placa, prontos a alterar. Os projetos guardados n\u00E3o se alteram."),
+            React.createElement("ul", { className: "pb-lista" }, EXEMPLOS_DE_PROJETO.map(([oQueMostra, projeto]) => (React.createElement("li", { key: projeto.projectName },
+                React.createElement("button", { type: "button", className: "pb-projeto", onClick: () => abreExemplo(projeto) },
+                    React.createElement("b", null, projeto.projectName),
+                    React.createElement("span", null, oQueMostra)))))))),
         showLoadModal && (React.createElement(Janela, { titulo: "Abrir projeto", largura: 560, aoFechar: () => {
                 setShowLoadModal(false);
                 setConfirmDelete(null);
-            } }, savedProjects.length === 0 ? (React.createElement("p", { className: "pb-vazio" }, "Nenhum projeto guardado neste navegador. Para abrir um ficheiro, use \u00ABAbrir ficheiro de projeto\u2026\u00BB, no menu \u00ABFicheiro\u00BB.")) : (React.createElement("ul", { className: "pb-lista" }, savedProjects.map((p) => (React.createElement("li", { key: p.key },
+            }, rodape: savedProjects.length > 0 && (React.createElement(React.Fragment, null,
+                React.createElement("button", { type: "button", className: "pb-bt apagar", onClick: apagaTodos }, "Apagar todos\u2026"),
+                React.createElement("button", { type: "button", className: "pb-bt", onClick: exportaTodos }, "Descarregar todos"))) }, savedProjects.length === 0 ? (React.createElement("p", { className: "pb-vazio" }, "Nenhum projeto guardado neste navegador. Para abrir um ficheiro, use \u00ABAbrir ficheiro de projeto\u2026\u00BB, no menu \u00ABFicheiro\u00BB.")) : (React.createElement("ul", { className: "pb-lista" }, savedProjects.map((p) => (React.createElement("li", { key: p.key },
             React.createElement("button", { type: "button", className: "pb-projeto", onClick: () => abreGuardado(p.key) },
                 React.createElement("b", null,
                     p.tipo ? `${p.titulo} ` : p.titulo,
@@ -5829,7 +6832,7 @@ function PerfboardApp({ arranque, memoria }) {
                 React.createElement("label", { className: "pb-campo" },
                     "Altura ",
                     React.createElement("small", null, "em furos"),
-                    React.createElement(CampoNumero, { min: 1, max: 10, minimo: 1, maximo: 10, valor: creatorH, aoMudar: setCreatorH })),
+                    React.createElement(CampoNumero, { min: 1, max: 20, minimo: 1, maximo: 20, valor: creatorH, aoMudar: setCreatorH })),
                 React.createElement("label", { className: "pb-campo" },
                     "Cor do corpo",
                     React.createElement("input", { type: "color", value: creatorColor, onChange: (e) => setCreatorColor(e.target.value) }))),

@@ -9,7 +9,7 @@
 
 **Versões dos componentes:**
 - Plataforma de avaliação: v3.11.1
-- Perfboard Designer: v4.1
+- Perfboard Designer: v4.2
 - Esquemas de Ligação: v2.0.1
 - Firmware do terminal ESP32 RFID: v1.1
 
@@ -51,16 +51,16 @@ Ferramentas (100% offline):
 | `Nexus_ESECCinfaesCTE_Code_Mestre.gs` | 57K | Apps Script mestre (12 actions) | Apps Script mestre |
 | `Nexus_ESECCinfaesCTE_Migracao_v36.gs` | 8K | Script migração one-shot (correr 1x após v3.6) | Apps Script turma |
 | `Nexus_ESECCinfaesCTE_ESP32_RFID.html` | 129K | Guia terminal RFID + firmware v1.1 (≈ 70K de imagens) | GitHub Pages |
-| `Nexus_ESECCinfaesCTE_Perfboard.html` | 607K | Perfboard Designer v4.1 (≈ 320K de React, letras e imagens embebidos) | GitHub Pages |
+| `Nexus_ESECCinfaesCTE_Perfboard.html` | 683K | Perfboard Designer v4.2 (≈ 320K de React, letras e imagens embebidos) | GitHub Pages |
 | `Nexus_ESECCinfaesCTE_Esquemas.html` | 561K | Esquemas de Ligação v2.0.1 (≈ 139K de React e ≈ 172K de letras, logótipo e banners embebidos) | GitHub Pages |
 | `Nexus_ESECCinfaesCTE_Manual.html` | 144K | Manual principal (30 secções) | GitHub Pages |
-| `Nexus_ESECCinfaesCTE_Manual_Perfboard.html` | 939K | Manual Perfboard (14 secções, 16 figuras) | GitHub Pages |
+| `Nexus_ESECCinfaesCTE_Manual_Perfboard.html` | 1090K | Manual Perfboard (14 secções, 20 figuras) | GitHub Pages |
 | `Nexus_ESECCinfaesCTE_Manual_Esquemas.html` | 922K | Manual Esquemas v2.0 (16 secções; ≈ 633K de figuras) | GitHub Pages |
-| `Nexus_ESECCinfaesCTE_Guia_Perfboard.html` | 220K | Guia de montagem em placas perfuradas (12 secções) | GitHub Pages |
+| `Nexus_ESECCinfaesCTE_Guia_Perfboard.html` | 219K | Guia de montagem em placas perfuradas (12 secções) | GitHub Pages |
 | `Nexus_ESECCinfaesCTE_Guia_Aluno.html` / `.pdf` | 100K / 202K | Guia do Aluno (ecrã e A4, 4 páginas) | GitHub Pages |
 | `assets/identidade/` | 0,64 MB | Manifesto, ícones do ecrã principal e fotografia do destaque do index (opcionais, v3.9.0) | GitHub Pages |
 | `README.md` | 28K | Documentação repositório | GitHub |
-| `perfboard-designer.jsx` | 274K | Fonte JSX do Perfboard v4.1 (7 249 linhas) | Repositório |
+| `perfboard-designer.jsx` | 342K | Fonte JSX do Perfboard v4.2 (8 414 linhas) | Repositório |
 | `schematic-designer.jsx` | 242K | Fonte JSX dos Esquemas v2.0.1 (6 614 linhas) | Repositório |
 | `compila_ferramenta.py` | 6K | Gera o HTML de uma ferramenta a partir da fonte `.jsx` (TypeScript por omissão; `--babel`) | Repositório |
 | `embute_react.py` + `react-18.2.0/` | 5K + 140K | Embute o React 18.2.0 (conferido pelo SHA-256) no HTML de uma ferramenta | Repositório |
@@ -264,23 +264,25 @@ Turma | SheetsURL | Ano Letivo | Criado Em
 - **Compilação:** `python3 compila_ferramenta.py <fonte.jsx> <ferramenta.html> <Componente> [--babel]` tira o `import` e o `export default`, compila e troca só o `<script>` da aplicação no HTML. O Perfboard (`PerfboardDesigner`) usa o TypeScript, por omissão; o Esquemas (`SchematicDesigner`), o `--babel`
 - **Padrões:** Modal top-level, keyboard ignora inputs, useCallback/useMemo, History (40 snapshots + redo), changedTouches, URL.revokeObjectURL
 
-## 8. Perfboard Designer v4.1
+## 8. Perfboard Designer v4.2
 
 **15 ferramentas:** Selecionar, Deslocar, Borracha, Fio, Barramento, Ponte, Resistência, Condensador, LED, Díodo, Integrado, Pinos, Terminais, Etiqueta e Biblioteca. Cada uma tem uma tecla
 
 **7 placas:** perfuradas de 2×8 cm (28 × 6 furos), 3×7 (24 × 10), 4×6 (20 × 14), 5×7 (24 × 18) e 7×9 (31 × 26), e breadboards de 400 e 830 pontos; mais as criadas pelo utilizador
 
-**23 componentes na biblioteca**, com as medidas reais em furos de 2,54 mm e os pinos com número ou nome: DIP de 8 a 40 pinos, Arduino Nano, barras do Arduino UNO, ESP32 DevKit V1 e DevKitC, relé, OLED I2C, 7805, potenciómetro, cristal, botão, SIP-6 e SIP-8; mais os criados pelo utilizador
+**36 componentes na biblioteca**, com as medidas reais em furos de 2,54 mm e os pinos com número ou nome: DIP de 8 a 40 pinos, Arduino Nano, barras do Arduino UNO, ESP32 DevKit V1 e DevKitC, relé, OLED I2C, LCD com I2C, leitor RFID RC522, sensores HC-SR04 e DHT11, transístores TO-92 e TO-220, 7805, buzzer, display de 7 segmentos, LDR, NTC, bobina, componente de 2 pinos, potenciómetro, cristal, botão, SIP-6 e SIP-8; mais os criados pelo utilizador (até 30 × 20 furos)
+
+**Opções:** «Ordem dos pinos» (TO-92, TO-220, OLED e módulo DHT11), «Furos entre pinos» (buzzer, LDR, NTC, bobina e 2 pinos), «Com suporte» (DIP e placas com duas filas, que entra na lista de material) e «Com polaridade» (condensador). Campos novos no ficheiro, todos facultativos: `polar`, `suporte`, `forma` e `mm`
 
 **Blocos de terminais:** de 2 a 12 pinos, com 5 mm (furos alternados, 8 mm de fundo) ou 2,54 mm (furos seguidos, 6,2 mm de fundo) entre pinos; o corpo desenha-se no tamanho verdadeiro e pode passar do bordo da placa. No ficheiro: `{"type": "terminal", "origin", "len", "passo": 2 ou 1, "rot": 0, 90, 180 ou 270, "label"}`, com `passo` em furos e `origin` no pino da esquerda ou no de cima. Medidas em `BLOCOS`
 
 **Desenho:** referências automáticas e valores, rotação, troca de polos, barramento numa só peça, histórico de 40 passos
 
-**Verificação:** vista do verso espelhada, redes (só ligam fios, pontes, barramentos e as tiras da breadboard) e alertas onde se encontram ligações de cores diferentes
+**Verificação:** vista do verso espelhada, redes (só ligam fios, pontes, barramentos e as tiras da breadboard), alertas onde se encontram ligações de cores diferentes e avisos de montagem (pernas no mesmo furo, componentes no mesmo sítio e o que ficou por ligar), no painel e na folha
 
-**Impressão e exportação:** folha A4 institucional com identificação, desenho, tabela de ligações e lista de material agrupada; verso e tamanho real opcionais; HTML, SVG e PNG
+**Impressão e exportação:** folha A4 institucional com o timbre, o rodapé e o número em todas as páginas; quadro de identificação; desenho com as ligações numeradas e legenda; tabela de ligações e lista de material agrupada, com a coluna «Feito», o código de cores e o comprimento dos fios; avisos de montagem; verso e tamanho real opcionais; placas largas em partes; impressão também pelo menu do navegador; HTML, SVG e PNG, também em cores claras
 
-**Projetos:** `localStorage`, cópia automática de 30 em 30 s, recuperação ao abrir; ficheiros `.perfboard.json` no formato 4, que levam a placa e os componentes criados. Lê o formato 3: as placas, as pegadas e as breadboards antigas ficam em `PERFBOARDS_V3`, `BIBLIOTECA_V3` e `BREADBOARDS_V3`, só para abrir esses projetos como foram desenhados
+**Projetos:** `localStorage`, cópia automática de 30 em 30 s, recuperação ao abrir; ficheiros `.perfboard.json` no formato 4, que levam a placa e os componentes criados. Lê o formato 3: as placas, as pegadas e as breadboards antigas ficam em `PERFBOARDS_V3`, `BIBLIOTECA_V3` e `BREADBOARDS_V3`, só para abrir esses projetos como foram desenhados. No menu: cinco exemplos, «Descarregar todos os projetos» num só ficheiro e «Apagar todos…»
 
 **Segurança:** o que vem de um ficheiro é validado ao abrir (`normalizaProjeto`) e escapado na folha impressa, que tem a sua própria política de segurança (CSP)
 
@@ -705,6 +707,16 @@ Mitiga o risco de dessincronização entre turmas quando se publica nova versão
 9. Mestre não enviava token à turma → adicionado token: API_TOKEN
 10. Sessão aula não publicada → auto-publish ao toggle
 
+### Ferramentas — Perfboard v4.2 (01.01.2027)
+
+Auditoria pedida pelo docente («na impressão, sai no estilo da escola?») e correção por fases. Relatórios no projeto do Claude: `NEXUS_perfboard_auditoria_v4.1_2027-01-01.md` e `NEXUS_perfboard_fase4_v4.2_2027-01-01.md`.
+
+- **Folha impressa:** refeita com timbre, rodapé e número em todas as páginas, ligações numeradas, coluna «Feito», legenda, identificação, placas largas em partes e impressão pelo menu do navegador.
+- **Avisos de montagem**, condensador com polaridade, 13 componentes novos, suportes, código de cores, cinco exemplos e cópia de todos os projetos (fecha o PB-M14).
+- O formato dos ficheiros continua a ser o 4. A v4.1 abre um projeto da v4.2 sem os campos novos.
+
+**Verificação:** 46 testes novos (folha, avisos e biblioteca), 57 verificações do manual e do guia no programa e as baterias anteriores repetidas sobre a v4.2. Ensaiada também no Firefox 162. Por ensaiar: impressão em papel, montagem numa placa real e um tablet verdadeiro.
+
 ### Ferramentas — Perfboard v4.1 (01.01.2027)
 
 Ferramenta «Terminais», pedida pelo docente: blocos de terminais de parafuso de 5 mm e de 2,54 mm. Relatório no projeto do Claude: `NEXUS_perfboard_v4.1_terminais_2027-01-01.md`.
@@ -761,7 +773,6 @@ Drag undo só se moveu, touch+pinch zoom, pan não desseleciona, viewBox ResizeO
 ### Ferramentas — Média prioridade
 3. Arrastar as pontas de um fio para o alongar ou encurtar (Perfboard, PB-M11)
 4. Seleção múltipla (Perfboard, PB-M12)
-5. Exportar todos os projetos num ficheiro (Perfboard, PB-M14)
 
 ### Plataforma
 
