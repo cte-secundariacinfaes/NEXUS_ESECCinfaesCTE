@@ -5,9 +5,19 @@
 | Componente | Versão |
 |---|---|
 | Plataforma de avaliação | **v3.11.1** |
-| Perfboard Designer | **v4.1** |
+| Perfboard Designer | **v4.2** |
 | Esquemas de Ligação | **v2.0.1** |
 | Firmware do terminal ESP32 RFID | **v1.1** (é preciso reprogramar) |
+
+## Perfboard Designer v4.1 → v4.2 (a plataforma continua na v3.11.1)
+
+**O que muda:** a folha impressa fica completa (timbre, rodapé e número em todas as páginas, ligações numeradas, coluna «Feito» e identificação), o programa passa a avisar o que não se consegue montar, e a biblioteca ganha 13 componentes, condensadores com polaridade, suportes, exemplos e a cópia de todos os projetos. Só mudam ficheiros do GitHub Pages; os Apps Script ficam como estão. Cerca de 5 minutos:
+
+1. **GitHub Pages:** substituir `Nexus_ESECCinfaesCTE_Perfboard.html`, `Nexus_ESECCinfaesCTE_Manual_Perfboard.html`, `Nexus_ESECCinfaesCTE_Guia_Perfboard.html`, `perfboard-designer.jsx`, `README.md`, `DEPLOY.md` e `Nexus_ESECCinfaesCTE_Referencia_Completa.md` → commit.
+2. **Confirmar**, com Ctrl+F5: a barra de estado diz «Perfboard v4.2»; o menu «Ficheiro» tem «Exemplos…»; um projeto guardado na v4.1 abre em «Abrir»; «Imprimir esquema» mostra os quatro interruptores.
+3. **Recarregar** a página nos computadores que a tenham aberta: a v4.1 abre um projeto da v4.2, mas sem o «+» dos condensadores, sem os suportes e sem as formas novas.
+
+**Voltar atrás:** repor os quatro ficheiros do Perfboard da v4.1 (programa, manual, guia e fonte). Os projetos não se perdem; o «+», os suportes e as formas novas só se veem na v4.2. Um projeto guardado por cima na v4.1 fica sem eles.
 
 ## Perfboard Designer v4.0 → v4.1 (a plataforma continua na v3.11.1)
 
